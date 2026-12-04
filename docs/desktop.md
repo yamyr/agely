@@ -4,9 +4,9 @@ Agely's desktop walkthrough uses Rust and GPUI on Apple silicon Macs. Its 13 ste
 Margaret and Dev through onboarding, matching, a simulated booking and a saved workflow.
 The window renders through GPUI and Metal, without a WebView or JavaScript runtime.
 
-This rewrite is an unreleased developer preview. Published v0.1.3 downloads still contain
-the former Tauri app. The browser walkthrough and marketplace remain React applications;
-the marketplace is not part of the native app.
+The native GPUI rewrite ships starting in v0.2.0 as an Apple silicon developer preview
+(earlier releases through v0.1.3 used the former Tauri app). The browser walkthrough and
+marketplace remain React applications; the marketplace is not part of the native app.
 
 ## Run from source
 

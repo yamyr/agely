@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-04
+
+### Website and marketplace
+
+- Replaced raw price-overlap width and unbounded seniority matching with objective five-signal evaluation (calibrated price fit, availability balance, brief problem relevance, 15-year capped experience, and cold-start-neutral reliability) plus deterministic per-brief tie-breaking across the walkthrough, marketplace try-out, and market simulator baseline.
+- Added buyer choice among up to three shortlisted matches in the marketplace try-out, persisting the selected candidate into proposals and stale-match checks while keeping keyboard focus on retry.
+- Added English and 17 draft translations for the new objective-matching messages, shortlist UI, and release notes.
 
 ### Desktop app
 
 - Replaced the Tauri walkthrough with a native Rust/GPUI app for Apple silicon Macs. Preserved all 13 steps, editable drafts, explicit decisions, English and 17 draft translations, and optional local Codex conversations.
 - Added native Unicode and IME text editing, keyboard navigation, visible focus while scrolling, saved language selection, and background Codex tasks that reject stale replies after a restart.
-- Added shared offline assets, reviewed locale formats, native regression tests and an app/DMG packaging command. The preview uses an ad hoc signature and has no Apple notarization. Published v0.1.3 downloads are unchanged.
+- Aligned native walkthrough matching with objective five-signal evaluation, 15-year experience cap, and brief-seeded tie-breaking.
+- Published the first native GPUI Apple silicon macOS walkthrough installer (`Agely_0.2.0_aarch64.dmg`). This developer preview uses an ad hoc signature and has no Apple notarization.
 
 ## 0.1.3 — 2026-11-19
 

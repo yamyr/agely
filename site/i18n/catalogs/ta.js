@@ -1,5 +1,7 @@
 // Model-generated Tamil translation draft; requires language review.
 export default {
+  "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Rust மற்றும் GPUI கொண்டு உருவாக்கப்பட்ட Apple Silicon இயல்புநிலை டெஸ்க்டாப் செயலி; சேமிக்கப்பட்ட மொழித் தேர்வும் விருப்பமான உள்ளூர் Codex உரையாடல்களும் உள்ளன.",
+  "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "சந்தை முன்மாதிரியில் நடுநிலையான பொருத்தம் மற்றும் அதிகபட்சம் மூன்று தேர்ந்தெடுக்கப்பட்ட நிபுணர்களில் வாங்குபவரின் தேர்வு.",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "இவரும் பொருந்துகிறார்; ஆனால் முதல் தேர்வுகள் விலை, பிரச்சினை பொருத்தம் மற்றும் நேரக் கிடைப்பில் நெருக்கமாக உள்ளன.",
   "Open now with no waiting proposals or active sessions.": "காத்திருக்கும் முன்மொழிவுகளோ நடப்பு அமர்வுகளோ இன்றி இப்போது கிடைக்கிறார்.",
   "Price fits cleanly inside your budget.": "கட்டணம் உங்கள் செலவு வரம்பிற்குள் தெளிவாகப் பொருந்துகிறது.",
