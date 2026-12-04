@@ -9,7 +9,7 @@ import type { Brief } from "../model/types";
 import { href } from "../routes";
 import { type ProposalView, myProposals, sendProposal, withdrawProposal } from "../usecases/booking";
 import { myCurrentBrief } from "../usecases/brief";
-import { type MatchView, myMatch } from "../usecases/match";
+import { type MatchView, myMatch, selectedCandidate } from "../usecases/match";
 import { type ScreenProps, StandIn } from "./shared";
 
 const LENGTHS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
@@ -42,11 +42,13 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     const view = match !== null && match.ok ? match.value : null;
     const all = await myProposals(ctx);
     const mine = all.ok && brief !== null ? all.value.filter((p) => p.proposal.briefId === brief.id) : [];
-    const last = mine.find((p) => p.proposal.state === "waiting" || p.proposal.state === "accepted") ?? mine[0] ?? null;
+    const active = mine.find((p) => p.proposal.state === "waiting" || p.proposal.state === "accepted") ?? null;
+    const chosen = view === null ? null : selectedCandidate(view.match);
+    const last = active ?? (chosen === null ? null : mine.find((p) => p.proposal.expertId === chosen.expert.id) ?? null);
     setLoaded({ brief, view, last });
-    if (brief !== null && view !== null && view.match.result.kind === "match") {
+    if (brief !== null && chosen !== null) {
       setUnits(brief.units);
-      setPriceText(String(Math.round((view.match.result.overlap.min + view.match.result.overlap.max) / 2)));
+      setPriceText(String(Math.round((chosen.overlap.min + chosen.overlap.max) / 2)));
     }
   }, [ctx]);
 
@@ -88,9 +90,9 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
 
   if (loaded === undefined) return <p className="lead">{t("Opening your proposal…")}</p>;
   const { brief, view, last } = loaded;
-  const result = view?.match.result;
+  const chosen = view === undefined || view === null ? null : selectedCandidate(view.match);
 
-  if (brief === null || view === null || result === undefined || result.kind !== "match" || view.stale) {
+  if (brief === null || view === null || chosen === null || view.stale) {
     return (
       <div>
         <h2 ref={heading} tabIndex={-1}>{t("Propose a session")}</h2>
@@ -104,10 +106,12 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     );
   }
 
-  const expertName = result.expert.name;
+  const expertName = last !== null && (last.proposal.state === "waiting" || last.proposal.state === "accepted")
+    ? (last.expertName ?? chosen.expert.name)
+    : chosen.expert.name;
   const price = parseDollars(priceText);
   // The range in force now: the expert's own range may be wider than the budget.
-  const shared = (result.expert.priceRange !== null ? overlap(result.expert.priceRange, brief.budget) : null) ?? result.overlap;
+  const shared = (chosen.expert.priceRange !== null ? overlap(chosen.expert.priceRange, brief.budget) : null) ?? chosen.overlap;
 
   if (last !== null && last.proposal.state === "waiting") {
     return (

@@ -3,7 +3,7 @@ import { PAYMENTS_KEY } from "../standins/payments";
 import { chooseRole, signOut } from "./account";
 import { acceptProposal, declineProposal, myProposals, mySession, mySessions, sendProposal, withdrawProposal } from "./booking";
 import { confirmBrief, draftBriefFromConversation } from "./brief";
-import { runMatch } from "./match";
+import { runMatch, selectMatchExpert } from "./match";
 import { type TestWorld, testWorld } from "./testing";
 
 const HOUR = 60;
@@ -410,5 +410,25 @@ describe("concurrent booking decisions", () => {
     expect(await acceptProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
     expect(await world.ctx.ports.store.list("session")).toHaveLength(1);
     expect(heldPayments(world)).toBe(1);
+  });
+});
+
+describe("proposing to a buyer-selected shortlist candidate", () => {
+  it("sends the proposal to the chosen non-#1 candidate and locks selection while a proposal is waiting", async () => {
+    const world = testWorld();
+    const firstId = await ruth(world, "first@example.com");
+    const secondId = await world.signInAs("second@example.com");
+    await chooseRole(world.ctx, "expert");
+    await world.ctx.ports.store.put("account", { id: secondId, email: "second@example.com", name: "Nadia Silva", roles: ["expert"], activeRole: "expert", createdAt: world.ctx.now().toISOString() });
+    await world.ctx.ports.store.put("profile", { id: secondId, headline: "h", location: "", yearsExperience: 18, skills: [{ id: "s2", tag: "contract-manufacturing", label: "Contract manufacturing terms", description: "", source: { kind: "interview", turn: 1 } }], exampleProblems: [], priceRange: { min: 92, max: 100 }, priceConfirmed: true, state: "published", selfDeclared: true });
+    await signOut(world.ctx);
+
+    const briefId = await samMatched(world);
+    const selected = await selectMatchExpert(world.ctx, briefId, secondId);
+    expect(selected.ok).toBe(true);
+
+    const sent = await sendProposal(world.ctx, briefId, { units: 2, pricePerUnit: 95, startsAt: at(world, 24 * HOUR), buyerName: "Sam Ortiz" });
+    expect(sent).toMatchObject({ ok: true, value: { expertId: secondId, pricePerUnit: 95 } });
+    expect(await selectMatchExpert(world.ctx, briefId, firstId)).toEqual({ ok: false, error: "already-proposed" });
   });
 });

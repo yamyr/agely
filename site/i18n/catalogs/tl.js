@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Bagay rin, pero mas tumugma ang mga nangungunang pagpipilian sa presyo, detalye ng problema, at bakanteng oras.",
+  "Open now with no waiting proposals or active sessions.": "Bukas ngayon at walang naghihintay na panukala o kasalukuyang sesyon.",
+  "Price fits cleanly inside your budget.": "Swak ang presyo sa loob ng badyet mo.",
+  "Profile mentions details from your problem.": "May mga detalye sa profile na tugma sa problema mo.",
+  "Agely found {0} matches for you": "Nakahanap ang Agely ng {0} tugmang eksperto para sa iyo",
+  "Choose who you'd like to propose a session to.": "Piliin kung kanino mo gustong magmungkahi ng sesyon.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Sariling pahayag ang mga kredensyal. Hindi sinuri ng Agely ang mga profile ng mga ekspertong ito laban sa anumang talaan.",
+  "Proposal sent": "Naipadala ang panukala",
+  "Selected": "Napili",
+  "Your choice could not be saved. Please try again.": "Hindi ma-save ang pinili mo. Pakisubukan muli.",
   "Your changes could not be saved. Please try again.": "Hindi ma-save ang iyong mga pagbabago. Pakisubukan muli.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Mas madaling makita ang demo, pamilihan, at mga download para sa computer.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Mas malinaw basahin sa telepono, nakikita ang mga petsa ng gastos, at mas madaling mag-navigate gamit ang keyboard.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "“Pamantayang kalidad ng industriya” na walang malinaw na kahulugan",
   "“What do you always ask first when you read one of these agreements?”": "“Ano ang lagi mong unang itinatanong kapag binabasa mo ang ganitong kasunduan?”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“Ano ang pinakamababang order, sino ang may-ari ng kagamitan, at kailan sila babayaran.”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

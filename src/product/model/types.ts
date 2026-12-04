@@ -66,6 +66,8 @@ export interface StoredMatch {
   readonly id: string;
   readonly computedAt: Instant;
   readonly result: MatchResult;
+  /** Buyer-chosen expert ID from result.candidates; defaults to the top candidate. */
+  readonly selectedExpertId?: string;
 }
 
 export interface Proposal {

@@ -113,6 +113,17 @@ export function overlap(a, b) {
   return min <= max ? { min, max } : null;
 }
 
+export function priceFitScore(expertRange, budget, shared) {
+  const span = (r) => Math.max(1, r.max - r.min + 1);
+  const expertSpan = span(expertRange);
+  const budgetSpan = span(budget);
+  const insideRatio = Math.round((span(shared) * 1000) / expertSpan);
+  const maxSpan2 = 2 * Math.max(expertSpan, budgetSpan, 1);
+  const midDist2 = Math.min(Math.abs((expertRange.min + expertRange.max) - (budget.min + budget.max)), maxSpan2);
+  const midpoint = Math.max(0, Math.round(1000 - (midDist2 * 1000) / maxSpan2));
+  return Math.round((70 * insideRatio + 30 * midpoint) / 100);
+}
+
 /** How demand splits across skills: even at 0% concentration, steeply skewed at 100%. */
 export function demandWeights(skills, concentration) {
   const s = (concentration / 100) * 2;
@@ -204,13 +215,14 @@ export function simulate(input) {
         week.engine++;
         continue;
       }
-      // The demo's ranking: widest price overlap, then most experience. "Spread" puts the
-      // least-booked expert first instead.
-      const width = (f) => f.shared.max - f.shared.min;
+      // The calibrated ranking: tight budget fit, capped experience (15 yrs), and brief-seeded tie-break.
+      // "Spread" puts the least-booked expert first instead.
+      const fitScore = (f) => 35 * priceFitScore(f.e.price, budget, f.shared) + 10 * Math.round((Math.min(f.e.years, 15) * 1000) / 15);
+      const tieHash = (expertId) => (((r + 1) * 2654435761) ^ ((w + 1) * 2246822519) ^ (expertId * 3266489917)) >>> 0;
       free.sort((a, b) =>
         p.spread
-          ? a.e.sessions - b.e.sessions || width(b) - width(a) || a.e.id - b.e.id
-          : width(b) - width(a) || b.e.years - a.e.years || a.e.id - b.e.id,
+          ? a.e.sessions - b.e.sessions || fitScore(b) - fitScore(a) || tieHash(a.e.id) - tieHash(b.e.id)
+          : fitScore(b) - fitScore(a) || tieHash(a.e.id) - tieHash(b.e.id),
       );
       let booked = false;
       for (const { e, shared } of free.slice(0, MAX_PROPOSALS)) {

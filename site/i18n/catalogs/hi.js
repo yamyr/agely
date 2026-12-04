@@ -1,5 +1,15 @@
 // Model-generated Hindi draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "यह भी उपयुक्त हैं, लेकिन शीर्ष विकल्प कीमत, समस्या के मेल और उपलब्धता में अधिक करीब थे।",
+  "Open now with no waiting proposals or active sessions.": "अभी उपलब्ध हैं, कोई लंबित प्रस्ताव या सक्रिय सत्र नहीं है।",
+  "Price fits cleanly inside your budget.": "कीमत आपके बजट के भीतर पूरी तरह फिट बैठती है।",
+  "Profile mentions details from your problem.": "प्रोफ़ाइल में आपकी समस्या से जुड़े विवरण शामिल हैं।",
+  "Agely found {0} matches for you": "Agely ने आपके लिए {0} उपयुक्त विशेषज्ञ खोजे",
+  "Choose who you'd like to propose a session to.": "चुनें कि आप किसे सत्र का प्रस्ताव भेजना चाहते हैं।",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "योग्यताएँ स्वयं घोषित हैं। Agely ने इन विशेषज्ञों की प्रोफ़ाइल की किसी रिकॉर्ड से जाँच नहीं की है।",
+  "Proposal sent": "प्रस्ताव भेजा गया",
+  "Selected": "चयनित",
+  "Your choice could not be saved. Please try again.": "आपकी पसंद सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।",
   "Your changes could not be saved. Please try again.": "आपके बदलाव सहेजे नहीं जा सके। कृपया फिर से कोशिश करें।",
   "Demo, marketplace, and desktop downloads are easier to find.": "डेमो, बाज़ार और कंप्यूटर के लिए डाउनलोड अब आसानी से मिलते हैं।",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "फ़ोन पर पढ़ना आसान है, खर्चों की तारीखें दिखाई देती हैं और कीबोर्ड से आगे बढ़ना सरल है।",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "“उद्योग-मानक गुणवत्ता” जिसकी परिभाषा न हो",
   "“What do you always ask first when you read one of these agreements?”": "“ऐसे समझौते पढ़ते समय आप हमेशा सबसे पहले क्या पूछती हैं?”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“न्यूनतम ऑर्डर कितना है, औज़ार किसके हैं और भुगतान कब होता है।”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

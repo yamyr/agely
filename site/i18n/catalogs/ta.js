@@ -1,5 +1,15 @@
 // Model-generated Tamil translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "இவரும் பொருந்துகிறார்; ஆனால் முதல் தேர்வுகள் விலை, பிரச்சினை பொருத்தம் மற்றும் நேரக் கிடைப்பில் நெருக்கமாக உள்ளன.",
+  "Open now with no waiting proposals or active sessions.": "காத்திருக்கும் முன்மொழிவுகளோ நடப்பு அமர்வுகளோ இன்றி இப்போது கிடைக்கிறார்.",
+  "Price fits cleanly inside your budget.": "கட்டணம் உங்கள் செலவு வரம்பிற்குள் தெளிவாகப் பொருந்துகிறது.",
+  "Profile mentions details from your problem.": "உங்கள் பிரச்சினை தொடர்பான விவரங்கள் சுயவிவரத்தில் உள்ளன.",
+  "Agely found {0} matches for you": "Agely உங்களுக்காக {0} பொருத்தங்களைக் கண்டறிந்துள்ளது",
+  "Choose who you'd like to propose a session to.": "யாருக்கு அமர்வை முன்மொழிய விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "தகுதிகள் சுயமாக அறிவிக்கப்பட்டவை. Agely இந்த நிபுணர்களின் சுயவிவரங்களை எந்தப் பதிவேட்டிலும் சரிபார்க்கவில்லை.",
+  "Proposal sent": "முன்மொழிவு அனுப்பப்பட்டது",
+  "Selected": "தேர்ந்தெடுக்கப்பட்டது",
+  "Your choice could not be saved. Please try again.": "உங்கள் தேர்வைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "Your changes could not be saved. Please try again.": "உங்கள் மாற்றங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "Demo, marketplace, and desktop downloads are easier to find.": "விளக்கம், சந்தை மற்றும் கணினிக்கான பதிவிறக்கங்களை எளிதாகக் கண்டுபிடிக்கலாம்.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "தொலைபேசியில் படிப்பது எளிதாகியுள்ளது. செலவுகளின் தேதிகள் தெரிகின்றன. விசைப்பலகை வழிசெலுத்தலும் எளிதாகியுள்ளது.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "வரையறையில்லாத “தொழில்துறைத் தரம்”",
   "“What do you always ask first when you read one of these agreements?”": "“இத்தகைய ஒப்பந்தத்தைப் படிக்கும்போது முதலில் என்ன கேட்பீர்கள்?”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“குறைந்தபட்ச ஆர்டர் என்ன, கருவிகள் யாருக்குச் சொந்தம், எப்போது அவர்களுக்குப் பணம் கிடைக்கும்.”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

@@ -7,7 +7,7 @@ import type { StorePort } from "../ports";
 import { setName } from "./account";
 import { myBrief } from "./brief";
 import { type AccessError, type Context, actingAccount, owned } from "./context";
-import { isMatchable, myMatch } from "./match";
+import { isMatchable, myMatch, selectedCandidate } from "./match";
 
 // One marketplace runtime shares one StorePort. This queue protects booking reads and writes
 // within that runtime; real adapters must enforce these invariants across clients themselves.
@@ -88,9 +88,10 @@ async function send(ctx: Context, briefId: string, input: ProposalInput): Promis
   const brief = found.value;
   const view = await myMatch(ctx, briefId);
   if (!view.ok) return view;
-  if (view.value === null || view.value.match.result.kind !== "match") return refuse("no-match");
-  if (view.value.stale) return refuse("stale-match");
-  const expertId = view.value.match.result.expert.id;
+  const chosen = view.value === null ? null : selectedCandidate(view.value.match);
+  if (chosen === null) return refuse("no-match");
+  if (view.value?.stale) return refuse("stale-match");
+  const expertId = chosen.expert.id;
 
   if (input.buyerName.trim() === "") return refuse("empty-name");
   if (!Number.isInteger(input.units) || input.units < 1 || input.units > 8) return refuse("invalid-length");

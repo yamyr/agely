@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Sopii myös, mutta kärkiehdokkaat vastasivat paremmin hintaa, tarvetta ja vapaata aikaa.",
+  "Open now with no waiting proposals or active sessions.": "Vapaa nyt, ei odottavia ehdotuksia tai käynnissä olevia tapaamisia.",
+  "Price fits cleanly inside your budget.": "Hinta mahtuu selkeästi budjettiisi.",
+  "Profile mentions details from your problem.": "Profiilissa mainitaan ongelmaasi liittyviä yksityiskohtia.",
+  "Agely found {0} matches for you": "Agely löysi sinulle {0} sopivaa ehdokasta",
+  "Choose who you'd like to propose a session to.": "Valitse kenelle haluat ehdottaa tapaamista.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Tiedot ovat itse ilmoitettuja. Agely ei ole tarkistanut näiden asiantuntijoiden profiileja mistään rekisteristä.",
+  "Proposal sent": "Ehdotus lähetetty",
+  "Selected": "Valittu",
+  "Your choice could not be saved. Please try again.": "Valintaasi ei voitu tallentaa. Yritä uudelleen.",
   "Your changes could not be saved. Please try again.": "Muutoksia ei voitu tallentaa. Yritä uudelleen.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demo, markkinapaikka ja tietokoneelle ladattavat versiot löytyvät helpommin.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Selkeämpi luettavuus puhelimella, näkyvät kulujen päivämäärät ja helpompi näppäimistöllä liikkuminen.",
@@ -912,5 +922,5 @@ export default {
   "This developer preview has no Apple notarization.": "Apple ei ole notarisoinut tätä kehittäjille tarkoitettua esiversiota.",
   "Try the marketplace prototype": "Kokeile markkinapaikan prototyyppiä",
   "macOS installer on GitHub": "macOS-asennusohjelma GitHubissa",
-  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS saattaa pyytää sinua sallimaan Agelyn avaamisen Järjestelmäasetusten kohdassa Tietosuoja ja suojaus."
+  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS saattaa pyytää sinua sallimaan Agelyn avaamisen Järjestelmäasetusten kohdassa Tietosuoja ja suojaus.",
 };

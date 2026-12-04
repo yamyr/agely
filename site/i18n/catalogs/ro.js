@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Se potrivește și această persoană, însă primele opțiuni s-au potrivit mai bine ca preț, problemă și disponibilitate.",
+  "Open now with no waiting proposals or active sessions.": "Disponibil acum, fără propuneri în așteptare sau sesiuni active.",
+  "Price fits cleanly inside your budget.": "Prețul se încadrează bine în bugetul tău.",
+  "Profile mentions details from your problem.": "Profilul menționează detalii legate de problema ta.",
+  "Agely found {0} matches for you": "Agely a găsit {0} potriviri pentru tine",
+  "Choose who you'd like to propose a session to.": "Alege cui vrei să îi propui o sesiune.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Experiența este declarată pe proprie răspundere. Agely nu a verificat aceste profiluri în nicio evidență.",
+  "Proposal sent": "Propunere trimisă",
+  "Selected": "Selectat",
+  "Your choice could not be saved. Please try again.": "Alegerea ta nu a putut fi salvată. Încearcă din nou.",
   "Your changes could not be saved. Please try again.": "Modificările nu au putut fi salvate. Încercați din nou.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demonstrația, platforma de servicii și descărcările pentru calculator sunt mai ușor de găsit.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lectură mai clară pe telefon, date vizibile pentru cheltuieli și navigare mai ușoară cu tastatura.",
@@ -912,5 +922,5 @@ export default {
   "This developer preview has no Apple notarization.": "Această versiune preliminară pentru dezvoltatori nu este autentificată de Apple.",
   "Try the marketplace prototype": "Încearcă prototipul platformei",
   "macOS installer on GitHub": "Program de instalare macOS pe GitHub",
-  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS îți poate cere să permiți deschiderea Agely în secțiunea Intimitate și securitate din Configurări sistem."
+  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS îți poate cere să permiți deschiderea Agely în secțiunea Intimitate și securitate din Configurări sistem.",
 };

@@ -1,5 +1,15 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Passt ebenfalls, doch die Top-Empfehlungen stimmten enger bei Preis, Anliegen und Verfügbarkeit überein.",
+  "Open now with no waiting proposals or active sessions.": "Aktuell frei, ohne offene Anfragen oder laufende Sitzungen.",
+  "Price fits cleanly inside your budget.": "Der Preis liegt vollständig in Ihrem Budget.",
+  "Profile mentions details from your problem.": "Das Profil greift Details aus Ihrem Anliegen auf.",
+  "Agely found {0} matches for you": "Agely hat {0} passende Fachleute für Sie gefunden",
+  "Choose who you'd like to propose a session to.": "Wählen Sie aus, wem Sie eine Sitzung vorschlagen möchten.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Die Angaben stammen von den Fachleuten selbst. Agely hat diese Profile nicht anhand externer Register geprüft.",
+  "Proposal sent": "Vorschlag gesendet",
+  "Selected": "Ausgewählt",
+  "Your choice could not be saved. Please try again.": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "Your changes could not be saved. Please try again.": "Ihre Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demo, Marktplatz und Desktop-Downloads sind leichter zu finden.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Bessere Lesbarkeit auf dem Smartphone, sichtbare Ausgabendaten und einfachere Tastaturnavigation.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "„Branchenübliche Qualität“ ohne Definition",
   "“What do you always ask first when you read one of these agreements?”": "„Was fragen Sie immer zuerst, wenn Sie einen solchen Vertrag lesen?“",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "„Wie hoch ist die Mindestbestellung, wem gehören die Werkzeuge und wann werden sie bezahlt?“",
-  "“{0}”": "„{0}“"
+  "“{0}”": "„{0}“",
 };

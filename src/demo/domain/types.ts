@@ -82,6 +82,40 @@ export interface NotMatched {
   readonly reason: NotMatchedReason;
 }
 
+export interface ExpertMatchSignals {
+  /** Active confirmed sessions + waiting proposals currently open for this expert. */
+  readonly activeLoad?: number;
+  /** Answered (accepted + declined) proposal counts for cold-start-neutral reliability. */
+  readonly answeredProposals?: number;
+  readonly acceptedProposals?: number;
+  /** Resolved (held + cancelled) session counts for completion reliability. */
+  readonly resolvedSessions?: number;
+  readonly heldSessions?: number;
+}
+
+export interface MatchOptions {
+  readonly signals?: Readonly<Record<string, ExpertMatchSignals>>;
+  /** Deterministic per-brief tie-break seed; defaults to competencyTag + problem. */
+  readonly tieBreakerSeed?: string;
+}
+
+export interface MatchScore {
+  readonly total: number;
+  readonly priceFit: number;
+  readonly availability: number;
+  readonly problemFit: number;
+  readonly experience: number;
+  readonly reliability: number;
+}
+
+export interface MatchedCandidate {
+  readonly expert: Expert;
+  readonly matchedCompetencies: readonly Competency[];
+  readonly overlap: PriceRange;
+  readonly explanation: readonly string[];
+  readonly score: MatchScore;
+}
+
 export type MatchResult =
   | {
       readonly kind: "match";
@@ -89,6 +123,7 @@ export type MatchResult =
       readonly matchedCompetencies: readonly Competency[];
       readonly overlap: PriceRange;
       readonly explanation: readonly string[];
+      readonly candidates?: readonly MatchedCandidate[];
       readonly others: readonly NotMatched[];
     }
   | {

@@ -819,7 +819,7 @@ impl Agely {
                         self.t("Profile or price isn't published yet.")
                     }
                     NotMatchedReason::Ranked => {
-                        self.t("Also a fit, but with a narrower price overlap or less experience.")
+                        self.t("Also fits, though the top matches aligned closer on price, problem fit, and availability.")
                     }
                 };
                 reasons.push(copy(

@@ -131,3 +131,50 @@ test("a match whose expert has unpublished is shown as unavailable and can be ru
   // An unpublished expert is not named among the others.
   await expect(page.getByText("Ruth Adeyemi")).toHaveCount(0);
 });
+
+test("when multiple experts fit, the buyer sees up to three matches and can choose who to propose to", async ({ page }) => {
+  await page.evaluate(() => {
+    const doc = {
+      account: {
+        "ex-1": { id: "ex-1", email: "ex-1@example.com", name: "Ruth Adeyemi", roles: ["expert"], activeRole: "expert", createdAt: "2026-11-01T00:00:00.000Z" },
+        "ex-2": { id: "ex-2", email: "ex-2@example.com", name: "Nadia Silva", roles: ["expert"], activeRole: "expert", createdAt: "2026-11-02T00:00:00.000Z" },
+        "ex-3": { id: "ex-3", email: "ex-3@example.com", name: "Tariq Mansour", roles: ["expert"], activeRole: "expert", createdAt: "2026-11-03T00:00:00.000Z" },
+      },
+      profile: {
+        "ex-1": { id: "ex-1", headline: "34 years in procurement.", location: "", yearsExperience: 34, skills: [{ id: "s1", tag: "contract-manufacturing", label: "Contract manufacturing terms", description: "Minimum orders and agreement review.", source: { kind: "interview", turn: 1 } }], exampleProblems: ["Reviewing a contract-manufacturing agreement"], priceRange: { min: 60, max: 90 }, priceConfirmed: true, state: "published", selfDeclared: true },
+        "ex-2": { id: "ex-2", headline: "22 years in manufacturing.", location: "", yearsExperience: 22, skills: [{ id: "s2", tag: "contract-manufacturing", label: "Contract manufacturing terms", description: "Tooling and commercial agreements.", source: { kind: "interview", turn: 1 } }], exampleProblems: [], priceRange: { min: 92, max: 100 }, priceConfirmed: true, state: "published", selfDeclared: true },
+        "ex-3": { id: "ex-3", headline: "40 years broad industry.", location: "", yearsExperience: 40, skills: [{ id: "s3", tag: "contract-manufacturing", label: "Contract manufacturing terms", description: "", source: { kind: "interview", turn: 1 } }], exampleProblems: [], priceRange: { min: 1, max: 500 }, priceConfirmed: true, state: "published", selfDeclared: true },
+      },
+      brief: {},
+      match: {},
+      proposal: {},
+      session: {},
+      payment: {},
+    };
+    localStorage.setItem("agely.product.v1", JSON.stringify(doc));
+    localStorage.setItem("agely.product.auth.v1", JSON.stringify({ codes: {}, accounts: {}, current: null }));
+  });
+
+  await page.goto("/#/app");
+  await page.reload();
+  await productSignIn(page, "buyer-choice@example.com");
+  await page.getByRole("button", { name: "Continue as a buyer" }).click();
+  await page.getByRole("link", { name: "Describe my problem" }).click();
+  await describeProblem(page, "I'm about to sign with a contract manufacturer for the first time.");
+  await page.getByRole("button", { name: "Confirm my brief" }).click();
+
+  await expect(page.getByRole("heading", { name: "Agely found 3 matches for you" })).toBeVisible();
+  await expect(page.locator(".match-candidates h3").first()).toHaveText("Ruth Adeyemi");
+  await productAudit(page, "buyer multi-match shortlist");
+  await page.getByRole("button", { name: "Propose a session to Nadia Silva" }).click();
+  await expect(page).toHaveURL(/#\/app\/buyer\/proposal$/);
+  await expect(page.getByRole("heading", { name: "Propose a session to Nadia Silva" })).toBeVisible();
+  await expect(page.getByText("You and Nadia Silva share a price range of $92–$100 per 15 minutes.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Propose a session to Nadia Silva" })).toBeVisible();
+
+  await page.getByLabel(/^Your name/).fill("Sam Ortiz");
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Send my proposal" }).click();
+  await expect(page.getByRole("heading", { name: "Waiting for Nadia Silva to answer" })).toBeVisible();
+});

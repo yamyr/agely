@@ -1,5 +1,15 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "También encaja, aunque las principales opciones se ajustaron mejor al precio, al problema y a la disponibilidad.",
+  "Open now with no waiting proposals or active sessions.": "Disponible ahora, sin propuestas pendientes ni sesiones activas.",
+  "Price fits cleanly inside your budget.": "El precio encaja con holgura dentro de tu presupuesto.",
+  "Profile mentions details from your problem.": "El perfil menciona detalles relacionados con tu problema.",
+  "Agely found {0} matches for you": "Agely encontró {0} coincidencias para ti",
+  "Choose who you'd like to propose a session to.": "Elige a quién quieres proponer una sesión.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Las credenciales son autodeclaradas. Agely no ha comprobado estos perfiles con ningún registro.",
+  "Proposal sent": "Propuesta enviada",
+  "Selected": "Seleccionado",
+  "Your choice could not be saved. Please try again.": "No se pudo guardar tu elección. Inténtalo de nuevo.",
   "Your changes could not be saved. Please try again.": "No se han podido guardar tus cambios. Vuelve a intentarlo.",
   "Demo, marketplace, and desktop downloads are easier to find.": "La demo, el mercado y las descargas para ordenador son más fáciles de encontrar.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lectura más clara en móviles, fechas de gastos visibles y navegación con teclado más sencilla.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "«Calidad estándar del sector» sin definición",
   "“What do you always ask first when you read one of these agreements?”": "«¿Qué pregunta siempre primero cuando lee uno de estos acuerdos?»",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "«Cuál es el pedido mínimo, quién es dueño de las herramientas y cuándo les pagan».",
-  "“{0}”": "«{0}»"
+  "“{0}”": "«{0}»",
 };

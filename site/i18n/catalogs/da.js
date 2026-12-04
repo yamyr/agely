@@ -1,5 +1,15 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Passer også, men de øverste forslag ramte tættere på pris, opgave og ledig tid.",
+  "Open now with no waiting proposals or active sessions.": "Ledig nu uden ventende forslag eller aktive sessioner.",
+  "Price fits cleanly inside your budget.": "Prisen passer pænt inden for dit budget.",
+  "Profile mentions details from your problem.": "Profilen nævner detaljer, der passer til dit problem.",
+  "Agely found {0} matches for you": "Agely fandt {0} match til dig",
+  "Choose who you'd like to propose a session to.": "Vælg, hvem du vil foreslå en session til.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Oplysningerne er selverklærede. Agely har ikke kontrolleret disse eksperters profiler mod nogen registre.",
+  "Proposal sent": "Forslag sendt",
+  "Selected": "Valgt",
+  "Your choice could not be saved. Please try again.": "Dit valg kunne ikke gemmes. Prøv igen.",
   "Your changes could not be saved. Please try again.": "Dine ændringer kunne ikke gemmes. Prøv igen.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demoen, markedspladsen og downloads til computeren er lettere at finde.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lettere læsning på telefoner, synlige udgiftsdatoer og nemmere tastaturnavigation.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "»Branchestandard for kvalitet« uden definition",
   "“What do you always ask first when you read one of these agreements?”": "»Hvad spørger du altid om først, når du læser sådan en aftale?«",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "»Hvad er minimumsordren, hvem ejer værktøjet, og hvornår bliver de betalt?«",
-  "“{0}”": "»{0}«"
+  "“{0}”": "»{0}«",
 };
