@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Również pasuje, choć pierwsze propozycje były bliższe pod względem ceny, opisu problemu i dostępności.",
+  "Open now with no waiting proposals or active sessions.": "Wolny termin teraz, bez oczekujących propozycji ani aktywnych sesji.",
+  "Price fits cleanly inside your budget.": "Cena dobrze mieści się w Twoim budżecie.",
+  "Profile mentions details from your problem.": "Profil zawiera szczegóły pasujące do Twojego problemu.",
+  "Agely found {0} matches for you": "Agely znalazło {0} dopasowania dla Ciebie",
+  "Choose who you'd like to propose a session to.": "Wybierz osobę, której chcesz zaproponować sesję.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Doświadczenie zostało podane samodzielnie. Agely nie weryfikowało tych profili w żadnych rejestrach.",
+  "Proposal sent": "Propozycja wysłana",
+  "Selected": "Wybrano",
+  "Your choice could not be saved. Please try again.": "Nie udało się zapisać wyboru. Spróbuj ponownie.",
   "Your changes could not be saved. Please try again.": "Nie udało się zapisać zmian. Spróbuj ponownie.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demo, platformę i pliki do pobrania na komputer łatwiej znaleźć.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Czytelniejszy tekst na telefonach, widoczne daty wydatków i łatwiejsza nawigacja klawiaturą.",
@@ -912,5 +922,5 @@ export default {
   "This developer preview has no Apple notarization.": "Ta wersja testowa dla deweloperów nie przeszła notaryzacji Apple.",
   "Try the marketplace prototype": "Wypróbuj prototyp platformy",
   "macOS installer on GitHub": "Instalator macOS na GitHubie",
-  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS może poprosić o zatwierdzenie otwarcia Agely w sekcji Prywatność i ochrona w Ustawieniach systemowych."
+  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS może poprosić o zatwierdzenie otwarcia Agely w sekcji Prywatność i ochrona w Ustawieniach systemowych.",
 };

@@ -4,7 +4,7 @@ import type { ExpertProfile } from "../model/types";
 import type { InterviewAnswer } from "../ports";
 import { chooseRole, signOut } from "./account";
 import { confirmBrief, draftBriefFromConversation, myBrief, myCurrentBrief, updateBrief } from "./brief";
-import { localizeStoredMatch, myMatch, runMatch } from "./match";
+import { localizeStoredMatch, myMatch, runMatch, selectMatchExpert, selectedCandidate } from "./match";
 import { type TestWorld, testWorld } from "./testing";
 
 const ANSWERS: readonly InterviewAnswer[] = [
@@ -324,6 +324,75 @@ describe("matching a brief against stored experts", () => {
     expect(await myMatch(world.ctx, id)).toMatchObject({ ok: true, value: { stale: true } });
     await world.ctx.ports.store.put("profile", ruth);
     expect(await myMatch(world.ctx, id)).toMatchObject({ ok: true, value: { stale: false } });
+  });
+
+  it("ranks open-load experts ahead of busy incumbents using aggregate signals without leaking private data", async () => {
+    const world = testWorld();
+    await seedExpert(world, "busy", "Busy Expert", { tags: ["contract-manufacturing"], yearsExperience: 35, priceRange: { min: 60, max: 90 } });
+    await seedExpert(world, "open", "Open Expert", { tags: ["contract-manufacturing"], yearsExperience: 20, priceRange: { min: 60, max: 90 } });
+    await world.ctx.ports.store.put("session", {
+      id: "sess-1",
+      proposalId: "prop-1",
+      buyerId: "other-buyer",
+      expertId: "busy",
+      startsAt: "2026-11-20T15:00:00.000Z",
+      endsAt: "2026-11-20T15:30:00.000Z",
+      totalCents: 15_000,
+      meeting: { url: "https://meet.example.com/1", provider: "Stand-in", standIn: true },
+      state: "confirmed",
+    });
+    await world.ctx.ports.store.put("proposal", {
+      id: "prop-2",
+      briefId: "other-brief",
+      buyerId: "other-buyer",
+      expertId: "busy",
+      units: 2,
+      pricePerUnit: 75,
+      startsAt: "2026-11-21T15:00:00.000Z",
+      state: "waiting",
+    });
+
+    await buyer(world);
+    const id = await confirmedBrief(world);
+    const result = await runMatch(world.ctx, id);
+    if (!result.ok || result.value.match.result.kind !== "match") throw new Error("expected match");
+    expect(result.value.match.result.expert.id).toBe("open");
+    expect(result.value.match.result.candidates?.map((c) => c.expert.id)).toEqual(["open", "busy"]);
+    expect(result.value.match.selectedExpertId).toBe("open");
+    expect(JSON.stringify(result.value.match)).not.toMatch(/other-buyer|sess-1|prop-2/);
+  });
+
+  it("lets a buyer select any shortlisted expert, tracks staleness on that expert, and refuses outsiders or locked proposals", async () => {
+    const world = testWorld();
+    await seedExpert(world, "first", "First Fit", { tags: ["contract-manufacturing"], yearsExperience: 25, priceRange: { min: 60, max: 90 } });
+    await seedExpert(world, "second", "Second Fit", { tags: ["contract-manufacturing"], yearsExperience: 20, priceRange: { min: 95, max: 100 } });
+    await seedExpert(world, "unpublished", "Draft Fit", { tags: ["contract-manufacturing"], state: "draft" });
+    await buyer(world);
+    const id = await confirmedBrief(world);
+    const matched = await runMatch(world.ctx, id);
+    if (!matched.ok || matched.value.match.result.kind !== "match") throw new Error("expected match");
+    expect(matched.value.match.result.expert.id).toBe("first");
+
+    // Choosing an expert outside the shortlist is refused.
+    expect(await selectMatchExpert(world.ctx, id, "unpublished")).toEqual({ ok: false, error: "expert-not-in-match" });
+
+    // Choosing the second shortlisted expert updates selection and persists.
+    const chosen = await selectMatchExpert(world.ctx, id, "second");
+    expect(chosen).toMatchObject({ ok: true, value: { stale: false, match: { selectedExpertId: "second" } } });
+    const reopened = await myMatch(world.ctx, id);
+    if (!reopened.ok || reopened.value === null) throw new Error("expected stored match");
+    expect(selectedCandidate(reopened.value.match)?.expert.id).toBe("second");
+
+    // Stale tracking now follows the chosen expert ("second").
+    const secondProfile = await world.ctx.ports.store.get("profile", "second");
+    if (secondProfile === null) throw new Error("no second");
+    await world.ctx.ports.store.put("profile", { ...secondProfile, state: "draft" });
+    expect(await myMatch(world.ctx, id)).toMatchObject({ ok: true, value: { stale: true } });
+
+    // Another buyer cannot select on someone else's brief.
+    await signOut(world.ctx);
+    await buyer(world, "ana@example.com");
+    expect(await selectMatchExpert(world.ctx, id, "first")).toEqual({ ok: false, error: "not-yours" });
   });
 
   it("matches against 20 stored experts well within two seconds (SC-003)", async () => {

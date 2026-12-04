@@ -15,7 +15,7 @@ function whyNot(entry: NotMatched, competencyLabel: string, locale: Locale): str
     case "unpublished":
       return t("Profile or price isn't published yet.");
     case "ranked":
-      return t("Also a fit, but with a narrower price overlap or less experience.");
+      return t("Also fits, though the top matches aligned closer on price, problem fit, and availability.");
   }
 }
 

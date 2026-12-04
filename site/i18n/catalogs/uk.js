@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Також підходить, але перші кандидати точніше збіглися за ціною, суттю запиту та вільним часом.",
+  "Open now with no waiting proposals or active sessions.": "Зараз вільний, без пропозицій в очікуванні чи активних сесій.",
+  "Price fits cleanly inside your budget.": "Ціна повністю вкладається у ваш бюджет.",
+  "Profile mentions details from your problem.": "У профілі згадано деталі, що стосуються вашого завдання.",
+  "Agely found {0} matches for you": "Agely знайшов для вас {0} відповідних фахівців",
+  "Choose who you'd like to propose a session to.": "Оберіть, кому ви хочете запропонувати сесію.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Дані про досвід зазначені самостійно. Agely не перевіряв ці профілі за жодними реєстрами.",
+  "Proposal sent": "Пропозицію надіслано",
+  "Selected": "Обрано",
+  "Your choice could not be saved. Please try again.": "Не вдалося зберегти ваш вибір. Спробуйте ще раз.",
   "Your changes could not be saved. Please try again.": "Не вдалося зберегти ваші зміни. Спробуйте ще раз.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Демонстрацію, платформу послуг і завантаження для комп’ютера легше знайти.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Зручніше читання на телефонах, видимі дати витрат і простіша навігація клавіатурою.",
@@ -912,5 +922,5 @@ export default {
   "This developer preview has no Apple notarization.": "Ця попередня версія для розробників не пройшла нотаризацію Apple.",
   "Try the marketplace prototype": "Спробувати прототип платформи",
   "macOS installer on GitHub": "Інсталятор для macOS на GitHub",
-  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS може попросити дозволити запуск Agely у розділі «Приватність і безпека» Системних параметрів."
+  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS може попросити дозволити запуск Agely у розділі «Приватність і безпека» Системних параметрів.",
 };

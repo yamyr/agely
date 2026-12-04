@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "条件には合いますが、上位の候補は料金・課題との一致・空き状況がより近く合致しています。",
+  "Open now with no waiting proposals or active sessions.": "現在空いており、保留中の提案や予定済みのセッションはありません。",
+  "Price fits cleanly inside your budget.": "料金がご予算内に無理なく収まっています。",
+  "Profile mentions details from your problem.": "プロフィールにご相談内容に関連する記載があります。",
+  "Agely found {0} matches for you": "Agely が {0} 名の候補を見つけました",
+  "Choose who you'd like to propose a session to.": "セッションを提案する相手を選んでください。",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "経歴は自己申告です。Agely はこれらのプロフィールを外部記録と照合していません。",
+  "Proposal sent": "提案を送信済み",
+  "Selected": "選択中",
+  "Your choice could not be saved. Please try again.": "選択を保存できませんでした。もう一度お試しください。",
   "Your changes could not be saved. Please try again.": "変更を保存できませんでした。もう一度お試しください。",
   "Demo, marketplace, and desktop downloads are easier to find.": "デモ、マーケットプレイス、パソコン向けのダウンロードを見つけやすくしました。",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "スマートフォンで読みやすくし、支出の日付を表示し、キーボードで操作しやすくしました。",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "定義のない「業界標準の品質」",
   "“What do you always ask first when you read one of these agreements?”": "「こうした契約を読むとき、必ず最初に何を聞きますか？」",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "「最低発注量、金型や工具の所有者、支払い時期です。」",
-  "“{0}”": "「{0}」"
+  "“{0}”": "「{0}」",
 };

@@ -1,5 +1,15 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Convient aussi, même si les profils retenus en tête correspondaient mieux au prix, au besoin et à la disponibilité.",
+  "Open now with no waiting proposals or active sessions.": "Disponible maintenant, sans proposition en attente ni séance en cours.",
+  "Price fits cleanly inside your budget.": "Le tarif s’inscrit pleinement dans votre budget.",
+  "Profile mentions details from your problem.": "Le profil mentionne des éléments liés à votre besoin.",
+  "Agely found {0} matches for you": "Agely a trouvé {0} correspondances pour vous",
+  "Choose who you'd like to propose a session to.": "Choisissez la personne à qui vous souhaitez proposer une séance.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Les qualifications sont déclaratives. Agely n’a vérifié le profil de ces experts auprès d’aucun organisme.",
+  "Proposal sent": "Proposition envoyée",
+  "Selected": "Sélectionné",
+  "Your choice could not be saved. Please try again.": "Votre choix n’a pas pu être enregistré. Veuillez réessayer.",
   "Your changes could not be saved. Please try again.": "Vos modifications n'ont pas pu être enregistrées. Veuillez réessayer.",
   "Demo, marketplace, and desktop downloads are easier to find.": "La démo, la place de marché et les téléchargements pour ordinateur sont plus faciles à trouver.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Une lecture plus claire sur téléphone, des dates de dépenses visibles et une navigation au clavier plus simple.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "« Qualité conforme aux normes du secteur » sans définition",
   "“What do you always ask first when you read one of these agreements?”": "« Que demandez-vous toujours en premier quand vous lisez l’un de ces accords ? »",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "« Quelle est la commande minimale, à qui appartient l’outillage et quand sont-ils payés ? »",
-  "“{0}”": "« {0} »"
+  "“{0}”": "« {0} »",
 };

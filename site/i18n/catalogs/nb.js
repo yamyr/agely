@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Passer også, men de øverste treffene stemte nærmere på pris, problemstilling og ledig kapasitet.",
+  "Open now with no waiting proposals or active sessions.": "Ledig nå uten ventende forespørsler eller aktive økter.",
+  "Price fits cleanly inside your budget.": "Prisen passer godt innenfor budsjettet ditt.",
+  "Profile mentions details from your problem.": "Profilen nevner detaljer fra problemet ditt.",
+  "Agely found {0} matches for you": "Agely fant {0} treff for deg",
+  "Choose who you'd like to propose a session to.": "Velg hvem du vil foreslå en økt for.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Opplysningene er egenrapporterte. Agely har ikke kontrollert disse ekspertenes profiler mot noe register.",
+  "Proposal sent": "Forslag sendt",
+  "Selected": "Valgt",
+  "Your choice could not be saved. Please try again.": "Valget ditt kunne ikke lagres. Prøv igjen.",
   "Your changes could not be saved. Please try again.": "Endringene dine kunne ikke lagres. Prøv igjen.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demoen, markedsplassen og nedlastinger til datamaskinen er lettere å finne.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lettere å lese på telefon, synlige utgiftsdatoer og enklere tastaturnavigasjon.",
@@ -912,5 +922,5 @@ export default {
   "This developer preview has no Apple notarization.": "Denne forhåndsvisningen for utviklere er ikke notarisert av Apple.",
   "Try the marketplace prototype": "Prøv prototypen av markedsplassen",
   "macOS installer on GitHub": "Installasjonsprogram for macOS på GitHub",
-  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS kan be deg om å godkjenne Agely under Personvern og sikkerhet i Systeminnstillinger."
+  "macOS may ask you to approve Agely under Privacy & Security in System Settings.": "macOS kan be deg om å godkjenne Agely under Personvern og sikkerhet i Systeminnstillinger.",
 };

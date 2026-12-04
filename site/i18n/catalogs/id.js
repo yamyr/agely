@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Juga cocok, tetapi pilihan teratas lebih selaras pada harga, kesesuaian masalah, dan ketersediaan.",
+  "Open now with no waiting proposals or active sessions.": "Tersedia sekarang tanpa usulan tertunda atau sesi aktif.",
+  "Price fits cleanly inside your budget.": "Harga sesuai di dalam anggaran Anda.",
+  "Profile mentions details from your problem.": "Profil menyebutkan detail yang sesuai dengan masalah Anda.",
+  "Agely found {0} matches for you": "Agely menemukan {0} kecocokan untuk Anda",
+  "Choose who you'd like to propose a session to.": "Pilih kepada siapa Anda ingin mengusulkan sesi.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Kredensial dinyatakan sendiri. Agely belum memeriksa profil para pakar ini terhadap catatan mana pun.",
+  "Proposal sent": "Usulan terkirim",
+  "Selected": "Dipilih",
+  "Your choice could not be saved. Please try again.": "Pilihan Anda tidak dapat disimpan. Silakan coba lagi.",
   "Your changes could not be saved. Please try again.": "Perubahan Anda tidak dapat disimpan. Silakan coba lagi.",
   "Demo, marketplace, and desktop downloads are easier to find.": "Demo, lokapasar, dan unduhan untuk komputer lebih mudah ditemukan.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lebih mudah dibaca di ponsel, tanggal pengeluaran terlihat, dan navigasi dengan papan ketik lebih mudah.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "“Kualitas standar industri” tanpa definisi",
   "“What do you always ask first when you read one of these agreements?”": "“Apa yang selalu Anda tanyakan pertama kali saat membaca perjanjian seperti ini?”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“Berapa pesanan minimum, siapa pemilik perkakas, dan kapan mereka dibayar.”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

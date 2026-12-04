@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "조건에 맞지만 상위 추천 전문가가 가격, 문제 적합도, 현재 여유 일정 면에서 더 잘 맞았습니다.",
+  "Open now with no waiting proposals or active sessions.": "대기 중인 제안이나 진행 중인 세션 없이 바로 가능합니다.",
+  "Price fits cleanly inside your budget.": "요금이 예산 안에 알맞게 들어옵니다.",
+  "Profile mentions details from your problem.": "프로필에 요청하신 문제와 관련된 내용이 포함되어 있습니다.",
+  "Agely found {0} matches for you": "Agely가 {0}명의 적합한 전문가를 찾았습니다",
+  "Choose who you'd like to propose a session to.": "세션을 제안할 전문가를 선택하세요.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "경력은 본인이 직접 입력한 내용이며, Agely가 별도 기록으로 검증하지 않았습니다.",
+  "Proposal sent": "제안 전송됨",
+  "Selected": "선택됨",
+  "Your choice could not be saved. Please try again.": "선택을 저장하지 못했습니다. 다시 시도해 주세요.",
   "Your changes could not be saved. Please try again.": "변경 사항을 저장하지 못했습니다. 다시 시도해 주세요.",
   "Demo, marketplace, and desktop downloads are easier to find.": "데모, 마켓플레이스, 데스크톱 다운로드를 더 쉽게 찾을 수 있습니다.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "휴대전화에서 더 읽기 쉬워졌고, 지출 날짜가 표시되며 키보드 탐색이 쉬워졌습니다.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "정의 없는 ‘업계 표준 품질’",
   "“What do you always ask first when you read one of these agreements?”": "“이런 계약을 읽을 때 항상 무엇을 먼저 물으시나요?”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“최소 주문량, 공구 소유권, 대금 지급 시점이요.”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

@@ -234,6 +234,25 @@ pub struct NotMatched {
     pub reason: NotMatchedReason,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MatchScore {
+    pub total: i64,
+    pub price_fit: i64,
+    pub availability: i64,
+    pub problem_fit: i64,
+    pub experience: i64,
+    pub reliability: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MatchedCandidate {
+    pub expert: Expert,
+    pub matched_competencies: Vec<Competency>,
+    pub overlap: PriceRange,
+    pub explanation: Vec<Notice>,
+    pub score: MatchScore,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MatchResult {
     Match {
@@ -241,6 +260,7 @@ pub enum MatchResult {
         matched_competencies: Vec<Competency>,
         overlap: PriceRange,
         explanation: Vec<Notice>,
+        candidates: Vec<MatchedCandidate>,
         others: Vec<NotMatched>,
     },
     None {
@@ -788,12 +808,160 @@ pub fn validate_proposal(proposal: &Proposal, shared: PriceRange) -> Result<i64,
         .ok_or_else(|| Notice::error("Please enter a whole-dollar price of at least $1."))
 }
 
+const TOP_CANDIDATE_LIMIT: usize = 3;
+const MAX_EXPERIENCE_YEARS: i64 = 15;
+const STOPWORDS: &[&str] = &[
+    "about", "after", "and", "are", "been", "before", "but", "can", "could", "for", "from", "had",
+    "has", "have", "help", "her", "here", "him", "his", "into", "just", "more", "need", "not",
+    "our", "out", "over", "she", "some", "than", "that", "the", "their", "them", "then", "there",
+    "these", "they", "this", "those", "want", "was", "were", "what", "when", "where", "which",
+    "who", "will", "with", "would", "you", "your",
+];
+
+fn round_div(num: i128, den: i128) -> i64 {
+    let den = den.max(1);
+    let num = num.max(0);
+    ((2 * num + den) / (2 * den)) as i64
+}
+
+fn range_span(range: PriceRange) -> i128 {
+    (i128::from(range.max) - i128::from(range.min) + 1).max(1)
+}
+
+fn price_fit_score(expert_range: PriceRange, budget: PriceRange, shared: PriceRange) -> i64 {
+    let expert_span = range_span(expert_range);
+    let budget_span = range_span(budget);
+    let overlap_span = range_span(shared);
+    let inside_ratio = i128::from(round_div(overlap_span * 1000, expert_span));
+    let expert_mid2 = i128::from(expert_range.min) + i128::from(expert_range.max);
+    let budget_mid2 = i128::from(budget.min) + i128::from(budget.max);
+    let max_span2 = 2 * expert_span.max(budget_span).max(1);
+    let mid_dist2 = (expert_mid2 - budget_mid2).abs().min(max_span2);
+    let midpoint_scaled = (1000 - i128::from(round_div(mid_dist2 * 1000, max_span2))).max(0);
+    round_div(70 * inside_ratio + 30 * midpoint_scaled, 100)
+}
+
+fn tokenize(text: &str) -> std::collections::BTreeSet<String> {
+    let normalized = text.nfkc().collect::<String>().to_lowercase();
+    let mut tokens = std::collections::BTreeSet::new();
+    let mut current = String::new();
+    for ch in normalized.chars() {
+        if ch.is_alphanumeric() {
+            current.push(ch);
+        } else if !current.is_empty() {
+            let token = std::mem::take(&mut current);
+            if token.chars().count() >= 3 && !STOPWORDS.contains(&token.as_str()) {
+                tokens.insert(token);
+            }
+        }
+    }
+    if !current.is_empty() && current.chars().count() >= 3 && !STOPWORDS.contains(&current.as_str())
+    {
+        tokens.insert(current);
+    }
+    tokens
+}
+
+fn problem_fit_score(problem: &str, expert: &Expert, matched: &[Competency]) -> i64 {
+    let brief_tokens = tokenize(problem);
+    if brief_tokens.is_empty() {
+        return 0;
+    }
+    let mut expert_text = String::from(&expert.headline);
+    for competency in matched {
+        expert_text.push(' ');
+        expert_text.push_str(&competency.label);
+        expert_text.push(' ');
+        expert_text.push_str(&competency.description);
+    }
+    for example in &expert.example_problems {
+        expert_text.push(' ');
+        expert_text.push_str(example);
+    }
+    let expert_tokens = tokenize(&expert_text);
+    let matched_count = brief_tokens
+        .iter()
+        .filter(|token| expert_tokens.contains(*token))
+        .count();
+    let denom = brief_tokens.len().min(4);
+    round_div(
+        i128::try_from(matched_count.min(denom)).unwrap_or(0) * 1000,
+        i128::try_from(denom).unwrap_or(1),
+    )
+}
+
+fn experience_fit_score(years_experience: i64) -> i64 {
+    let years = years_experience.clamp(0, MAX_EXPERIENCE_YEARS);
+    round_div(i128::from(years) * 1000, i128::from(MAX_EXPERIENCE_YEARS))
+}
+
+fn fnv1a32(input: &str) -> u32 {
+    let mut hash: u32 = 0x811c_9dc5;
+    for &byte in input.as_bytes() {
+        hash ^= u32::from(byte);
+        hash = hash.wrapping_mul(0x0100_0193);
+    }
+    hash
+}
+
+fn build_match_explanation(
+    brief: &Brief,
+    expert: &Expert,
+    matched_competencies: &[Competency],
+    overlap: PriceRange,
+    score: MatchScore,
+) -> Vec<Notice> {
+    let first_name = expert
+        .name
+        .split_whitespace()
+        .next()
+        .unwrap_or(&expert.name)
+        .to_owned();
+    let labels = matched_competencies
+        .iter()
+        .map(|competency| format!("“{}”", competency.label))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut explanation = vec![
+        Notice::with_args(
+            "{0} lists {1}, which covers what you need: “{2}”.",
+            vec![
+                NoticeArg::Text(first_name.clone()),
+                NoticeArg::Text(labels),
+                NoticeArg::Text(brief.competency_label.clone()),
+            ],
+        ),
+        Notice::with_args(
+            "Your budget is {0} per 15 minutes and {1} charges {2}. You overlap at {3}.",
+            vec![
+                NoticeArg::Range(brief.budget),
+                NoticeArg::Text(first_name),
+                NoticeArg::Range(expert.price_range.unwrap_or(overlap)),
+                NoticeArg::Range(overlap),
+            ],
+        ),
+        Notice::with_args(
+            "{0} years of experience.",
+            vec![NoticeArg::Number(expert.years_experience)],
+        ),
+    ];
+    if score.price_fit >= 900 {
+        explanation.push(Notice::info("Price fits cleanly inside your budget."));
+    }
+    if score.problem_fit >= 250 {
+        explanation.push(Notice::info("Profile mentions details from your problem."));
+    }
+    explanation
+}
+
 pub fn match_brief<'a>(
     brief: &Brief,
     experts: impl IntoIterator<Item = &'a Expert>,
 ) -> MatchResult {
     let mut rejected = Vec::new();
     let mut candidates = Vec::new();
+    let seed = format!("{}:{}", brief.competency_tag, brief.problem);
+
     for expert in experts {
         let Some(price) = expert.price_range.filter(|_| expert.published) else {
             rejected.push(NotMatched {
@@ -822,16 +990,36 @@ pub fn match_brief<'a>(
             });
             continue;
         };
-        candidates.push((expert, competencies, shared));
+        let price_fit = price_fit_score(price, brief.budget, shared);
+        let availability = 1000;
+        let problem_fit = problem_fit_score(&brief.problem, expert, &competencies);
+        let experience = experience_fit_score(expert.years_experience);
+        let reliability = 1000;
+        let total = 35 * price_fit
+            + 25 * availability
+            + 20 * problem_fit
+            + 10 * experience
+            + 10 * reliability;
+        let score = MatchScore {
+            total,
+            price_fit,
+            availability,
+            problem_fit,
+            experience,
+            reliability,
+        };
+        let tie_breaker = fnv1a32(&format!("{seed}:{}", expert.id));
+        candidates.push((expert, competencies, shared, score, tie_breaker));
     }
+
     candidates.sort_by(|a, b| {
-        let width = |range: PriceRange| i128::from(range.max) - i128::from(range.min);
-        width(b.2)
-            .cmp(&width(a.2))
-            .then_with(|| b.0.years_experience.cmp(&a.0.years_experience))
+        b.3.total
+            .cmp(&a.3.total)
+            .then_with(|| a.4.cmp(&b.4))
+            .then_with(|| a.0.id.cmp(&b.0.id))
     });
-    let mut candidates = candidates.into_iter();
-    let Some((expert, matched_competencies, overlap)) = candidates.next() else {
+
+    if candidates.is_empty() {
         let reason = if rejected
             .iter()
             .any(|entry| entry.reason == NotMatchedReason::Price)
@@ -859,53 +1047,43 @@ pub fn match_brief<'a>(
             explanation,
             others: rejected,
         };
-    };
-    let first_name = expert
-        .name
-        .split_whitespace()
-        .next()
-        .unwrap_or(&expert.name)
-        .to_owned();
-    let labels = matched_competencies
-        .iter()
-        .map(|competency| format!("“{}”", competency.label))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let explanation = vec![
-        Notice::with_args(
-            "{0} lists {1}, which covers what you need: “{2}”.",
-            vec![
-                NoticeArg::Text(first_name.clone()),
-                NoticeArg::Text(labels),
-                NoticeArg::Text(brief.competency_label.clone()),
-            ],
-        ),
-        Notice::with_args(
-            "Your budget is {0} per 15 minutes and {1} charges {2}. You overlap at {3}.",
-            vec![
-                NoticeArg::Range(brief.budget),
-                NoticeArg::Text(first_name),
-                NoticeArg::Range(expert.price_range.unwrap_or(overlap)),
-                NoticeArg::Range(overlap),
-            ],
-        ),
-        Notice::with_args(
-            "{0} years of experience.",
-            vec![NoticeArg::Number(expert.years_experience)],
-        ),
-    ];
-    let mut others: Vec<NotMatched> = candidates
-        .map(|(expert, _, _)| NotMatched {
+    }
+
+    let overflow_start = candidates.len().min(TOP_CANDIDATE_LIMIT);
+    let overflow = candidates.split_off(overflow_start);
+    let shortlist: Vec<MatchedCandidate> = candidates
+        .into_iter()
+        .map(
+            |(expert, matched_competencies, overlap, score, _)| MatchedCandidate {
+                explanation: build_match_explanation(
+                    brief,
+                    expert,
+                    &matched_competencies,
+                    overlap,
+                    score,
+                ),
+                expert: expert.clone(),
+                matched_competencies,
+                overlap,
+                score,
+            },
+        )
+        .collect();
+    let primary = &shortlist[0];
+    let mut others: Vec<NotMatched> = overflow
+        .into_iter()
+        .map(|(expert, _, _, _, _)| NotMatched {
             expert: expert.clone(),
             reason: NotMatchedReason::Ranked,
         })
         .collect();
     others.extend(rejected);
     MatchResult::Match {
-        expert: Box::new(expert.clone()),
-        matched_competencies,
-        overlap,
-        explanation,
+        expert: Box::new(primary.expert.clone()),
+        matched_competencies: primary.matched_competencies.clone(),
+        overlap: primary.overlap,
+        explanation: primary.explanation.clone(),
+        candidates: shortlist,
         others,
     }
 }
@@ -1196,43 +1374,115 @@ mod tests {
         let mut state = DemoState::new(seed());
         state.dispatch(Action::PublishProfile);
         state.dispatch(Action::ConfirmPrice);
-        let mut narrow = state.margaret.clone();
-        narrow.id = "narrow".into();
-        narrow.years_experience = 90;
-        narrow.price_range = Some(PriceRange { min: 70, max: 80 });
+        let mut edge = state.margaret.clone();
+        edge.id = "edge".into();
+        edge.years_experience = 90;
+        edge.price_range = Some(PriceRange { min: 95, max: 100 });
+        let mut wide_a = state.margaret.clone();
+        wide_a.id = "wide-a".into();
+        wide_a.price_range = Some(PriceRange { min: 70, max: 80 });
+        let mut wide_b = state.margaret.clone();
+        wide_b.id = "wide-b".into();
+        wide_b.price_range = Some(PriceRange { min: 70, max: 80 });
+        let mut bloated = state.margaret.clone();
+        bloated.id = "bloated".into();
+        bloated.years_experience = 90;
+        bloated.price_range = Some(PriceRange { min: 1, max: 500 });
         let mut outside = state.margaret.clone();
         outside.id = "outside".into();
         outside.price_range = Some(PriceRange { min: 120, max: 160 });
         let mut wrong_skill = state.margaret.clone();
         wrong_skill.id = "wrong".into();
         wrong_skill.competencies.clear();
-        state.seed.other_experts = vec![narrow, outside, wrong_skill];
+        state.seed.other_experts = vec![bloated, edge, wide_a, wide_b, outside, wrong_skill];
         let MatchResult::Match {
             expert,
             overlap,
             explanation,
+            candidates,
             others,
             ..
         } = state.current_match()
         else {
             panic!("expected match");
         };
-        assert_eq!(expert.id, "margaret");
-        assert_eq!(overlap, PriceRange { min: 60, max: 90 });
-        assert_eq!(explanation.len(), 3);
+        assert_eq!(
+            overlap,
+            expert
+                .price_range
+                .unwrap()
+                .overlap(state.brief.budget)
+                .unwrap()
+        );
+        assert!(explanation.len() >= 3);
+        assert_eq!(candidates.len(), 3);
+        assert!(
+            candidates
+                .iter()
+                .all(|candidate| candidate.expert.id != "bloated")
+        );
         assert_eq!(
             others.iter().map(|entry| entry.reason).collect::<Vec<_>>(),
             vec![
+                NotMatchedReason::Ranked,
                 NotMatchedReason::Ranked,
                 NotMatchedReason::Price,
                 NotMatchedReason::Competency
             ]
         );
-        state.seed.other_experts[0].price_range = Some(overlap);
-        let MatchResult::Match { expert, .. } = state.current_match() else {
+    }
+
+    #[test]
+    fn objective_matching_caps_experience_prefers_problem_fit_and_breaks_ties_per_brief() {
+        let mut state = DemoState::new(seed());
+        state.dispatch(Action::PublishProfile);
+        state.dispatch(Action::ConfirmPrice);
+        state.brief.problem = "Review tooling ownership before signing contract".into();
+
+        let mut specialist = state.margaret.clone();
+        specialist.id = "specialist".into();
+        specialist.years_experience = 16;
+        specialist.price_range = Some(PriceRange { min: 60, max: 90 });
+        specialist.example_problems = vec!["Negotiating tooling ownership before signing".into()];
+
+        let mut bloated_senior = state.margaret.clone();
+        bloated_senior.id = "bloated".into();
+        bloated_senior.years_experience = 45;
+        bloated_senior.price_range = Some(PriceRange { min: 1, max: 500 });
+
+        let mut generic_senior = state.margaret.clone();
+        generic_senior.id = "generic".into();
+        generic_senior.years_experience = 45;
+        generic_senior.price_range = Some(PriceRange { min: 60, max: 90 });
+        generic_senior.example_problems.clear();
+
+        let MatchResult::Match { expert, .. } = match_brief(
+            &state.brief,
+            [&bloated_senior, &generic_senior, &specialist],
+        ) else {
             panic!("expected match");
         };
-        assert_eq!(expert.id, "narrow");
+        assert_eq!(expert.id, "specialist");
+
+        // Equal candidates tie deterministically per brief without favoring insertion order.
+        let mut peer_a = state.margaret.clone();
+        peer_a.id = "peer-a".into();
+        peer_a.years_experience = 18;
+        let mut peer_b = peer_a.clone();
+        peer_b.id = "peer-b".into();
+        let mut peer_c = peer_a.clone();
+        peer_c.id = "peer-c".into();
+        let mut winners = std::collections::BTreeSet::new();
+        for index in 0..20 {
+            let mut varied = state.brief.clone();
+            varied.problem = format!("Supplier agreement check {index}");
+            if let MatchResult::Match { expert, .. } =
+                match_brief(&varied, [&peer_a, &peer_b, &peer_c])
+            {
+                winners.insert(expert.id);
+            }
+        }
+        assert!(winners.len() > 1);
     }
 
     #[test]

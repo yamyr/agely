@@ -9,6 +9,7 @@ import {
   diagnose,
   normalise,
   overlap,
+  priceFitScore,
   randomScenario,
   simulate,
   summarise,
@@ -105,5 +106,14 @@ describe("simulator engine", () => {
     expect(new Set(demandWeights(4, 0)).size).toBe(1);
     const skewed = demandWeights(4, 100);
     expect(skewed[0]).toBeGreaterThan(skewed[3] * 10);
+  });
+
+  it("rewards tight budget alignment over bloated ranges in priceFitScore", () => {
+    const budget = { min: 50, max: 100 };
+    const tight = { min: 60, max: 90 };
+    const bloated = { min: 1, max: 500 };
+    expect(priceFitScore(tight, budget, overlap(tight, budget))).toBeGreaterThan(
+      priceFitScore(bloated, budget, overlap(bloated, budget)),
+    );
   });
 });

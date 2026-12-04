@@ -1,5 +1,15 @@
 // Model-generated draft translations.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "这位专家也符合条件，但排在前面的几位在价格、问题匹配度和空闲时间上更贴合。",
+  "Open now with no waiting proposals or active sessions.": "目前空闲，没有待回复的提议或进行中的预约。",
+  "Price fits cleanly inside your budget.": "价格完全在您的预算范围内。",
+  "Profile mentions details from your problem.": "资料中提到了与您问题相关的细节。",
+  "Agely found {0} matches for you": "Agely 为您找到了 {0} 位匹配的专家",
+  "Choose who you'd like to propose a session to.": "请选择您想向哪位专家发送预约提议。",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "资历为专家自行填写，Agely 未向任何机构核实这些个人资料。",
+  "Proposal sent": "已发送提议",
+  "Selected": "已选择",
+  "Your choice could not be saved. Please try again.": "无法保存您的选择，请重试。",
   "Your changes could not be saved. Please try again.": "无法保存您的更改。请重试。",
   "Demo, marketplace, and desktop downloads are easier to find.": "演示、交易平台和桌面版下载更容易找到了。",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "手机上的文字更易阅读，支出日期清晰可见，键盘操作更方便。",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "所谓“行业标准质量”却没有明确定义",
   "“What do you always ask first when you read one of these agreements?”": "“您阅读这类协议时，首先一定会问什么？”",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "“最低订购量是多少，工装归谁所有，什么时候付款。”",
-  "“{0}”": "“{0}”"
+  "“{0}”": "“{0}”",
 };

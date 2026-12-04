@@ -1,5 +1,15 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "È adatto anche questo profilo, ma le prime scelte erano più vicine per prezzo, attinenza e disponibilità.",
+  "Open now with no waiting proposals or active sessions.": "Libero ora, senza proposte in attesa né sessioni attive.",
+  "Price fits cleanly inside your budget.": "La tariffa rientra comodamente nel tuo budget.",
+  "Profile mentions details from your problem.": "Il profilo richiama dettagli del tuo problema.",
+  "Agely found {0} matches for you": "Agely ha trovato {0} risultati per te",
+  "Choose who you'd like to propose a session to.": "Scegli a chi vuoi proporre una sessione.",
+  "Credentials are self-declared. Agely has not checked these experts' profiles against any record.": "Le qualifiche sono autodichiarate. Agely non ha verificato questi profili su alcun registro.",
+  "Proposal sent": "Proposta inviata",
+  "Selected": "Selezionato",
+  "Your choice could not be saved. Please try again.": "Impossibile salvare la tua scelta. Riprova.",
   "Your changes could not be saved. Please try again.": "Non è stato possibile salvare le modifiche. Riprova.",
   "Demo, marketplace, and desktop downloads are easier to find.": "La demo, il mercato e i download per computer sono più facili da trovare.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.": "Lettura più chiara sui telefoni, date delle spese visibili e navigazione da tastiera più semplice.",
@@ -912,5 +922,5 @@ export default {
   "“Industry-standard quality” with no definition": "«Qualità standard del settore» senza definizione",
   "“What do you always ask first when you read one of these agreements?”": "«Qual è la prima cosa che chiede sempre quando legge uno di questi accordi?»",
   "“What's the minimum order, who owns the tooling, and when do they get paid.”": "«Qual è l’ordine minimo, a chi appartengono le attrezzature e quando vengono pagati.»",
-  "“{0}”": "«{0}»"
+  "“{0}”": "«{0}»",
 };
