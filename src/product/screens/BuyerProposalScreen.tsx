@@ -42,9 +42,10 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     const view = match !== null && match.ok ? match.value : null;
     const all = await myProposals(ctx);
     const mine = all.ok && brief !== null ? all.value.filter((p) => p.proposal.briefId === brief.id) : [];
-    const last = mine.find((p) => p.proposal.state === "waiting" || p.proposal.state === "accepted") ?? mine[0] ?? null;
-    setLoaded({ brief, view, last });
+    const active = mine.find((p) => p.proposal.state === "waiting" || p.proposal.state === "accepted") ?? null;
     const chosen = view === null ? null : selectedCandidate(view.match);
+    const last = active ?? (chosen === null ? null : mine.find((p) => p.proposal.expertId === chosen.expert.id) ?? null);
+    setLoaded({ brief, view, last });
     if (brief !== null && chosen !== null) {
       setUnits(brief.units);
       setPriceText(String(Math.round((chosen.overlap.min + chosen.overlap.max) / 2)));

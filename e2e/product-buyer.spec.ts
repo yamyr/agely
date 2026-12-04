@@ -133,7 +133,7 @@ test("a match whose expert has unpublished is shown as unavailable and can be ru
 });
 
 test("when multiple experts fit, the buyer sees up to three matches and can choose who to propose to", async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     const doc = {
       account: {
         "ex-1": { id: "ex-1", email: "ex-1@example.com", name: "Ruth Adeyemi", roles: ["expert"], activeRole: "expert", createdAt: "2026-11-01T00:00:00.000Z" },
@@ -156,6 +156,7 @@ test("when multiple experts fit, the buyer sees up to three matches and can choo
   });
 
   await page.goto("/#/app");
+  await page.reload();
   await productSignIn(page, "buyer-choice@example.com");
   await page.getByRole("button", { name: "Continue as a buyer" }).click();
   await page.getByRole("link", { name: "Describe my problem" }).click();
@@ -163,6 +164,7 @@ test("when multiple experts fit, the buyer sees up to three matches and can choo
   await page.getByRole("button", { name: "Confirm my brief" }).click();
 
   await expect(page.getByRole("heading", { name: "Agely found 3 matches for you" })).toBeVisible();
+  await expect(page.locator(".match-candidates h3").first()).toHaveText("Ruth Adeyemi");
   await productAudit(page, "buyer multi-match shortlist");
   await page.getByRole("button", { name: "Propose a session to Nadia Silva" }).click();
   await expect(page).toHaveURL(/#\/app\/buyer\/proposal$/);
@@ -170,4 +172,9 @@ test("when multiple experts fit, the buyer sees up to three matches and can choo
   await expect(page.getByText("You and Nadia Silva share a price range of $92–$100 per 15 minutes.")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Propose a session to Nadia Silva" })).toBeVisible();
+
+  await page.getByLabel(/^Your name/).fill("Sam Ortiz");
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Send my proposal" }).click();
+  await expect(page.getByRole("heading", { name: "Waiting for Nadia Silva to answer" })).toBeVisible();
 });

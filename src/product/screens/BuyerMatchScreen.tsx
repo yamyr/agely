@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatNumber, type Locale, type Translator } from "../../../site/i18n/core.js";
 import { formatRange } from "../../demo/domain/price";
 import type { MatchedCandidate, NotMatched } from "../../demo/domain/types";
@@ -27,6 +27,7 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
   const [view, setView] = useState<MatchView | null>(null);
   const [activeProposalExpertId, setActiveProposalExpertId] = useState<string | null>(null);
   const [pendingExpertId, setPendingExpertId] = useState<string | null>(null);
+  const selecting = useRef(false);
   const [selectError, setSelectError] = useState(false);
 
   const rematch = useCallback(
@@ -55,11 +56,12 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
   }, [ctx, rematch]);
 
   async function chooseCandidate(briefId: string, expertId: string) {
-    if (pendingExpertId !== null) return;
+    if (selecting.current) return;
     if (activeProposalExpertId !== null) {
       go("buyer-proposal");
       return;
     }
+    selecting.current = true;
     setPendingExpertId(expertId);
     setSelectError(false);
     try {
@@ -73,6 +75,7 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
     } catch {
       setSelectError(true);
     } finally {
+      selecting.current = false;
       setPendingExpertId(null);
     }
   }
@@ -213,7 +216,8 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
                   <button
                     type="button"
                     className={isSelected ? "primary" : "secondary"}
-                    disabled={pendingExpertId !== null}
+                    aria-disabled={pendingExpertId !== null}
+                    aria-busy={pendingExpertId === candidate.expert.id}
                     onClick={() => void chooseCandidate(brief.id, candidate.expert.id)}
                   >
                     {t("Propose a session to {0}", candidate.expert.name)}
