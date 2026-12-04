@@ -14,9 +14,7 @@ This hackathon prototype follows Margaret, a retired procurement director, and D
 | [Market simulator](https://agely.dev/simulator/) | A fictional market with adjustable assumptions. |
 | [Published Mac downloads](https://agely.dev/releases/) | Release history and Apple silicon installers. |
 
-The native Rust/GPUI rewrite is an **unreleased developer preview**. The published v0.1.3
-installer still uses Tauri. To try GPUI, build from source using the [native desktop guide](docs/desktop.md).
-See the [changelog](CHANGELOG.md) for released and unreleased changes.
+The v0.2.0 Apple silicon macOS installer ships the native Rust/GPUI developer preview (earlier releases up to v0.1.3 used Tauri). See the [native desktop guide](docs/desktop.md) to build from source, and the [changelog](CHANGELOG.md) for release history.
 
 ## The problem
 

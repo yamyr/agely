@@ -1,6 +1,6 @@
 # Live agent setup
 
-This guide describes the unreleased GPUI source tree. Package metadata remains at `0.1.3`.
+This guide covers running the native GPUI desktop walkthrough with a local Codex CLI.
 
 The walkthrough's three conversations (Margaret's interview, Dev's brief chat, Margaret's debrief)
 can be generated **live** instead of scripted. The app uses the **Codex CLI** already signed in on

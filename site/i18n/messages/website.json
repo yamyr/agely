@@ -1,4 +1,6 @@
 [
+  "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.",
+  "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.",
   "Demo, marketplace, and desktop downloads are easier to find.",
   "Clearer reading on phones, visible expense dates, and easier keyboard navigation.",
   "After a failed proposal action, the button keeps keyboard focus so you can retry.",

@@ -1,5 +1,7 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Native Desktop-App für Apple Silicon auf Basis von Rust und GPUI, mit gespeicherter Sprachauswahl und optionalen lokalen Codex-Gesprächen.",
+  "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "Objektiver Abgleich und freie Auswahl für Käufer unter bis zu drei vorausgewählten Fachleuten im Marktplatz-Prototyp.",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Passt ebenfalls, doch die Top-Empfehlungen stimmten enger bei Preis, Anliegen und Verfügbarkeit überein.",
   "Open now with no waiting proposals or active sessions.": "Aktuell frei, ohne offene Anfragen oder laufende Sitzungen.",
   "Price fits cleanly inside your budget.": "Der Preis liegt vollständig in Ihrem Budget.",

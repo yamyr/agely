@@ -1,5 +1,7 @@
 // Model-generated Hindi draft translations.
 export default {
+  "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Rust और GPUI से बना मूल Apple Silicon डेस्कटॉप ऐप, सहेजी गई भाषा पसंद और वैकल्पिक स्थानीय Codex बातचीत के साथ।",
+  "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "मार्केटप्लेस प्रोटोटाइप में वस्तुनिष्ठ मिलान और अधिकतम तीन चयनित विशेषज्ञों में से खरीदार की पसंद।",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "यह भी उपयुक्त हैं, लेकिन शीर्ष विकल्प कीमत, समस्या के मेल और उपलब्धता में अधिक करीब थे।",
   "Open now with no waiting proposals or active sessions.": "अभी उपलब्ध हैं, कोई लंबित प्रस्ताव या सक्रिय सत्र नहीं है।",
   "Price fits cleanly inside your budget.": "कीमत आपके बजट के भीतर पूरी तरह फिट बैठती है।",

@@ -32,8 +32,7 @@ bun install --frozen-lockfile
 bun run desktop
 ```
 
-The GPUI migration is unreleased and package metadata remains at `0.1.3`. These commands run
-the native source tree. The React browser app starts with `bun run dev` on port `1420`.
+These commands run the native GPUI source tree. The React browser app starts with `bun run dev` on port `1420`.
 Playwright starts its own browser server on port `1493`. The [desktop guide](docs/desktop.md)
 covers native architecture and packaging.
 

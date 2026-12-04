@@ -1,5 +1,7 @@
 // Model-generated draft translations.
 export default {
+  "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Katutubong desktop app para sa Apple Silicon na binuo gamit ang Rust at GPUI, may naka-save na wika at opsyonal na lokal na pakikipag-usap sa Codex.",
+  "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "Layuning pagtutugma at pagpili ng mamimili mula sa hanggang tatlong napiling eksperto sa prototype ng marketplace.",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Bagay rin, pero mas tumugma ang mga nangungunang pagpipilian sa presyo, detalye ng problema, at bakanteng oras.",
   "Open now with no waiting proposals or active sessions.": "Bukas ngayon at walang naghihintay na panukala o kasalukuyang sesyon.",
   "Price fits cleanly inside your budget.": "Swak ang presyo sa loob ng badyet mo.",
