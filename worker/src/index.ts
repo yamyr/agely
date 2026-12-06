@@ -15,8 +15,16 @@ export interface WorkerHandlerOptions {
 
 function corsHeaders(request: Request, env: WorkerEnv): Record<string, string> {
   const origin = request.headers.get("origin");
-  const allowed = env.ALLOWED_ORIGIN?.trim();
-  const allowOrigin = allowed && origin === allowed ? allowed : origin ?? allowed ?? "*";
+  const allowedOrigins = (env.ALLOWED_ORIGIN ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const allowOrigin =
+    allowedOrigins.length > 0
+      ? origin !== null && allowedOrigins.includes(origin)
+        ? origin
+        : allowedOrigins[0]!
+      : origin ?? "*";
   return {
     "access-control-allow-origin": allowOrigin,
     "access-control-allow-credentials": "true",

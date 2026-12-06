@@ -154,6 +154,13 @@ describe("Agely marketplace Worker", () => {
     }));
     expect(okHook.status).toBe(200);
 
+    // Unlisted Origin does not get reflected when ALLOWED_ORIGIN is configured.
+    const corsApp = createWorkerHandler({ DB: db, SESSION_SECRET: "test-session-secret-0123456789abcdef", ALLOWED_ORIGIN: "https://agely.dev" });
+    const evilCors = await corsApp(new Request("https://api.example/api/auth/current", { headers: { origin: "https://evil.example" } }));
+    expect(evilCors.headers.get("access-control-allow-origin")).toBe("https://agely.dev");
+    const goodCors = await corsApp(new Request("https://api.example/api/auth/current", { headers: { origin: "https://agely.dev" } }));
+    expect(goodCors.headers.get("access-control-allow-origin")).toBe("https://agely.dev");
+
     // LLM draft ignores hallucinated tags and keeps valid catalogue tags + exampleProblems.
     const drafted = await (await app(new Request("https://api.example/api/agent/draft-profile", {
       method: "POST",

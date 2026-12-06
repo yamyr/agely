@@ -179,15 +179,28 @@ export async function handleStripeWebhook(env: WorkerEnv, signatureHeader: strin
   const secret = env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!secret || !signatureHeader) return false;
 
-  const parts = Object.fromEntries(signatureHeader.split(",").map((kv) => kv.trim().split("=") as [string, string]));
-  const timestamp = Number(parts.t);
-  const v1 = parts.v1;
-  if (!Number.isFinite(timestamp) || !v1) return false;
+  let timestamp = Number.NaN;
+  const signatures: string[] = [];
+  for (const part of signatureHeader.split(",")) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    const k = part.slice(0, eq).trim();
+    const v = part.slice(eq + 1).trim();
+    if (k === "t") timestamp = Number(v);
+    else if (k === "v1" && v) signatures.push(v);
+  }
+  if (!Number.isFinite(timestamp) || signatures.length === 0) return false;
 
   const nowSec = Math.floor((env.now?.() ?? Date.now()) / 1000);
   if (Math.abs(nowSec - timestamp) > 300) return false;
 
-  const valid = await verifyHmacSha256Hex(secret, `${timestamp}.${rawBody}`, v1);
+  let valid = false;
+  for (const sig of signatures) {
+    if (await verifyHmacSha256Hex(secret, `${timestamp}.${rawBody}`, sig)) {
+      valid = true;
+      break;
+    }
+  }
   if (!valid) return false;
 
   const event = JSON.parse(rawBody) as { type?: string; data?: { object?: { id?: string } } };
