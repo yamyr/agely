@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "agely-marketplace-worker",
   "main": "src/index.ts",
-  "compatibility_date": "2026-12-07",
+  "compatibility_date": "2026-06-11",
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "agely-marketplace",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "fc5fe6b1-f993-4c21-aca5-6fbdf43c3d5c",
       "migrations_dir": "migrations"
     }
   ],

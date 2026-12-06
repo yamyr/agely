@@ -37,6 +37,8 @@ playwright-report/
 
 # Local environment files
 .env*
+**/.wrangler/
+**/.dev.vars*
 
 # Machine-local Claude Code config (e.g. GBrain project wiring)
 .claude/settings.local.json
