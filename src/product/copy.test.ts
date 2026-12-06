@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { STAND_IN_LABELS } from "./copy";
+import { CONNECTED_VOICE_LABEL, STAND_IN_LABELS } from "./copy";
 import { CATALOGUE } from "./model/catalogue";
 import { makeStandInAgent } from "./standins/agent";
 
@@ -14,6 +14,7 @@ it("registers product copy stored outside literal translation calls", async () =
   const agent = makeStandInAgent();
   const questions = [...await agent.interviewQuestions(), ...await agent.briefQuestions()];
   const productCopy = [
+    CONNECTED_VOICE_LABEL,
     ...Object.values(STAND_IN_LABELS),
     ...CATALOGUE.flatMap(({ label, description }) => [label, description]),
     ...questions.flatMap(({ text, suggestedReplies }) => [text, ...suggestedReplies]),

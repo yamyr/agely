@@ -3,12 +3,14 @@ import { authContract } from "../ports/contract/auth";
 import { meetingsContract } from "../ports/contract/meetings";
 import { paymentsContract } from "../ports/contract/payments";
 import { storeContract } from "../ports/contract/store";
+import { voiceContract } from "../ports/contract/voice";
 import { makeStandInAgent } from "./agent";
 import { AUTH_KEY, makeStandInAuth } from "./auth";
 import { type KeyValue, memory } from "./kv";
 import { makeStandInMeetings } from "./meetings";
 import { makeStandInPayments } from "./payments";
 import { makeStandInStore } from "./store";
+import { makeStandInVoice } from "./voice";
 
 // Each stand-in is run through the same suite a real adapter will have to pass (SC-010).
 
@@ -40,3 +42,4 @@ paymentsContract("stand-in", () => {
 
 meetingsContract("stand-in", makeStandInMeetings);
 agentContract("stand-in", makeStandInAgent);
+voiceContract("stand-in", makeStandInVoice);

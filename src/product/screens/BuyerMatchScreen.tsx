@@ -8,6 +8,7 @@ import { href } from "../routes";
 import { myProposals } from "../usecases/booking";
 import { myCurrentBrief } from "../usecases/brief";
 import { type MatchView, localizeStoredMatch, myMatch, runMatch, selectMatchExpert, selectedCandidate } from "../usecases/match";
+import { countMatchableExperts, loadSampleExperts } from "../usecases/sample";
 import type { ScreenProps } from "./shared";
 
 function whyNot(other: NotMatched, locale: Locale, t: Translator): string {
@@ -29,12 +30,16 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
   const [pendingExpertId, setPendingExpertId] = useState<string | null>(null);
   const selecting = useRef(false);
   const [selectError, setSelectError] = useState(false);
+  const [matchableCount, setMatchableCount] = useState<number | undefined>(undefined);
 
   const rematch = useCallback(
     async (briefId: string) => {
       setSelectError(false);
       const result = await runMatch(ctx, briefId);
       setView(result.ok ? result.value : null);
+      if (!ctx.ports.store.status.connected) {
+        setMatchableCount(await countMatchableExperts(ctx));
+      }
     },
     [ctx],
   );
@@ -44,6 +49,9 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
       const current = await myCurrentBrief(ctx);
       const found = current.ok ? current.value : null;
       setBrief(found);
+      if (!ctx.ports.store.status.connected) {
+        setMatchableCount(await countMatchableExperts(ctx));
+      }
       if (found === null || found.state !== "confirmed") return;
       const [stored, proposals] = await Promise.all([myMatch(ctx, found.id), myProposals(ctx)]);
       if (proposals.ok) {
@@ -139,11 +147,26 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
     </>
   );
 
+  async function onLoadSamples(briefId: string) {
+    const result = await loadSampleExperts(ctx);
+    if (result.ok) await rematch(briefId);
+  }
+
   if (result.kind === "none") {
     return (
       <div>
         <h2 tabIndex={-1}>{t("No match yet")}</h2>
         <p className="lead">{result.explanation}</p>
+        {!ctx.ports.store.status.connected && matchableCount === 0 && (
+          <div className="stand-in">
+            <p>{t("No experts are saved in this browser yet. You can load sample fictional experts to try matching right away.")}</p>
+            <div className="actions">
+              <button type="button" className="secondary" onClick={() => void onLoadSamples(brief.id)}>
+                {t("Load sample experts (demo data)")}
+              </button>
+            </div>
+          </div>
+        )}
         {others}
         {links}
       </div>

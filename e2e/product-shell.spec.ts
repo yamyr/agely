@@ -112,6 +112,7 @@ test("every service says it is a stand-in, on every state of the shell", async (
     for (const [service, label] of [["sign-in", "Stand-in sign-in"], ["storage", "Stand-in storage"], ["agent", "Stand-in agent"], ["payments", "Stand-in payments: no money has moved"], ["meetings", "Stand-in meeting link"]] as const) {
       await expect(services.locator(`li[data-stand-in="${service}"]`), `${label} when ${state}`).toContainText(label);
     }
+    await expect(services.getByRole("listitem").filter({ hasText: /^Voice:/ }), `voice status when ${state}`).toContainText(/Browser speech is ready|Stand-in voice/);
     if (state === "signed out") await signIn(page, "ruth@example.com");
   }
 });

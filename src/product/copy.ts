@@ -8,7 +8,10 @@ export const STAND_IN_LABELS = {
   agent: "Stand-in agent: these questions and drafts follow fixed rules, not a language model.",
   payments: "Stand-in payments: no money has moved and no card is charged.",
   meetings: "Stand-in meeting link: this is a placeholder, not a real meeting.",
+  voice: "Stand-in voice: browser speech is unavailable here; pick a reply or type instead.",
 } as const;
+
+export const CONNECTED_VOICE_LABEL = "Browser speech is ready for spoken answers and reading questions aloud.";
 
 /** What the stand-ins cannot do. Stated on every page and not worked around (research R18). */
 export function tryOutLimits(t: Translator): readonly string[] {
@@ -36,5 +39,6 @@ export function serviceNames(t: Translator): Record<ServiceName, string> {
     agent: t("Agent"),
     payments: t("Payments"),
     meetings: t("Meetings"),
+    voice: t("Voice"),
   };
 }

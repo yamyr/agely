@@ -5,6 +5,7 @@ import { type KeyValue, memory } from "../standins/kv";
 import { makeStandInMeetings } from "../standins/meetings";
 import { type StandInPayments, makeStandInPayments } from "../standins/payments";
 import { makeStandInStore } from "../standins/store";
+import { makeStandInVoice } from "../standins/voice";
 import { signIn } from "./account";
 import type { Context } from "./context";
 
@@ -33,6 +34,7 @@ export function testWorld(start = "2026-11-14T12:00:00.000Z"): TestWorld {
     agent: makeStandInAgent(),
     payments,
     meetings: makeStandInMeetings(),
+    voice: makeStandInVoice(),
   };
   const ctx: Context = { ports, now, newId };
   return {

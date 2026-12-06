@@ -118,6 +118,13 @@ test("an interview that names no skill asks for more instead of inventing one", 
   await expect(page.getByRole("alert")).toContainText("couldn't find a skill");
   await expect(page).toHaveURL(/#\/app\/expert\/interview$/);
   await expect(page.getByText("What work did you do, and for how long?", { exact: false })).toBeVisible();
+  await expect(page.getByText("I like gardening.")).toHaveCount(4);
+
+  // Prior answers stay intact while the clarifying response completes the profile.
+  await page.getByText("Or type your answer").click();
+  await page.getByLabel("Your answer").fill("I ran procurement for a manufacturer for 34 years.");
+  await page.getByRole("button", { name: "Send my answer" }).click();
+  await expect(page).toHaveURL(/#\/app\/expert\/profile$/);
 });
 
 test("the expert interview keeps keyboard focus on each new question", async ({ page }) => {
@@ -211,4 +218,61 @@ test("one expert cannot see another's profile, and a deleted account is gone", a
 
   await productSignIn(page, "ruth@example.com");
   await expect(page.getByRole("heading", { name: "How do you want to use Agely?" })).toBeVisible();
+});
+
+test("an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing", async ({ page }) => {
+  await page.addInitScript(() => {
+    const scripts = [
+      "Ruth Adeyemi",
+      "I ran procurement for a manufacturer for 34 years.",
+      "Choosing suppliers and negotiating contracts.",
+      "I renegotiated tooling ownership before signing.",
+      "Columbus, Ohio",
+      "65 to 95 per 15 minutes",
+    ];
+    class FakeSpeechRecognition {
+      lang = "en";
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((event: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null = null;
+      onerror: ((event: { error?: string }) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        const transcript = scripts.shift();
+        setTimeout(() => {
+          if (transcript !== undefined && this.onresult !== null) {
+            this.onresult({ results: { 0: { 0: { transcript } } } });
+          } else {
+            this.onend?.();
+          }
+        }, 0);
+      }
+      abort() {}
+      stop() {}
+    }
+    Object.defineProperty(window, "SpeechRecognition", { configurable: true, value: FakeSpeechRecognition });
+  });
+
+  await page.goto("/#/app");
+  await productSignIn(page, "voice-ruth@example.com");
+  await page.getByRole("button", { name: "Continue as an expert" }).click();
+  await page.getByRole("link", { name: "Start the interview" }).click();
+
+  await page.getByRole("button", { name: "Speak your name" }).click();
+  for (let i = 0; i < 4; i += 1) {
+    await page.getByRole("button", { name: "Speak your answer" }).click();
+  }
+
+  await expect(page).toHaveURL(/#\/app\/expert\/profile$/);
+  await expect(page.getByText("Draft: not published")).toBeVisible();
+  await expect(page.getByText("I renegotiated tooling ownership before signing.")).toBeVisible();
+  await productAudit(page, "voice drafted profile");
+
+  await page.getByRole("link", { name: "Set my price" }).click();
+  await page.getByRole("button", { name: "Speak your price" }).click();
+  await expect(page.getByLabel("Lowest price per 15 minutes")).toHaveValue("65");
+  await expect(page.getByLabel("Highest price per 15 minutes")).toHaveValue("95");
+  await expect(page.getByText("Not confirmed yet")).toBeVisible();
+  await page.getByRole("button", { name: "Confirm my price" }).click();
+  await expect(page.getByText("Confirmed: $65–$95 per 15 minutes")).toBeVisible();
 });

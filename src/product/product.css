@@ -269,3 +269,10 @@
 .card--selected {
   border: 2px solid var(--text);
 }
+
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
