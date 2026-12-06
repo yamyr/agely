@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Yhdistetty avustaja: luonnokset käyttävät jäsennettyä poimintaa päätösvallan pysyessä sinulla.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Yhdistetyt tapaamiset: vahvistetut istunnot saavat oman Jitsi Meet -huoneen.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Yhdistetyt maksut: Stripe pitää korttivarausta kunnes tapaaminen on pidetty.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Yhdistetty kirjautuminen: kertakäyttökoodit vahvistetaan Agelyn kautta.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Yhdistetty tallennus: profiilisi, toimeksiannot ja varaukset synkronoituvat laitteiden välillä.",
   "A problem you're proud of solving": "Ongelma, jonka ratkaisemisesta olet ylpeä",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Selaimen puheominaisuus on valmis puhuttuihin vastauksiin ja kysymysten ääneen lukemiseen.",
   "Edit example problem": "Muokkaa esimerkkiongelmaa",

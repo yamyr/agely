@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Nakakonektang ahente: gumagamit ng maayos na pagkuha ng detalye habang nasa iyo pa rin ang pasya.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Nakakonektang mga pulong: may pribadong Jitsi Meet room ang mga kumpirmadong sesyon.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Nakakonektang pagbabayad: hawak ng Stripe ang awtorisasyon ng card hanggang matapos ang sesyon.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Nakakonektang sign-in: bini-verify ng Agely ang mga one-time code.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Nakakonektang imbakan: naka-sync sa mga device ang profile, brief, at booking mo.",
   "A problem you're proud of solving": "Isang problemang ipinagmamalaki mong nalutas",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Handa na ang boses ng browser para sa pagsagot nang pasalita at pagbabasa ng mga tanong.",
   "Edit example problem": "I-edit ang halimbawang problema",

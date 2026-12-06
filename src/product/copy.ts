@@ -13,6 +13,15 @@ export const STAND_IN_LABELS = {
 
 export const CONNECTED_VOICE_LABEL = "Browser speech is ready for spoken answers and reading questions aloud.";
 
+export const CONNECTED_LABELS = {
+  "sign-in": "Connected sign-in: one-time codes are verified through Agely.",
+  storage: "Connected storage: your profile, briefs, and bookings sync across devices.",
+  agent: "Connected agent: drafts use structured extraction while keeping you in control.",
+  payments: "Connected payments: Stripe holds card authorizations until a session is held.",
+  meetings: "Connected meetings: confirmed sessions receive a private Jitsi Meet room.",
+  voice: CONNECTED_VOICE_LABEL,
+} as const satisfies Record<ServiceName, string>;
+
 /** What the stand-ins cannot do. Stated on every page and not worked around (research R18). */
 export function tryOutLimits(t: Translator): readonly string[] {
   return [

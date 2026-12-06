@@ -1,5 +1,10 @@
 // Model-generated Hindi draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "कनेक्टेड एजेंट: ड्राफ्ट संरचित पहचान का उपयोग करते हैं और नियंत्रण आपके हाथ में रहता है।",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "कनेक्टेड मीटिंग: पक्के सत्रों को एक निजी Jitsi Meet कमरा मिलता है।",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "कनेक्टेड भुगतान: सत्र पूरा होने तक Stripe कार्ड प्राधिकरण रोककर रखता है।",
+  "Connected sign-in: one-time codes are verified through Agely.": "कनेक्टेड साइन-इन: एक-बारगी कोड Agely द्वारा सत्यापित किए जाते हैं।",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "कनेक्टेड स्टोरेज: आपकी प्रोफ़ाइल, विवरण और बुकिंग सभी डिवाइस पर सिंक रहते हैं।",
   "A problem you're proud of solving": "एक समस्या जिसे हल करने पर आपको गर्व है",
   "Browser speech is ready for spoken answers and reading questions aloud.": "बोलकर उत्तर देने और प्रश्न पढ़कर सुनने के लिए ब्राउज़र वॉइस तैयार है।",
   "Edit example problem": "उदाहरण समस्या संपादित करें",

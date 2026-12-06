@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Підключений агент: чернетки формуються структуровано, а рішення залишається за вами.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Підключені зустрічі: підтверджені сесії отримують окрему кімнату Jitsi Meet.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Підключені платежі: Stripe утримує авторизацію картки, доки сесія не відбудеться.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Підключений вхід: одноразові коди перевіряються через Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Підключене сховище: профіль, запити й бронювання синхронізуються між пристроями.",
   "A problem you're proud of solving": "Завдання, вирішенням якого ви пишаєтеся",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Голосова функція браузера готова для голосових відповідей і озвучування запитань.",
   "Edit example problem": "Змінити приклад завдання",
