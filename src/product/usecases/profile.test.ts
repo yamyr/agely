@@ -3,7 +3,9 @@ import { createTranslator } from "../../../site/i18n/core.js";
 import type { InterviewAnswer } from "../ports";
 import { chooseRole, signOut } from "./account";
 import { actingAccount } from "./context";
-import { confirmPrice, deleteAccount, draftProfileFromInterview, myProfile, publishProfile, removeSkill, renameSkill, suggestMyPrice, unpublishProfile } from "./profile";
+import { confirmPrice, deleteAccount, draftProfileFromInterview, myProfile, publishProfile, removeSkill, renameSkill, suggestMyPrice, unpublishProfile, updateExampleProblems } from "./profile";
+import { confirmBrief, draftBriefFromConversation } from "./brief";
+import { runMatch } from "./match";
 import { type TestWorld, testWorld } from "./testing";
 
 const ANSWERS: readonly InterviewAnswer[] = [
@@ -236,5 +238,35 @@ describe("deleting an account", () => {
     expect(await deleteAccount(world.ctx)).toEqual({ ok: false, error: "session-not-finished" });
     world.advance(120);
     expect(await deleteAccount(world.ctx)).toEqual({ ok: true, value: null });
+  });
+});
+
+describe("example problems from onboarding", () => {
+  it("preserves the solved-problem interview answer, allows updates, and feeds into problemFit matching", async () => {
+    const world = testWorld();
+    const id = await drafted(world);
+    const saved = await myProfile(world.ctx);
+    expect(saved).toMatchObject({ ok: true, value: { exampleProblems: ["I passed a hard audit after fixing our process."] } });
+
+    const edited = await updateExampleProblems(world.ctx, ["  Renegotiating process ownership before signing  ", ""]);
+    expect(edited).toMatchObject({ ok: true, value: { exampleProblems: ["Renegotiating process ownership before signing"] } });
+
+    await confirmPrice(world.ctx, { min: 60, max: 90 });
+    await publishProfile(world.ctx);
+    await signOut(world.ctx);
+
+    await world.signInAs("sam@example.com");
+    await chooseRole(world.ctx, "buyer");
+    const brief = await draftBriefFromConversation(world.ctx, [
+      { questionId: "problem", text: "Need help with supplier negotiation and process ownership" },
+      { questionId: "length", text: "30 minutes" },
+      { questionId: "budget", text: "$50 to $100" },
+    ]);
+    if (!brief.ok) throw new Error(brief.error);
+    await confirmBrief(world.ctx, brief.value.id);
+    const matched = await runMatch(world.ctx, brief.value.id);
+    if (!matched.ok || matched.value.match.result.kind !== "match") throw new Error("expected match");
+    expect(matched.value.match.result.candidates?.[0]?.expert.id).toBe(id);
+    expect(matched.value.match.result.candidates?.[0]?.score.problemFit).toBeGreaterThan(0);
   });
 });

@@ -42,13 +42,14 @@ export async function draftProfileFromInterview(ctx: Context, name: string, answ
   const draft = await ctx.ports.agent.draftProfile(answers, locale);
   if (draft.unmatched) return refuse("unmatched");
   const before = await ctx.ports.store.get("profile", named.value.id);
+  const exampleProblems = (draft.exampleProblems ?? []).map((entry) => entry.trim()).filter((entry) => entry !== "");
   const profile: ExpertProfile = {
     id: named.value.id,
     headline: draft.headline,
     location: draft.location,
     yearsExperience: draft.yearsExperience,
     skills: draft.skills.map((s): Skill => ({ id: ctx.newId(), tag: s.tag, label: s.label, description: s.description, source: { kind: "interview", turn: s.sourceTurn } })),
-    exampleProblems: [],
+    exampleProblems,
     priceRange: before?.priceRange ?? null,
     priceConfirmed: before?.priceConfirmed ?? false,
     state: before?.state ?? "draft",
@@ -73,6 +74,11 @@ export async function removeSkill(ctx: Context, skillId: string): Promise<Result
   if (!found.value.skills.some((s) => s.id === skillId)) return refuse("no-such-skill");
   if (found.value.skills.length === 1) return refuse("last-skill");
   return change(ctx, (p) => ({ ...p, skills: p.skills.filter((s) => s.id !== skillId) }));
+}
+
+export function updateExampleProblems(ctx: Context, exampleProblems: readonly string[]): Promise<Result<ExpertProfile, NotSignedIn | "no-profile">> {
+  const cleaned = exampleProblems.map((entry) => entry.trim()).filter((entry) => entry !== "");
+  return change(ctx, (p) => ({ ...p, exampleProblems: cleaned }));
 }
 
 /** Explicit: only the expert's own action reaches this (FR-006). */

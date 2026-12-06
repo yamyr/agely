@@ -7,7 +7,7 @@ import type { Locale } from "../../../site/i18n/core.js";
 import type { PriceRange } from "../../demo/domain/types";
 import type { EntityMap, Instant, Kind, MeetingLink } from "../model/types";
 
-export type ServiceName = "sign-in" | "storage" | "agent" | "payments" | "meetings";
+export type ServiceName = "sign-in" | "storage" | "agent" | "payments" | "meetings" | "voice";
 
 export interface ServiceStatus {
   readonly service: ServiceName;
@@ -77,6 +77,8 @@ export interface ProfileDraft {
   readonly yearsExperience: number;
   /** 1 to 5, or empty when `unmatched`. */
   readonly skills: readonly DraftSkill[];
+  /** Concrete example problems solved, preserved from the interview for matching. */
+  readonly exampleProblems?: readonly string[];
   /** True when nothing the person said matched the catalogue; the draft then invents nothing. */
   readonly unmatched: boolean;
 }
@@ -133,9 +135,28 @@ export interface MeetingsPort {
   readonly status: ServiceStatus;
 }
 
+// ---- Voice ----
+
+export type VoiceError = "unsupported" | "permission-denied" | "no-speech" | "cancelled" | "failed";
+export type VoiceListenResult = { readonly ok: true; readonly transcript: string } | { readonly ok: false; readonly error: VoiceError };
+
+export interface VoiceCapabilities {
+  readonly canListen: boolean;
+  readonly canSpeak: boolean;
+}
+
+export interface VoicePort {
+  capabilities(): VoiceCapabilities;
+  listen(locale?: Locale): Promise<VoiceListenResult>;
+  cancelListen(): void;
+  speak(text: string, locale?: Locale): Promise<boolean>;
+  stopSpeaking(): void;
+  readonly status: ServiceStatus;
+}
+
 /** The status of every service, in the order the product lists them. */
 export function serviceStatuses(ports: Ports): readonly ServiceStatus[] {
-  return [ports.auth.status, ports.store.status, ports.agent.status, ports.payments.status, ports.meetings.status];
+  return [ports.auth.status, ports.store.status, ports.agent.status, ports.payments.status, ports.meetings.status, ports.voice.status];
 }
 
 export interface Ports {
@@ -144,4 +165,5 @@ export interface Ports {
   readonly agent: AgentPort;
   readonly payments: PaymentsPort;
   readonly meetings: MeetingsPort;
+  readonly voice: VoicePort;
 }

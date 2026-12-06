@@ -5,6 +5,7 @@ import { tryOutClock } from "./standins/clock";
 import { makeStandInMeetings } from "./standins/meetings";
 import { makeStandInPayments } from "./standins/payments";
 import { makeStandInStore } from "./standins/store";
+import { makeBrowserVoice } from "./standins/voice";
 import type { Context } from "./usecases/context";
 
 /**
@@ -36,6 +37,7 @@ export function browserContext(): Context | null {
     agent: makeStandInAgent(),
     payments: makeStandInPayments(kv),
     meetings: makeStandInMeetings(),
+    voice: makeBrowserVoice(),
   };
   return { ports, now, newId, clock };
 }

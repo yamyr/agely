@@ -8,6 +8,7 @@ import { formatWhen } from "../model/times";
 import { type ProposalView, type SessionView, myProposals, mySessions } from "../usecases/booking";
 import { myCurrentBrief } from "../usecases/brief";
 import { myProfile } from "../usecases/profile";
+import { countMatchableExperts, loadSampleExperts } from "../usecases/sample";
 import type { ScreenProps } from "./shared";
 
 /** What an expert should do next, in one sentence and one link. */
@@ -38,13 +39,26 @@ export function HomeScreen({ ctx, account, refresh }: ScreenProps) {
   const [brief, setBrief] = useState<Brief | null | undefined>(undefined);
   const [proposals, setProposals] = useState<readonly ProposalView[]>([]);
   const [sessions, setSessions] = useState<readonly SessionView[]>([]);
+  const [matchableCount, setMatchableCount] = useState<number | undefined>(undefined);
+  const [samplesLoaded, setSamplesLoaded] = useState(false);
 
   useEffect(() => {
     void myProfile(ctx).then((result) => setProfile(result.ok ? result.value : null));
     void myCurrentBrief(ctx).then((result) => setBrief(result.ok ? result.value : null));
     void myProposals(ctx).then((result) => setProposals(result.ok ? result.value : []));
     void mySessions(ctx).then((result) => setSessions(result.ok ? result.value : []));
+    if (!ctx.ports.store.status.connected) {
+      void countMatchableExperts(ctx).then(setMatchableCount);
+    }
   }, [ctx, account]);
+
+  async function onLoadSamples() {
+    const result = await loadSampleExperts(ctx);
+    if (result.ok) {
+      setSamplesLoaded(true);
+      setMatchableCount(await countMatchableExperts(ctx));
+    }
+  }
 
   async function onRole(role: Role) {
     await chooseRole(ctx, role);
@@ -118,6 +132,19 @@ export function HomeScreen({ ctx, account, refresh }: ScreenProps) {
             </a>
           </div>
         </div>
+      )}
+      {account.activeRole === "buyer" && !ctx.ports.store.status.connected && matchableCount === 0 && (
+        <div className="stand-in">
+          <p>{t("No experts are saved in this browser yet. You can load sample fictional experts to try matching right away.")}</p>
+          <div className="actions">
+            <button type="button" className="secondary" onClick={() => void onLoadSamples()}>
+              {t("Load sample experts (demo data)")}
+            </button>
+          </div>
+        </div>
+      )}
+      {samplesLoaded && (
+        <p className="notice notice--info">{t("Sample fictional experts are ready to match.")}</p>
       )}
       {account.activeRole === "buyer" && mineForBrief && (
         <div className="actions">

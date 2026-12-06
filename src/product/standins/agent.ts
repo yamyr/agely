@@ -127,11 +127,14 @@ export function makeStandInAgent(): AgentPort {
       });
       const years = answers.map((answer) => numberWithUnit(answer.text, "year", answerLocale(answer, locale))).find((count) => count !== undefined);
       const where = answers.find((a) => a.questionId === "where")?.text.trim() ?? "";
+      const proudAnswer = answers.find((a) => a.questionId === "proud") ?? answers[2];
+      const proud = proudAnswer === undefined ? "" : displayAnswer(proudAnswer, INTERVIEW, t).trim();
       return {
         headline: firstSentence(displayAnswer(answers[0], INTERVIEW, t)),
         location: /rather not/i.test(where) ? "" : where,
         yearsExperience: years ?? 0,
         skills,
+        exampleProblems: proud === "" ? [] : [proud],
         unmatched: skills.length === 0,
       };
     },

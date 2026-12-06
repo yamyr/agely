@@ -26,9 +26,11 @@ export function agentContract(name: string, make: () => AgentPort): void {
       const answers = [
         answer(questions[0]?.id ?? "q1", "I was a hospital pharmacist for 38 years in Leeds."),
         answer(questions[1]?.id ?? "q2", "I ran staff scheduling and negotiated with suppliers of medicines."),
+        answer(questions[2]?.id ?? "q3", "I passed a hard audit after fixing our process."),
       ];
       const draft = await agent.draftProfile(answers);
       expect(draft.unmatched).toBe(false);
+      expect(draft.exampleProblems).toEqual(["I passed a hard audit after fixing our process."]);
       expect(draft.skills.length).toBeGreaterThanOrEqual(1);
       expect(draft.skills.length).toBeLessThanOrEqual(5);
       expect(new Set(draft.skills.map((s) => s.tag)).size).toBe(draft.skills.length);

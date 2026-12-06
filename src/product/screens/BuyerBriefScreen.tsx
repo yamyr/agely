@@ -26,6 +26,7 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
   const [brief, setBrief] = useState<Brief | null | undefined>(fresh ? null : undefined);
   const [questions, setQuestions] = useState<readonly AgentQuestion[]>([]);
   const [answers, setAnswers] = useState<readonly InterviewAnswer[]>([]);
+  const [needsClarification, setNeedsClarification] = useState(false);
   const [conversationError, setConversationError] = useState<"invalid-budget" | "unmatched" | null>(null);
   const [error, setError] = useState<ReviewError | null>(null);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
@@ -44,29 +45,47 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
   if (brief === undefined) return <p className="lead">{t("Opening your brief…")}</p>;
 
   if (brief === null) {
-    const current = questions[answers.length];
-    const give = async (text: string, suggested: boolean) => {
-      if (current === undefined) return;
-      const next = [...answers, { questionId: current.id, text, suggested, locale }];
-      if (next.length < questions.length) {
-        setAnswers(next);
-        return;
-      }
-      const result = await draftBriefFromConversation(ctx, next, locale);
+    const current: AgentQuestion | undefined = needsClarification
+      ? {
+          id: "clarify",
+          text: "Which area or skill do you need help with?",
+          suggestedReplies: questions[0]?.suggestedReplies ?? [],
+        }
+      : questions[answers.length];
+
+    const draft = async (submittedAnswers: readonly InterviewAnswer[]) => {
+      const result = await draftBriefFromConversation(ctx, submittedAnswers, locale);
       if (result.ok) {
         if (fresh) go("buyer-brief");
         else setBrief(result.value);
       } else if (result.error === "invalid-budget") {
         setConversationError("invalid-budget");
+        setAnswers(submittedAnswers.slice(0, -1));
       } else {
         setConversationError("unmatched");
-        setAnswers([]);
+        setNeedsClarification(true);
       }
+    };
+
+    const give = async (text: string, suggested: boolean) => {
+      if (current === undefined || text.trim() === "") return;
+      const entry: InterviewAnswer = { questionId: current.id, text: text.trim(), suggested, locale };
+      if (needsClarification) {
+        const next = [{ questionId: "problem", text: entry.text, suggested, locale }, ...answers.slice(1)];
+        setAnswers(next);
+        await draft(next);
+        return;
+      }
+      const next = [...answers, entry];
+      setAnswers(next);
+      if (next.length < questions.length) return;
+      await draft(next);
     };
     return (
       <div>
         <h2 tabIndex={-1}>{t("What do you need help with?")}</h2>
         <StandIn ctx={ctx} service="agent" />
+        <StandIn ctx={ctx} service="voice" />
         {conversationError !== null && (
           <p className="notice notice--error" role="alert">
             {t(conversationError === "invalid-budget"
@@ -75,11 +94,19 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
           </p>
         )}
         <div className="conversation">
-          {questions.slice(0, answers.length + 1).map((question, index) => (
-            <Exchange key={question.id} question={t(question.text)} answer={displayAnswer(answers[index], t)} focusQuestion={index === answers.length && (index > 0 || conversationError === "unmatched")} />
+          {questions.slice(0, needsClarification ? questions.length : answers.length + 1).map((question, index) => (
+            <Exchange
+              key={question.id}
+              question={t(question.text)}
+              answer={displayAnswer(answers[index], t)}
+              focusQuestion={!needsClarification && index === answers.length && index > 0}
+            />
           ))}
+          {needsClarification && current !== undefined && (
+            <Exchange key="clarify" question={t(current.text)} focusQuestion />
+          )}
         </div>
-        {current !== undefined && <ReplyPicker key={current.id} question={current} onAnswer={(text, suggested) => void give(text, suggested)} />}
+        {current !== undefined && <ReplyPicker ctx={ctx} key={current.id} question={current} onAnswer={(text, suggested) => void give(text, suggested)} />}
       </div>
     );
   }

@@ -178,3 +178,25 @@ test("when multiple experts fit, the buyer sees up to three matches and can choo
   await page.getByRole("button", { name: "Send my proposal" }).click();
   await expect(page.getByRole("heading", { name: "Waiting for Nadia Silva to answer" })).toBeVisible();
 });
+
+test("a cold visitor can load sample experts and immediately inspect a shortlist", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("agely.product.v1", JSON.stringify({ account: {}, profile: {}, brief: {}, match: {}, proposal: {}, session: {}, payment: {} }));
+    localStorage.setItem("agely.product.auth.v1", JSON.stringify({ codes: {}, accounts: {}, current: null }));
+  });
+  await page.goto("/#/app");
+  await page.reload();
+  await productSignIn(page, "cold-buyer@example.com");
+  await page.getByRole("button", { name: "Continue as a buyer" }).click();
+
+  await page.getByRole("button", { name: "Load sample experts (demo data)" }).click();
+  await expect(page.getByText("Sample fictional experts are ready to match.")).toBeVisible();
+  await productAudit(page, "buyer home after loading sample experts");
+
+  await page.getByRole("link", { name: "Describe my problem" }).click();
+  await describeProblem(page, "I'm about to sign with a contract manufacturer for the first time.");
+  await page.getByRole("button", { name: "Confirm my brief" }).click();
+
+  await expect(page.getByRole("heading", { name: "Agely found 3 matches for you" })).toBeVisible();
+  await productAudit(page, "sample experts shortlist");
+});
