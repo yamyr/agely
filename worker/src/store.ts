@@ -1,0 +1,263 @@
+import { KINDS, type EntityMap, type Kind, type Proposal, type Session } from "../../src/product/model/types";
+import type { D1PreparedStatement, WorkerEnv } from "./env";
+
+export type StoreOp =
+  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind] }
+  | { readonly op: "remove"; readonly kind: Kind; readonly id: string };
+
+export const isKind = (value: string): value is Kind => (KINDS as readonly string[]).includes(value);
+
+function extractColumns(kind: Kind, entity: Record<string, unknown>) {
+  return {
+    buyer_id: typeof entity.buyerId === "string" ? entity.buyerId : null,
+    expert_id: typeof entity.expertId === "string" ? entity.expertId : null,
+    brief_id: typeof entity.briefId === "string" ? entity.briefId : null,
+    proposal_id: typeof entity.proposalId === "string" ? entity.proposalId : null,
+    state: typeof entity.state === "string" ? entity.state : null,
+    starts_at: typeof entity.startsAt === "string" ? entity.startsAt : null,
+    ends_at: typeof entity.endsAt === "string" ? entity.endsAt : null,
+    id: typeof entity.id === "string" ? entity.id : kind,
+  };
+}
+
+async function canRead(env: WorkerEnv, kind: Kind, entity: EntityMap[Kind], actorId: string): Promise<boolean> {
+  switch (kind) {
+    case "account":
+      return true;
+    case "profile": {
+      const p = entity as EntityMap["profile"];
+      return p.state === "published" || p.id === actorId;
+    }
+    case "brief": {
+      const b = entity as EntityMap["brief"];
+      if (b.buyerId === actorId) return true;
+      // An expert who received a proposal for this brief may read it (e.g. acceptProposal & inbox).
+      const rows = await env.DB.prepare("SELECT data FROM entities WHERE kind = ?").bind("proposal").all<{ data: string }>();
+      return rows.results.some((r) => {
+        const p = JSON.parse(r.data) as Proposal;
+        return p.briefId === b.id && p.expertId === actorId;
+      });
+    }
+    case "match":
+      return true;
+    case "proposal": {
+      const p = entity as Proposal;
+      return p.buyerId === actorId || p.expertId === actorId;
+    }
+    case "session": {
+      const s = entity as Session;
+      return s.buyerId === actorId || s.expertId === actorId;
+    }
+    case "payment": {
+      const pay = entity as EntityMap["payment"];
+      const prop = await getRaw(env, "proposal", pay.id);
+      if (prop !== null) return prop.buyerId === actorId || prop.expertId === actorId;
+      const sess = await getRaw(env, "session", pay.sessionId);
+      return sess !== null && (sess.buyerId === actorId || sess.expertId === actorId);
+    }
+  }
+}
+
+function projectForReader<K extends Kind>(kind: K, entity: EntityMap[K], actorId: string): EntityMap[K] {
+  if (kind === "account") {
+    const acct = entity as EntityMap["account"];
+    return (acct.id === actorId ? acct : { ...acct, email: "" }) as EntityMap[K];
+  }
+  if (kind === "proposal") {
+    const p = entity as Proposal;
+    if (p.buyerId === actorId || p.expertId === actorId) return entity;
+    // Aggregate workload/reliability signals only: omit private buyer identity & schedule.
+    return { ...p, briefId: "", buyerId: "", units: 0, pricePerUnit: 0, startsAt: "" } as EntityMap[K];
+  }
+  if (kind === "session") {
+    const s = entity as Session;
+    if (s.buyerId === actorId || s.expertId === actorId) return entity;
+    // Aggregate completion/load signals only: omit private buyer identity, amounts, and meeting URLs.
+    return {
+      ...s,
+      proposalId: "",
+      buyerId: "",
+      startsAt: "",
+      endsAt: "",
+      totalCents: 0,
+      meeting: { url: "", provider: "", standIn: false },
+    } as EntityMap[K];
+  }
+  return entity;
+}
+
+async function canWrite(
+  env: WorkerEnv,
+  kind: Kind,
+  id: string,
+  entity: Record<string, unknown> | null,
+  actorId: string,
+  txOps: readonly StoreOp[] = [],
+): Promise<boolean> {
+  switch (kind) {
+    case "account":
+    case "profile":
+      return id === actorId;
+    case "brief": {
+      const target = entity ?? (await getRaw(env, "brief", id));
+      return target !== null && target.buyerId === actorId;
+    }
+    case "match": {
+      const brief = await getRaw(env, "brief", id);
+      return brief !== null && brief.buyerId === actorId;
+    }
+    case "proposal": {
+      const existing = await getRaw(env, "proposal", id);
+      if (existing !== null) {
+        return existing.buyerId === actorId || existing.expertId === actorId;
+      }
+      return entity !== null && entity.buyerId === actorId;
+    }
+    case "session": {
+      const existing = await getRaw(env, "session", id);
+      if (existing !== null) {
+        return existing.buyerId === actorId || existing.expertId === actorId;
+      }
+      return entity !== null && (entity.buyerId === actorId || entity.expertId === actorId);
+    }
+    case "payment": {
+      const existing = await getRaw(env, "payment", id);
+      const prop = await getRaw(env, "proposal", id);
+      if (prop !== null) return prop.buyerId === actorId || prop.expertId === actorId;
+      const sessionId = typeof (entity ?? existing)?.sessionId === "string" ? String((entity ?? existing)?.sessionId) : "";
+      if (sessionId) {
+        const session = await getRaw(env, "session", sessionId);
+        if (session !== null) return session.buyerId === actorId || session.expertId === actorId;
+        const pendingSession = txOps.find(
+          (op) => op.op === "put" && op.kind === "session" && (op.entity as Session).id === sessionId,
+        );
+        if (pendingSession && pendingSession.op === "put") {
+          const s = pendingSession.entity as Session;
+          return s.buyerId === actorId || s.expertId === actorId;
+        }
+      }
+      return false;
+    }
+  }
+}
+
+async function getRaw<K extends Kind>(env: WorkerEnv, kind: K, id: string): Promise<EntityMap[K] | null> {
+  const row = await env.DB.prepare("SELECT data FROM entities WHERE kind = ? AND id = ?")
+    .bind(kind, id)
+    .first<{ data: string }>();
+  return row === null ? null : (JSON.parse(row.data) as EntityMap[K]);
+}
+
+export async function getEntity(
+  env: WorkerEnv,
+  kind: Kind,
+  id: string,
+  actorId: string,
+  enforceOwnership: boolean,
+): Promise<{ readonly status: 200; readonly entity: EntityMap[Kind] | null } | { readonly status: 403 }> {
+  const raw = await getRaw(env, kind, id);
+  if (raw === null) return { status: 200, entity: null };
+  if (!enforceOwnership) return { status: 200, entity: raw };
+  if (kind === "match") {
+    const brief = await getRaw(env, "brief", id);
+    if (brief !== null && brief.buyerId !== actorId) return { status: 403 };
+  }
+  if (!(await canRead(env, kind, raw, actorId))) return { status: 403 };
+  return { status: 200, entity: projectForReader(kind, raw, actorId) };
+}
+
+export async function listEntities(
+  env: WorkerEnv,
+  kind: Kind,
+  where: Record<string, unknown>,
+  actorId: string,
+  enforceOwnership: boolean,
+): Promise<EntityMap[Kind][]> {
+  const rows = await env.DB.prepare("SELECT data FROM entities WHERE kind = ?").bind(kind).all<{ data: string }>();
+  const filters = Object.entries(where);
+  const out: EntityMap[Kind][] = [];
+  for (const row of rows.results) {
+    const parsed = JSON.parse(row.data) as EntityMap[Kind];
+    if (enforceOwnership) {
+      if (kind === "brief") {
+        if ((parsed as EntityMap["brief"]).buyerId !== actorId) continue;
+      } else if (kind !== "proposal" && kind !== "session") {
+        if (!(await canRead(env, kind, parsed, actorId))) continue;
+      }
+    }
+    if (enforceOwnership && kind === "match") {
+      const brief = await getRaw(env, "brief", (parsed as EntityMap["match"]).id);
+      if (brief !== null && brief.buyerId !== actorId) continue;
+    }
+    const entity = enforceOwnership ? projectForReader(kind, parsed, actorId) : parsed;
+    const record = entity as unknown as Record<string, unknown>;
+    if (filters.every(([k, v]) => record[k] === v)) {
+      out.push(entity);
+    }
+  }
+  return out;
+}
+
+function buildStatement(env: WorkerEnv, op: StoreOp, nowIso: string): D1PreparedStatement {
+  if (op.op === "remove") {
+    return env.DB.prepare("DELETE FROM entities WHERE kind = ? AND id = ?").bind(op.kind, op.id);
+  }
+  const cols = extractColumns(op.kind, op.entity as unknown as Record<string, unknown>);
+  return env.DB.prepare(
+    "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  ).bind(
+    op.kind,
+    cols.id,
+    cols.buyer_id,
+    cols.expert_id,
+    cols.brief_id,
+    cols.proposal_id,
+    cols.state,
+    cols.starts_at,
+    cols.ends_at,
+    JSON.stringify(op.entity),
+    nowIso,
+  );
+}
+
+export async function applyStoreOps(
+  env: WorkerEnv,
+  ops: readonly StoreOp[],
+  actorId: string,
+  enforceOwnership: boolean,
+): Promise<{ readonly ok: true } | { readonly ok: false; readonly status: 400 | 403 | 409; readonly error: string }> {
+  const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
+  const statements: D1PreparedStatement[] = [];
+
+  for (const op of ops) {
+    if (!isKind(op.kind)) return { ok: false, status: 400, error: "invalid-kind" };
+    const id = op.op === "put" ? String((op.entity as { id: string }).id) : op.id;
+    if (enforceOwnership) {
+      const allowed = await canWrite(env, op.kind, id, op.op === "put" ? (op.entity as unknown as Record<string, unknown>) : null, actorId, ops);
+      if (!allowed) return { ok: false, status: 403, error: "forbidden" };
+    }
+    if (op.op === "put" && op.kind === "session") {
+      const incoming = op.entity as Session;
+      if (incoming.state === "confirmed") {
+        const existing = await env.DB.prepare(
+          "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed'",
+        )
+          .bind(incoming.expertId)
+          .all<{ id: string; starts_at: string; ends_at: string }>();
+        const startMs = new Date(incoming.startsAt).getTime();
+        const endMs = new Date(incoming.endsAt).getTime();
+        const conflict = existing.results.some((s) => {
+          if (s.id === incoming.id) return false;
+          const sStart = new Date(s.starts_at).getTime();
+          const sEnd = new Date(s.ends_at).getTime();
+          return sStart < endMs && startMs < sEnd;
+        });
+        if (conflict) return { ok: false, status: 409, error: "time-taken" };
+      }
+    }
+    statements.push(buildStatement(env, op, nowIso));
+  }
+
+  if (statements.length > 0) await env.DB.batch(statements);
+  return { ok: true };
+}

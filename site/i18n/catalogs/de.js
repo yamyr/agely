@@ -1,5 +1,10 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Verbundener Assistent: Entwürfe nutzen strukturierte Erkennung, während die Entscheidung bei Ihnen bleibt.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Verbundene Treffen: Bestätigte Sitzungen erhalten einen privaten Jitsi-Meet-Raum.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Verbundene Zahlungen: Stripe reserviert Kartenbeträge, bis die Sitzung stattgefunden hat.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Verbundene Anmeldung: Einmalcodes werden über Agely geprüft.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Verbundener Speicher: Ihr Profil, Ihre Anliegen und Buchungen werden geräteübergreifend synchronisiert.",
   "A problem you're proud of solving": "Ein Problem, das Sie erfolgreich gelöst haben",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Die Browser-Sprachfunktion ist bereit für gesprochene Antworten und das Vorlesen von Fragen.",
   "Edit example problem": "Beispielproblem bearbeiten",

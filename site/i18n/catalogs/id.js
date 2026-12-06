@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Agen terhubung: draf memakai ekstraksi terstruktur sambil tetap memberi Anda kendali penuh.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Pertemuan terhubung: sesi terkonfirmasi menerima ruang privat Jitsi Meet.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Pembayaran terhubung: Stripe menahan otorisasi kartu hingga sesi selesai dilaksanakan.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Masuk terhubung: kode sekali pakai diverifikasi melalui Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Penyimpanan terhubung: profil, ringkasan, dan pemesanan Anda tersinkronisasi antarperangkat.",
   "A problem you're proud of solving": "Masalah yang paling membanggakan untuk Anda selesaikan",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Fitur suara browser siap untuk menjawab dengan suara dan membacakan pertanyaan.",
   "Edit example problem": "Ubah contoh masalah",

@@ -1,5 +1,10 @@
 // Model-generated Tamil translation draft; requires language review.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "இணைக்கப்பட்ட முகவர்: வரைவுகள் ஒழுங்கமைக்கப்பட்ட பிரித்தெடுப்பைப் பயன்படுத்தினாலும் முடிவு உங்கள் கையில் உள்ளது.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "இணைக்கப்பட்ட சந்திப்புகள்: உறுதிசெய்யப்பட்ட அமர்வுகளுக்கு தனிப்பட்ட Jitsi Meet அறை வழங்கப்படும்.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "இணைக்கப்பட்ட கட்டணங்கள்: அமர்வு நடைபெறும் வரை Stripe அட்டை அங்கீகாரத்தை நிறுத்தி வைக்கும்.",
+  "Connected sign-in: one-time codes are verified through Agely.": "இணைக்கப்பட்ட உள்நுழைவு: ஒருமுறைக் குறியீடுகள் Agely மூலம் சரிபார்க்கப்படும்.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "இணைக்கப்பட்ட சேமிப்பகம்: உங்கள் சுயவிவரம், விவரங்கள் மற்றும் முன்பதிவுகள் சாதனங்கள் இடையே ஒத்திசைகின்றன.",
   "A problem you're proud of solving": "நீங்கள் தீர்த்ததில் பெருமைப்படும் ஒரு பிரச்சினை",
   "Browser speech is ready for spoken answers and reading questions aloud.": "பேசும் பதில்களுக்கும் கேள்விகளை உரக்க வாசிப்பதற்கும் உலாவி குரல் வசதி தயாராக உள்ளது.",
   "Edit example problem": "உதாரணப் பிரச்சினையைத் திருத்து",

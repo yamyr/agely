@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Tilkoblet agent: utkast bruker strukturert uttrekk mens du beholder kontrollen.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Tilkoblede møter: bekreftede økter får et privat Jitsi Meet-rom.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Tilkoblede betalinger: Stripe reserverer kortbeløpet til økten er gjennomført.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Tilkoblet innlogging: engangskoder bekreftes via Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Tilkoblet lagring: profilen, forespørslene og bestillingene dine synkroniseres mellom enheter.",
   "A problem you're proud of solving": "Et problem du er stolt av å ha løst",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Nettleserens tale er klar for muntlige svar og opplesing av spørsmål.",
   "Edit example problem": "Rediger eksempelproblem",

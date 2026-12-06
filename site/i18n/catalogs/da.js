@@ -1,5 +1,10 @@
 // Model-generated translation draft; requires language review.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Forbundet agent: udkast bruger struktureret udtræk, mens du beholder kontrollen.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Forbundne møder: bekræftede sessioner får et privat Jitsi Meet-rum.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Forbundne betalinger: Stripe reserverer kortautorisationen, indtil sessionen er afholdt.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Forbundet login: engangskoder bekræftes gennem Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Forbundet lager: din profil, dine opgaver og bookinger synkroniseres på tværs af enheder.",
   "A problem you're proud of solving": "Et problem du er stolt af at have løst",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Browserens tale er klar til indtalte svar og oplæsning af spørgsmål.",
   "Edit example problem": "Rediger eksempel på problem",

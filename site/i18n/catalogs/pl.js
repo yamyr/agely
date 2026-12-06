@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Połączony asystent: wersje robocze wykorzystują ustrukturyzowaną analizę, a decyzja należy do Ciebie.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Połączone spotkania: potwierdzone sesje otrzymują prywatny pokój Jitsi Meet.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Połączone płatności: Stripe blokuje autoryzację karty do momentu odbycia sesji.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Połączone logowanie: jednorazowe kody są weryfikowane przez Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Połączone przechowywanie: profil, zlecenia i rezerwacje synchronizują się między urządzeniami.",
   "A problem you're proud of solving": "Problem, z którego rozwiązania jesteś dumny",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Obsługa mowy w przeglądarce jest gotowa do głosowych odpowiedzi i czytania pytań.",
   "Edit example problem": "Edytuj przykładowy problem",

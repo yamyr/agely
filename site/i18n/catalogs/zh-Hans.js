@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "已连接助手：草稿使用结构化提取，并由您最终确认控制。",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "已连接会议：确认后的会话将获得私密 Jitsi Meet 房间。",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "已连接支付：Stripe 会预授权冻结款项，直到会话完成后才扣款。",
+  "Connected sign-in: one-time codes are verified through Agely.": "已连接登录：一次性验证码由 Agely 核验。",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "已连接存储：您的资料、需求与预约可在多台设备间同步。",
   "A problem you're proud of solving": "您自豪地解决过的一个问题",
   "Browser speech is ready for spoken answers and reading questions aloud.": "浏览器语音功能已就绪，可用于口述回答和朗读问题。",
   "Edit example problem": "编辑示例问题",

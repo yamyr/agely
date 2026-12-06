@@ -1,5 +1,10 @@
 // Model-generated draft translations.
 export default {
+  "Connected agent: drafts use structured extraction while keeping you in control.": "Agent conectat: ciornele folosesc extragere structurată, păstrând controlul la tine.",
+  "Connected meetings: confirmed sessions receive a private Jitsi Meet room.": "Întâlniri conectate: sesiunile confirmate primesc o cameră privată Jitsi Meet.",
+  "Connected payments: Stripe holds card authorizations until a session is held.": "Plăți conectate: Stripe reține autorizarea cardului până la desfășurarea sesiunii.",
+  "Connected sign-in: one-time codes are verified through Agely.": "Autentificare conectată: codurile de unică folosință sunt verificate prin Agely.",
+  "Connected storage: your profile, briefs, and bookings sync across devices.": "Stocare conectată: profilul, cererile și rezervările se sincronizează între dispozitive.",
   "A problem you're proud of solving": "O problemă pe care ești mândru că ai rezolvat-o",
   "Browser speech is ready for spoken answers and reading questions aloud.": "Funcția vocală a browserului este pregătită pentru răspunsuri rostite și citirea întrebărilor.",
   "Edit example problem": "Editează exemplul de problemă",
