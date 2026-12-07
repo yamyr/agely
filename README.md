@@ -9,7 +9,7 @@ This hackathon prototype follows Margaret, a retired procurement director, and D
 | Try Agely | What opens |
 | --- | --- |
 | [Browser walkthrough](https://agely.dev/demo/) | The scripted Margaret and Dev story, with no account needed. |
-| [Marketplace try-out](https://agely.dev/app) | Both roles in one browser, using simulated services. |
+| [Free message board](https://agely.dev/app) | Public, no-registration board to collect expert profiles and replies. |
 | [Website and demo video](https://agely.dev/) | An introduction to the project. |
 | [Market simulator](https://agely.dev/simulator/) | A fictional market with adjustable assumptions. |
 | [Published Mac downloads](https://agely.dev/releases/) | Release history and Apple silicon installers. |
@@ -65,16 +65,15 @@ See the [live agent guide](docs/live-agent.md) for setup, privacy and offline te
 
 Conversations stand in for a future voice interview; there is no microphone. Conversations are scripted unless the optional live agent is available, and the profile, brief and workflow drafts are always scripted. Payments, meeting links, and earnings are simulated; no money moves and no meeting is created. Identity and credentials are self-declared. Demo edits stay in memory and reset when the app restarts.
 
-## The try-out product
+## The free message board
 
-Open the browser marketplace try-out at [agely.dev/app](https://agely.dev/app) or `#/app` when running the browser build locally. You can try both roles from sign-in to a simulated payment release.
+Open the free message board at [agely.dev/app](https://agely.dev/app) or `#/app` when running locally. No sign-in or registration is required:
 
-1. An expert signs in, is interviewed, publishes a profile and confirms a price.
-2. A buyer signs in, describes a problem, confirms a brief and is matched with the experts who are really published.
-3. The buyer proposes a session; the expert accepts; the payment is held and both get a meeting link and a calendar file.
-4. After the session the expert marks it as held and sees what they are owed.
+1. Anyone can browse posted expert profiles, filter by topic, or search by keyword.
+2. Experts can select **Share your experience**, answer a few guided prompts (using suggested replies or typing in their own words), edit and review their draft, add an optional contact note, and explicitly post it to the board.
+3. Any visitor can open a profile thread and post public replies or questions. Posters can edit or remove their own post from the browser they used to create it.
 
-Nothing outside the browser is connected yet. Sign-in, storage, the drafting agent, payments and meetings are stand-ins, each labelled on screen, and every page says what this version can't do: data stays in one browser, nothing is sent to the other person, anyone can sign in as any address on that device, and no money moves. Each stand-in sits behind an interface with a shared test suite, so a real service can replace it without changing the screens or the rules. See [spec 004](specs/004-marketplace-foundation/spec.md).
+When deployed on Cloudflare Pages with a D1 database bound as `DB`, profiles and replies persist across all visitors via `functions/api/board/*` and `migrations/0001_board.sql` (see the [Cloudflare setup guide](docs/cloudflare-board.md)). When running locally without D1 (`bun run dev`), the board runs on a clearly labelled in-browser stand-in behind the shared `BoardPort` interface. See [spec 009](specs/009-free-message-board/spec.md).
 
 ## Designed for older adults
 
@@ -208,7 +207,10 @@ For a frontend-only production preview, run `bun run build` followed by `bun run
 | `docs/tooling/` | Notes on the project's optional development tools. |
 | `site/` | Static landing page with the demo video, served at agely.dev; the app is at `/demo/` (`bun run build:site`). |
 | `site/costs/` | Open cost ledger at agely.dev/costs/. Record a cost by adding a line to `costs.json`; `scripts/ai-usage.mjs` totals AI tokens from local agent logs. |
-| `src/product/` | The try-out product at `#/app`: `ports/` (the outside services as interfaces, with contract suites), `standins/` (in-browser adapters), `usecases/` (the rules), `screens/`. |
+| `src/product/` | The free public message board at `#/app`: `ports/` (`BoardPort`, `AgentPort`, `VoicePort`), `adapters/` (Cloudflare Pages API), `standins/` (in-browser fallback), `usecases/`, `screens/`. |
+| `functions/` | Cloudflare Pages Functions (`/api/board/*`) backed by D1 (`DB` binding). |
+| `migrations/` | Cloudflare D1 schema (`0001_board.sql`). |
+| `specs/009-free-message-board/` | Specification, plan, data model, contracts, tasks and quickstart for the free message board. |
 | `specs/004-marketplace-foundation/` | Specification, plan, contracts, tasks and verification for the try-out product. |
 | `specs/005-gpui-desktop/` | Native migration specification, architecture, tasks and verification. |
 | `docs/desktop.md` | GPUI setup, architecture, generated assets, packaging and known limits. |

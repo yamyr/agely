@@ -1,4 +1,5 @@
 import { createTranslator, type Locale } from "../../../site/i18n/core.js";
+import type { BoardSkill } from "./boardTypes";
 import type { Skill } from "./types";
 
 /**
@@ -12,6 +13,15 @@ export interface CatalogueSkill {
   /** Lower-case words or phrases that suggest this skill when a person says them. */
   readonly keywords: readonly string[];
 }
+
+export const GENERAL_EXPERIENCE_TAG = "general-experience";
+export const CUSTOM_SKILL_TAG = "custom";
+
+export const GENERAL_EXPERIENCE_TOPIC: { readonly tag: string; readonly label: string; readonly description: string } = {
+  tag: GENERAL_EXPERIENCE_TAG,
+  label: "Other experience",
+  description: "Practical experience shared directly by this person.",
+};
 
 export const CATALOGUE: readonly CatalogueSkill[] = [
   { tag: "contract-manufacturing", label: "Contract manufacturing terms", description: "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.", keywords: ["contract manufacturing", "contract manufacturer", "manufacturer", "tooling", "moulds", "molds", "factory", "factories"] },
@@ -33,21 +43,26 @@ export function skillByTag(tag: string): CatalogueSkill | undefined {
   return CATALOGUE.find((s) => s.tag === tag);
 }
 
+export function boardTopicByTag(tag: string): Pick<CatalogueSkill, "tag" | "label" | "description"> | undefined {
+  if (tag === GENERAL_EXPERIENCE_TAG) return GENERAL_EXPERIENCE_TOPIC;
+  return skillByTag(tag);
+}
+
 export function exactSkillLabel(text: string, locale: Locale): CatalogueSkill | undefined {
   const t = createTranslator(locale);
   const label = text.trim().normalize("NFC").toLocaleLowerCase(locale);
   return CATALOGUE.find((skill) => [skill.label, t(skill.label)].some((candidate) => candidate.normalize("NFC").toLocaleLowerCase(locale) === label));
 }
 
-export function displaySkillLabel(skill: Pick<Skill, "tag" | "label" | "source">, locale: Locale): string {
-  return skill.source.kind === "interview" && skill.label === skillByTag(skill.tag)?.label
+export function displaySkillLabel(skill: Pick<Skill | BoardSkill, "tag" | "label" | "source">, locale: Locale): string {
+  return skill.source.kind === "interview" && skill.label === boardTopicByTag(skill.tag)?.label
     ? createTranslator(locale)(skill.label)
     : skill.label;
 }
 
-export function displaySkillDescription(skill: Pick<Skill, "tag" | "description">, locale: Locale): string {
+export function displaySkillDescription(skill: Pick<Skill | BoardSkill, "tag" | "description">, locale: Locale): string {
   // The profile editor changes only the label. A catalogue description retains its origin.
-  return skill.description === skillByTag(skill.tag)?.description
+  return skill.description === boardTopicByTag(skill.tag)?.description
     ? createTranslator(locale)(skill.description)
     : skill.description;
 }

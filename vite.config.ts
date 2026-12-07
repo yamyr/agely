@@ -15,6 +15,7 @@ const { version } = JSON.parse(
 // Cloudflare Pages sets CF_PAGES=1; locally use `bun run build:site`. Without the flag the build
 // is the standalone browser walkthrough in dist/.
 const siteBuild = process.env.AGELY_SITE_BUILD === "1" || process.env.CF_PAGES === "1";
+const enableBoardApi = process.env.CF_PAGES === "1" || process.env.AGELY_BOARD_API === "1";
 
 const rootPath = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const catalogIndex = normalizePath(rootPath("./site/i18n/catalogs/index.js"));
@@ -60,6 +61,7 @@ export default defineConfig(async ({ command }) => ({
   plugins: [react(), ...(command === "build" ? await productionPlugins() : [])],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __ENABLE_BOARD_API__: JSON.stringify(enableBoardApi),
   },
   test: {
     exclude: [...configDefaults.exclude, "e2e/**"],

@@ -23,7 +23,7 @@ export default function App() {
       <header className="app-header">
         <h1 className="brand">Agely</h1>
         <a className="app-switch" href={product ? "#/" : PRODUCT_HASH}>
-          {t(product ? "Back to the walkthrough" : "Try the product")}
+          {t(product ? "Back to the walkthrough" : "Free message board")}
         </a>
       </header>
       <main className="app-main">

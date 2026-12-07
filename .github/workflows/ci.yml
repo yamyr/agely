@@ -36,7 +36,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: typecheck
-        run: bunx tsc --noEmit
+        run: bunx tsc --noEmit && bunx tsc -p functions/tsconfig.json && bunx tsc -p worker/tsconfig.json
 
       - name: unit tests
         run: bun run test

@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-Version: 2.0.0 → 2.0.1 (PATCH: clarify native GPUI architecture and verification)
-Modified: I and IV (native accessibility and flow verification), technical constraints, paths
-Affected: spec 005, AGENTS.md, README.md, live-agent docs and project verification skills
+Version: 2.0.1 → 2.1.0 (MINOR: cover no-registration free message board and Cloudflare Pages Functions + D1 storage)
+Modified: I (free message board input scope before paid marketplace launch), III (public board & stand-in storage honesty), Product & Technical Constraints (Cloudflare Pages Functions + D1 with browser stand-in)
+Affected: spec 009, AGENTS.md, README.md
 Templates: plan-template.md reads this file at run time; no template edits needed
-Follow-ups: meet the existing voice requirement before connecting real marketplace services
+Follow-ups: meet the existing voice requirement before connecting paid marketplace services
 -->
 
 # Agely Constitution
@@ -15,9 +15,10 @@ Follow-ups: meet the existing voice requirement before connecting real marketpla
 Agely is built for people over 65 before anyone else.
 - The expert MUST never be required to fill in a form; every expert-side input MUST be reachable
   by talking to an agent (voice), with typing offered only as an alternative.
-- The browser-only marketplace try-out in spec 004 MAY require typed sign-in and display-name
-  fields and use suggested replies. This exception applies only while all marketplace services
-  are stand-ins. The voice requirement applies before any real marketplace service is connected.
+- The free public message board (`#/app`) MAY use guided suggested replies alongside typed display
+  name, optional contact note, and message fields while no registration or paid marketplace service
+  is active; the voice requirement applies before any paid marketplace service (held payments,
+  bookings, payouts) is connected.
 - Text MUST NOT render below 16px (`--text-xs`); primary controls MUST be at least 56px tall
   (`--control-h`); pinch zoom MUST NOT be disabled.
 - Copy MUST use plain language, one decision per screen, and visible keyboard focus.
@@ -42,8 +43,11 @@ Rationale: trust from older experts and buyers depends on staying in control.
 - Scripted or simulated data MUST be visibly labelled as a demo wherever it appears.
 - Integrations that are not connected (Stripe, Google Meet/Zoom, Supabase, voice agents) MUST
   NOT be presented as live; mocks MUST sit behind an interface that a real adapter can replace.
-- Agely MUST NOT offer legal, medical or financial advice; briefs in those domains MUST be
-  declined with a clear explanation.
+- Public message board posts and replies MUST clearly state before submission that posted
+  profiles, contact notes, and replies are public to all visitors, and local stand-in storage
+  MUST say when data stays only in the visitor's browser.
+- Agely MUST NOT offer legal, medical or financial advice; briefs, posts, or replies in those
+  domains MUST be declined with a clear explanation.
 - Identity and credentials are self-declared at launch and MUST be shown as such.
 - Numbers Agely publishes about itself follow the same rule. A figure that is modelled (the
   simulator) or estimated (the cost ledger) MUST say so where it appears, and an estimate MUST
@@ -94,13 +98,16 @@ Rationale: a product about credible expertise cannot be careless about whose wor
   shared CSS tokens. Optional local Codex
   operations run on background tasks.
 - Browser app: React 19 + TypeScript (strict) + Vite, managed with Bun. Browser journeys and the
-  marketplace try-out remain available separately from the native walkthrough.
-- Website: static pages in `site/`, served at agely.dev with the app at `/demo/`. Plain HTML, CSS
-  and JavaScript modules; no framework and no build step of its own.
+  public message board (`#/app`) remain separate from the scripted walkthrough (`#/`).
+- Website: static pages in `site/`, served at agely.dev with the app at `/demo/` and Cloudflare
+  Pages Functions (`functions/`) + D1 (`DB` binding) for the public message board, paired with an
+  in-browser stand-in adapter when running offline or in tests.
 - Target users: buyers in the United States; experts from any country.
 - Future integrations (out of scope until specified): Stripe for held payments, Google Meet or
-  Zoom for sessions, Supabase for data, a voice agent for interviews.
-- Sessions are sold in 15-minute units; prices are expressed per 15 minutes in USD.
+  Zoom for sessions, a full multi-service database (Supabase) for paid marketplace workflows, and a
+  voice agent for interviews.
+- Sessions are sold in 15-minute units when paid marketplace booking is active; the current free
+  message board collects free public profiles and replies without payments.
 - Headline success metric: dollars earned by people over 65.
 
 ## Development Workflow
@@ -127,4 +134,4 @@ principles, MINOR for new principles or sections, PATCH for clarifications. Ever
 include a Constitution Check against the principles above, and any justified violation MUST be
 recorded in the plan's Complexity Tracking table.
 
-**Version**: 2.0.1 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-11-21
+**Version**: 2.1.0 | **Ratified**: 2026-11-11 | **Last Amended**: 2026-12-07

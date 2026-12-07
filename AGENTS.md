@@ -53,7 +53,7 @@ Run from the repository root. Bun is the package manager.
 | App in a browser | `bun run dev` |
 | Desktop app | `bun run desktop` |
 | Desktop installer | `bun run desktop:build` |
-| Typecheck | `bunx tsc --noEmit` and `bunx tsc -p e2e/tsconfig.json` |
+| Typecheck | `bunx tsc --noEmit`, `bunx tsc -p functions/tsconfig.json`, `bunx tsc -p worker/tsconfig.json`, and `bunx tsc -p e2e/tsconfig.json` |
 | Unit tests | `bun run test` |
 | End-to-end tests | `bun run e2e` |
 | Browser app build | `bun run build` |
@@ -77,7 +77,10 @@ after changing a screen or page, `/costs-update` to record a cost, and the `spec
 | Path | What it is |
 | --- | --- |
 | `src/demo/` | The walkthrough app: `domain/` is pure logic, `script/` the scripted story, `state/` the reducer, `screens/` the UI, `live/` the optional Codex agent. |
-| `src/product/` | The signed-in product at `#/app`, on stand-ins: `ports/` are the outside services as interfaces with shared contract suites, `standins/` the in-browser adapters, `usecases/` the rules. Screens call use cases only. Spec 004. |
+| `src/product/` | The free public message board at `#/app`: `ports/` (`BoardPort`, `AgentPort`, `VoicePort`), `adapters/` (Cloudflare Pages API), `standins/` (in-browser fallback), `usecases/`, `screens/`. Spec 009. |
+| `functions/` | Cloudflare Pages Functions (`/api/board/*`) backed by D1 (`DB` binding), using schema in `migrations/`. |
+| `migrations/` | D1 SQL schema migrations (`0001_board.sql`). |
+| `worker/` | Separate marketplace Worker + D1 API from Spec 008 (retained while `#/app` serves the free message board). |
 | `desktop/` | Native GPUI app, walkthrough state, localization and local Codex runner. |
 | `e2e/` | Playwright journeys, layout and accessibility checks, and the browser agent fixture. |
 | `site/` | The website: landing page, `simulator/` and `costs/`. Plain HTML, CSS and JS modules. |

@@ -5,9 +5,25 @@
  */
 import type { Locale } from "../../../site/i18n/core.js";
 import type { PriceRange } from "../../demo/domain/types";
+import type {
+  BoardDeleteFailure,
+  BoardListQuery,
+  BoardProfile,
+  BoardProfileThread,
+  BoardReply,
+  BoardReplyFailure,
+  BoardUpdateFailure,
+  BoardWriteFailure,
+  CreateBoardProfileInput,
+  CreateReplyInput,
+  CreatedBoardProfile,
+  Outcome,
+  UpdateBoardProfileInput,
+} from "../model/boardTypes";
 import type { EntityMap, Instant, Kind, MeetingLink } from "../model/types";
 
 export type ServiceName = "sign-in" | "storage" | "agent" | "payments" | "meetings" | "voice";
+export type BoardServiceName = "board" | "agent" | "voice";
 
 export interface ServiceStatus {
   readonly service: ServiceName;
@@ -15,6 +31,24 @@ export interface ServiceStatus {
   readonly connected: boolean;
   /** The sentence a screen shows when it depends on this service (FR-022). */
   readonly label: string;
+}
+
+export interface BoardServiceStatus {
+  readonly service: BoardServiceName;
+  readonly connected: boolean;
+  readonly label: string;
+}
+
+// ---- Message board ----
+
+export interface BoardPort {
+  readonly status: BoardServiceStatus;
+  listProfiles(query?: BoardListQuery): Promise<Outcome<BoardProfile[], { readonly error: "unavailable" }>>;
+  getProfile(id: string): Promise<Outcome<BoardProfileThread | null, { readonly error: "unavailable" }>>;
+  createProfile(input: CreateBoardProfileInput): Promise<Outcome<CreatedBoardProfile, BoardWriteFailure>>;
+  updateProfile(id: string, input: UpdateBoardProfileInput, manageToken: string): Promise<Outcome<BoardProfile, BoardUpdateFailure>>;
+  deleteProfile(id: string, manageToken: string): Promise<Outcome<null, BoardDeleteFailure>>;
+  addReply(profileId: string, input: CreateReplyInput): Promise<Outcome<BoardReply, BoardReplyFailure>>;
 }
 
 // ---- Sign-in ----
@@ -159,11 +193,25 @@ export function serviceStatuses(ports: Ports): readonly ServiceStatus[] {
   return [ports.auth.status, ports.store.status, ports.agent.status, ports.payments.status, ports.meetings.status, ports.voice.status];
 }
 
+export function boardServiceStatuses(ports: BoardPorts): readonly BoardServiceStatus[] {
+  return [
+    ports.board.status,
+    { ...ports.agent.status, service: "agent" },
+    { ...ports.voice.status, service: "voice" },
+  ];
+}
+
 export interface Ports {
   readonly auth: AuthPort;
   readonly store: StorePort;
   readonly agent: AgentPort;
   readonly payments: PaymentsPort;
   readonly meetings: MeetingsPort;
+  readonly voice: VoicePort;
+}
+
+export interface BoardPorts {
+  readonly board: BoardPort;
+  readonly agent: AgentPort;
   readonly voice: VoicePort;
 }

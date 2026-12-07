@@ -1,11 +1,13 @@
 import { agentContract } from "../ports/contract/agent";
 import { authContract } from "../ports/contract/auth";
+import { boardContract } from "../ports/contract/board";
 import { meetingsContract } from "../ports/contract/meetings";
 import { paymentsContract } from "../ports/contract/payments";
 import { storeContract } from "../ports/contract/store";
 import { voiceContract } from "../ports/contract/voice";
 import { makeStandInAgent } from "./agent";
 import { AUTH_KEY, makeStandInAuth } from "./auth";
+import { makeStandInBoard } from "./board";
 import { type KeyValue, memory } from "./kv";
 import { makeStandInMeetings } from "./meetings";
 import { makeStandInPayments } from "./payments";
@@ -43,3 +45,22 @@ paymentsContract("stand-in", () => {
 meetingsContract("stand-in", makeStandInMeetings);
 agentContract("stand-in", makeStandInAgent);
 voiceContract("stand-in", makeStandInVoice);
+boardContract("stand-in", () => {
+  const kv = memory();
+  let time = new Date("2026-12-07T12:00:00.000Z").getTime();
+  let counter = 0;
+  const make = () =>
+    makeStandInBoard({
+      kv,
+      now: () => new Date(time),
+      newId: () => `id-${++counter}`,
+      newToken: () => `token-${++counter}-0123456789abcdef`,
+    });
+  return {
+    board: make(),
+    reopen: make,
+    advance: (ms) => {
+      time += ms;
+    },
+  };
+});
