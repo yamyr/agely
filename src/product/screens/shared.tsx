@@ -1,33 +1,43 @@
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Translator } from "../../../site/i18n/core.js";
 import { useI18n } from "../../i18n";
-import { serviceNames } from "../copy";
-import type { Account } from "../model/types";
-import { type AgentQuestion, type InterviewAnswer, type ServiceName, type VoiceError, serviceStatuses } from "../ports";
+import { boardServiceNames } from "../copy";
+import {
+  type AgentQuestion,
+  type BoardServiceName,
+  type InterviewAnswer,
+  type VoiceError,
+  boardServiceStatuses,
+} from "../ports";
 import type { RouteName, RouteParams } from "../routes";
-import type { Context } from "../usecases/context";
+import type { BoardContext } from "../usecases/boardContext";
 import { listenWithVoice, speakQuestion, stopVoice, voiceCapabilities } from "../usecases/voice";
 
-/** What every signed-in screen is given. Screens call use cases with `ctx`; never a port. */
+/** What every board screen is given. Screens call use cases with `ctx`; never a port. */
 export interface ScreenProps {
-  readonly ctx: Context;
-  readonly account: Account;
+  readonly ctx: BoardContext;
   readonly params: RouteParams;
-  /** Which page this is, for screens that serve more than one address. */
+  /** Which page this is. */
   readonly route: RouteName;
   /** Go to another page. */
   readonly go: (name: RouteName, params?: RouteParams) => void;
-  /** Re-read the signed-in account after a use case changed it. */
-  readonly refresh: () => Promise<void>;
 }
 
 /**
- * The label a screen shows when what is on it depends on a stand-in (FR-022). The dashed border
+ * The label a screen shows when what is on it depends on a stand-in. The dashed border
  * is the same mark Agely uses for drafts and demo data.
  */
-export function StandIn({ ctx, service, children }: { readonly ctx: Context; readonly service: ServiceName; readonly children?: React.ReactNode }) {
+export function StandIn({
+  ctx,
+  service,
+  children,
+}: {
+  readonly ctx: BoardContext;
+  readonly service: BoardServiceName;
+  readonly children?: React.ReactNode;
+}) {
   const { t } = useI18n();
-  const status = serviceStatuses(ctx.ports).find((s) => s.service === service);
+  const status = boardServiceStatuses(ctx.ports).find((s) => s.service === service);
   if (status === undefined || status.connected) return <>{children}</>;
   return (
     <div className="stand-in" data-stand-in={service}>
@@ -37,14 +47,18 @@ export function StandIn({ ctx, service, children }: { readonly ctx: Context; rea
   );
 }
 
-export function ServiceStatusList({ ctx }: { readonly ctx: Context }) {
+export function ServiceStatusList({ ctx }: { readonly ctx: BoardContext }) {
   const { t } = useI18n();
-  const names = serviceNames(t);
+  const names = boardServiceNames(t);
   return (
     <ul className="plain-list">
-      {serviceStatuses(ctx.ports).map((status) => (
-        <li key={status.service} data-stand-in={status.connected ? undefined : status.service}>
-          <strong>{t("{0}:", names[status.service])}</strong> {status.connected ? t(status.label) : t(status.label)}
+      {boardServiceStatuses(ctx.ports).map((status) => (
+        <li
+          key={status.service}
+          data-stand-in={status.connected ? undefined : status.service}
+          data-connected={status.connected ? "true" : undefined}
+        >
+          <strong>{t("{0}:", names[status.service])}</strong> {t(status.label)}
         </li>
       ))}
     </ul>
@@ -66,15 +80,14 @@ export function voiceErrorMessage(error: VoiceError, t: Translator): string {
 
 /**
  * How a person answers the agent: pick a suggested reply, speak, or type (principle I). Keyed by
- * question by its caller, so the typing panel closes again for each new question and Tab order
- * from the focused question heading moves straight to the first suggested reply.
+ * question by its caller, so the typing panel closes again for each new question.
  */
 export function ReplyPicker({
   ctx,
   question,
   onAnswer,
 }: {
-  readonly ctx?: Context;
+  readonly ctx?: BoardContext;
   readonly question: AgentQuestion;
   readonly onAnswer: (text: string, suggested: boolean) => void;
 }) {
@@ -154,7 +167,7 @@ export function ReplyPicker({
       )}
       <details className="type-instead">
         <summary>{t("Or type your answer")}</summary>
-        <p className="muted">{t("This practice agent recognizes a limited set of skill phrases. Try a suggested reply if it misses what you mean.")}</p>
+        <p className="muted">{t("If our topic list misses your field, you can review and edit your profile on the next step.")}</p>
         <form onSubmit={onTyped}>
           <div className="field">
             <label htmlFor={`answer-${question.id}`}>{t("Your answer")}</label>

@@ -15,8 +15,8 @@ import { chromium } from "@playwright/test";
 import { createSiteCheckServer } from "./site-check-server.mjs";
 import { localizedUrl, siteCheckLanguages } from "./site-check-url.js";
 
-const PRODUCT_SIGN_IN = "/demo/#/app";
-const PAGES = ["/", "/simulator/", "/costs/", "/releases/", "/demo/", PRODUCT_SIGN_IN];
+const PRODUCT_BOARD = "/demo/#/app";
+const PAGES = ["/", "/simulator/", "/costs/", "/releases/", "/demo/", PRODUCT_BOARD];
 const VIEWS = [
   { name: "desktop", width: 1440, height: 900, colorScheme: "light" },
   { name: "phone", width: 390, height: 844, colorScheme: "light" },
@@ -55,7 +55,7 @@ for (const view of views) {
     page.on("response", (r) => r.status() >= 400 && note(`${r.status()} ${new URL(r.url()).pathname}`));
     await page.goto(localizedUrl(base, path, language), { waitUntil: "networkidle" });
     if (await page.locator("html").getAttribute("lang") !== language) note("document language does not match the selected language");
-    if (path === PRODUCT_SIGN_IN && !await page.locator("#product-email").isVisible()) note("product sign-in did not open");
+    if (path === PRODUCT_BOARD && !await page.locator("#board-search").isVisible()) note("free message board did not open");
 
     const layout = await page.evaluate(() => {
       const small = new Set();

@@ -1,71 +1,103 @@
-import { makeRemoteAgent } from "./adapters/agent";
-import { makeRemoteAuth } from "./adapters/auth";
-import { createApiClient } from "./adapters/client";
-import { makeRemoteMeetings } from "./adapters/meetings";
-import { makeRemotePayments } from "./adapters/payments";
-import { makeRemoteStore } from "./adapters/store";
-import type { Ports } from "./ports";
+import { makeApiBoard, probeBoardApiStatus } from "./adapters/apiBoard";
+import type { DraftedBoardProfile } from "./model/boardTypes";
+import type { BoardPorts } from "./ports";
 import { makeStandInAgent } from "./standins/agent";
-import { makeStandInAuth, randomCode } from "./standins/auth";
-import { tryOutClock } from "./standins/clock";
-import { makeStandInMeetings } from "./standins/meetings";
-import { makeStandInPayments } from "./standins/payments";
-import { makeStandInStore } from "./standins/store";
+import { makeStandInBoard } from "./standins/board";
+import { type KeyValue, memory } from "./standins/kv";
 import { makeBrowserVoice } from "./standins/voice";
-import type { Context } from "./usecases/context";
+import type { BoardContext, DraftStore } from "./usecases/boardContext";
 
-function configuredApiUrl(): string | null {
-  const forcedStandIn = new URLSearchParams(window.location.search).get("mode") === "standin";
-  if (forcedStandIn) return null;
-  const raw = import.meta.env.VITE_AGELY_API_URL;
-  return typeof raw === "string" && raw.trim() !== "" ? raw.trim() : null;
-}
+export const DRAFT_KEY = "agely.board.draft.v1";
 
-/**
- * The context the product runs with in a browser. Uses stand-ins over browser storage by default
- * (zero network requests); switches to live Cloudflare Worker adapters when VITE_AGELY_API_URL is set.
- */
-export function browserContext(): Context | null {
-  let kv: Storage;
+function probeStorage(kind: "localStorage" | "sessionStorage"): Storage | null {
   try {
-    kv = window.localStorage;
-    // Access may succeed even when a browser blocks writes.
-    const probe = `agely.product.storage-test.${crypto.randomUUID()}`;
-    kv.setItem(probe, "");
+    const store = window[kind];
+    const probe = `agely.board.storage-test.${crypto.randomUUID()}`;
+    store.setItem(probe, "");
     try {
-      if (kv.getItem(probe) !== "") return null;
+      if (store.getItem(probe) !== "") return null;
     } finally {
-      kv.removeItem(probe);
+      store.removeItem(probe);
     }
+    return store;
   } catch {
     return null;
   }
-  const clock = tryOutClock(kv, () => Date.now());
-  const now = (): Date => clock.now();
-  const newId = (): string => crypto.randomUUID();
-  const apiUrl = configuredApiUrl();
-  const voice = makeBrowserVoice();
+}
 
-  if (apiUrl !== null) {
-    const client = createApiClient({ baseUrl: apiUrl, kv });
-    const ports: Ports = {
-      auth: makeRemoteAuth(client),
-      store: makeRemoteStore(client),
-      agent: makeRemoteAgent(client),
-      payments: makeRemotePayments(client),
-      meetings: makeRemoteMeetings(client),
-      voice,
-    };
-    return { ports, now, newId, clock };
-  }
-
-  const ports: Ports = {
-    auth: makeStandInAuth({ kv, now, newCode: randomCode, newId }),
-    store: makeStandInStore(kv),
-    agent: makeStandInAgent(),
-    payments: makeStandInPayments(kv),
-    meetings: makeStandInMeetings(),
-    voice,
+function makeDraftStore(kv: KeyValue): DraftStore {
+  return {
+    read() {
+      try {
+        const raw = kv.getItem(DRAFT_KEY);
+        return raw === null ? null : (JSON.parse(raw) as DraftedBoardProfile);
+      } catch {
+        return null;
+      }
+    },
+    write(draft) {
+      try {
+        if (draft === null) kv.removeItem(DRAFT_KEY);
+        else kv.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Ignore storage write quota errors; draft remains active in state/navigation when possible.
+      }
+    },
   };
-  return { ports, now, newId, clock };
+}
+
+export function boardApiEnabled(): boolean {
+  if (typeof window !== "undefined" && (window as { __AGELY_BOARD_API__?: boolean }).__AGELY_BOARD_API__ === true) {
+    return true;
+  }
+  return typeof __ENABLE_BOARD_API__ !== "undefined" && __ENABLE_BOARD_API__ === true;
+}
+
+export function buildStandInContext(kv: KeyValue, draftKv?: KeyValue): BoardContext {
+  const ports: BoardPorts = {
+    board: makeStandInBoard({ kv }),
+    agent: makeStandInAgent(),
+    voice: makeBrowserVoice(),
+  };
+  return {
+    ports,
+    tokens: kv,
+    draftStore: makeDraftStore(draftKv ?? kv),
+    now: () => new Date(),
+    newId: () => crypto.randomUUID(),
+  };
+}
+
+/**
+ * Builds the board context immediately when using the browser stand-in, or waits for the
+ * Cloudflare Pages Functions status probe when API mode is enabled.
+ */
+export function synchronousBrowserContext(): BoardContext | null | undefined {
+  if (boardApiEnabled()) return undefined;
+  const local = probeStorage("localStorage");
+  if (local === null) return null;
+  const session = probeStorage("sessionStorage") ?? memory();
+  return buildStandInContext(local, session);
+}
+
+export async function resolveBrowserContext(): Promise<BoardContext | null> {
+  const local = probeStorage("localStorage");
+  const session = probeStorage("sessionStorage") ?? memory();
+  const connected = boardApiEnabled() ? await probeBoardApiStatus() : false;
+  if (connected) {
+    const ports: BoardPorts = {
+      board: makeApiBoard(),
+      agent: makeStandInAgent(),
+      voice: makeBrowserVoice(),
+    };
+    return {
+      ports,
+      tokens: local ?? memory(),
+      draftStore: makeDraftStore(session),
+      now: () => new Date(),
+      newId: () => crypto.randomUUID(),
+    };
+  }
+  if (local === null) return null;
+  return buildStandInContext(local, session);
 }

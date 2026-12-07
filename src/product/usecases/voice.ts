@@ -1,22 +1,25 @@
 import { formatNumber, type Locale } from "../../../site/i18n/core.js";
 import type { PriceRange } from "../../demo/domain/types";
 import { normalizeDecimalDigits } from "../../i18n/digits";
-import type { VoiceCapabilities, VoiceListenResult } from "../ports";
-import type { Context } from "./context";
+import type { VoiceCapabilities, VoiceListenResult, VoicePort } from "../ports";
 
-export function voiceCapabilities(ctx: Context): VoiceCapabilities {
+export interface VoiceContext {
+  readonly ports: { readonly voice: VoicePort };
+}
+
+export function voiceCapabilities(ctx: VoiceContext): VoiceCapabilities {
   return ctx.ports.voice.capabilities();
 }
 
-export function listenWithVoice(ctx: Context, locale: Locale = "en"): Promise<VoiceListenResult> {
+export function listenWithVoice(ctx: VoiceContext, locale: Locale = "en"): Promise<VoiceListenResult> {
   return ctx.ports.voice.listen(locale);
 }
 
-export function speakQuestion(ctx: Context, text: string, locale: Locale = "en"): Promise<boolean> {
+export function speakQuestion(ctx: VoiceContext, text: string, locale: Locale = "en"): Promise<boolean> {
   return ctx.ports.voice.speak(text, locale);
 }
 
-export function stopVoice(ctx: Context): void {
+export function stopVoice(ctx: VoiceContext): void {
   ctx.ports.voice.cancelListen();
   ctx.ports.voice.stopSpeaking();
 }

@@ -1,36 +1,41 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { browserContext } from "../runtime";
+import { resolveBrowserContext, synchronousBrowserContext } from "../runtime";
 
 afterEach(() => {
-  vi.unstubAllEnvs();
-  window.history.replaceState(null, "", "/#/app");
+  delete (window as { __AGELY_BOARD_API__?: boolean }).__AGELY_BOARD_API__;
+  vi.unstubAllGlobals();
+  localStorage.clear();
+  sessionStorage.clear();
 });
 
-describe("browserContext runtime adapter switch", () => {
-  it("stays on offline stand-ins when VITE_AGELY_API_URL is unset", () => {
-    vi.stubEnv("VITE_AGELY_API_URL", "");
-    const ctx = browserContext();
+describe("board runtime adapter switch", () => {
+  it("stays on browser stand-in immediately when board API mode is disabled", () => {
+    const ctx = synchronousBrowserContext();
     expect(ctx).not.toBeNull();
-    expect(ctx?.ports.store.status.connected).toBe(false);
-    expect(ctx?.ports.auth.status.connected).toBe(false);
-    expect(ctx?.ports.payments.status.connected).toBe(false);
-    expect(ctx?.ports.meetings.status.connected).toBe(false);
+    expect(ctx).not.toBeUndefined();
+    expect(ctx?.ports.board.status.connected).toBe(false);
     expect(ctx?.ports.agent.status.connected).toBe(false);
   });
 
-  it("connects live remote adapters when VITE_AGELY_API_URL is configured unless ?mode=standin is set", () => {
-    vi.stubEnv("VITE_AGELY_API_URL", "https://api.agely.example");
-    const live = browserContext();
-    expect(live).not.toBeNull();
-    expect(live?.ports.store.status.connected).toBe(true);
-    expect(live?.ports.auth.status.connected).toBe(true);
-    expect(live?.ports.payments.status.connected).toBe(true);
-    expect(live?.ports.meetings.status.connected).toBe(true);
-    expect(live?.ports.agent.status.connected).toBe(true);
+  it("defers to resolveBrowserContext when enabled and switches to ApiBoard only when /api/board/status reports connected", async () => {
+    (window as { __AGELY_BOARD_API__?: boolean }).__AGELY_BOARD_API__ = true;
+    expect(synchronousBrowserContext()).toBeUndefined();
 
-    window.history.replaceState(null, "", "/?mode=standin#/app");
-    const forcedStandIn = browserContext();
-    expect(forcedStandIn?.ports.store.status.connected).toBe(false);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ connected: true }), { status: 200 })),
+    );
+    const live = await resolveBrowserContext();
+    expect(live).not.toBeNull();
+    expect(live?.ports.board.status.connected).toBe(true);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ connected: false, reason: "no-database" }), { status: 200 })),
+    );
+    const fallback = await resolveBrowserContext();
+    expect(fallback).not.toBeNull();
+    expect(fallback?.ports.board.status.connected).toBe(false);
   });
 });

@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "build:site": "AGELY_SITE_BUILD=1 bun run build",
+    "pages:dev": "AGELY_SITE_BUILD=1 AGELY_BOARD_API=1 bun run build && wrangler pages dev ./dist --d1=DB --compatibility-date=2026-06-18",
     "check:site": "bun run build:site && bun scripts/site-check.mjs",
     "preview": "vite preview",
     "test": "vitest run",
