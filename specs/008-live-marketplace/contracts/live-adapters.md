@@ -14,6 +14,10 @@
   - `PUT /api/store/:kind` `{ entity }` → `200 { ok: true }` (enforces ownership/actor permissions)
   - `DELETE /api/store/:kind/:id` → `200 { ok: true }`
   - `POST /api/store/transaction` `{ ops }` → `200 { ok: true }`. Operations run in order and roll back together on failure.
+  - The remote adapter submits one ordered batch when the outer transaction succeeds.
+    It discards failed nested work. A failed or malformed read stops dependent writes.
+    A private record still reads as absent. Writes require a successful HTTP response
+    with `ok: true`. If the reply is lost, check the saved state before retrying.
   - Both session writes and transactions return `400` for missing session or expert identifiers (`invalid-session`)
     or invalid confirmed times (`invalid-session-time`). Each endpoint needs an explicit time zone and the
     duration must be 15 to 120 minutes in 15-minute steps. Overlap with a confirmed session for the same expert

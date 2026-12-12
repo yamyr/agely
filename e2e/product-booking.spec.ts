@@ -37,9 +37,11 @@ async function holdFirstWrite(page: Page, kind: "proposal" | "session"): Promise
   await page.route("**/src/product/standins/store.ts", async (route) => {
     const response = await route.fetch();
     const source = await response.text();
-    const put = "async put(kind, entity) {";
-    expect(source).toContain(put);
-    await route.fulfill({ response, body: source.replace(put, `${put}\nif (kind === "${kind}") await window.interruptFirstWrite();`) });
+    // Single writes and transactions now use the same durable commit boundary.
+    const commit = "async function commit(ops) {";
+    expect(source).toContain(commit);
+    const pause = `if (ops.some(change => change.op === "put" && change.kind === "${kind}")) await window.interruptFirstWrite();`;
+    await route.fulfill({ response, body: source.replace(commit, `${commit}\n${pause}`) });
   });
   await page.reload();
   return release;
@@ -404,6 +406,38 @@ async function booked(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
   return page.url();
 }
+
+test("another tab sees only complete booking and cancellation records", async ({ page, context }) => {
+  await propose(page);
+  await productSignOut(page);
+  await productSignIn(page, "seed-ruth@example.com");
+  await page.getByRole("link", { name: "Open my inbox" }).click();
+
+  // A passive page on the same origin sees every durable change, including intermediate ones.
+  const observer = await context.newPage();
+  await observer.route("**/store-observer", (route) => route.fulfill({ contentType: "text/html", body: "<title>Observer</title>" }));
+  await observer.goto("/store-observer");
+  const changes = await observer.evaluateHandle(() => {
+    const states: string[][] = [];
+    window.addEventListener("storage", (event) => {
+      if (event.key !== "agely.product.v1" || !event.newValue) return;
+      const doc = JSON.parse(event.newValue) as Record<string, Record<string, { state: string }>>;
+      states.push(["proposal", "session", "payment"].map((kind) => Object.values(doc[kind])[0]?.state ?? "missing"));
+    });
+    return states;
+  });
+
+  await page.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel this session" }).press("Enter");
+  await page.getByRole("button", { name: "Yes, cancel it" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Session cancelled" })).toBeVisible();
+  await expect.poll(() => changes.jsonValue()).toEqual([
+    ["accepted", "confirmed", "held"],
+    ["accepted", "cancelled", "lifted"],
+  ]);
+  await observer.close();
+});
 
 for (const damage of ["missing", "null", "blank URL", "stand-in mismatch"] as const) {
   test(`a saved meeting with ${damage} data keeps the receipt and cancellation available`, async ({ page }) => {

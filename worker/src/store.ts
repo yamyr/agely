@@ -1,10 +1,9 @@
 import { recordedInterval, type SessionInterval } from "../../src/product/model/interval";
 import { KINDS, type EntityMap, type Kind, type Proposal, type Session } from "../../src/product/model/types";
+import type { StoreOp } from "../../src/product/ports";
 import type { D1PreparedStatement, WorkerEnv } from "./env";
 
-export type StoreOp =
-  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind] }
-  | { readonly op: "remove"; readonly kind: Kind; readonly id: string };
+export type { StoreOp } from "../../src/product/ports";
 
 export const isKind = (value: string): value is Kind => (KINDS as readonly string[]).includes(value);
 

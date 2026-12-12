@@ -53,7 +53,13 @@ Behaviour:
 - `put` then `get` returns an equal value; `put` with an existing id replaces it.
 - `list` with `where` returns only entities whose listed fields are equal.
 - Returned values are copies: changing one does not change what is stored.
-- A `transaction` whose work rejects leaves the store as it was.
+- A transaction reads its own changes. Other readers see only committed data.
+- Each successful nested transaction contributes its changes to its parent. If it fails,
+  the parent can catch the error and continue without the failed changes.
+- Only the outer transaction commits. It applies all changes in order. Read-only and
+  rejected callbacks write nothing, so they cannot undo an independent save.
+- The browser stand-in applies a successful batch to the latest stored document in one
+  write. Separate tabs can still race if they write the same document at the same instant.
 - Data written through one adapter instance is read by a new instance over the same storage.
 - The store does not check permissions. That is the use cases' job (see `use-cases.md`).
 

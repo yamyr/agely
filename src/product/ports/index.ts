@@ -35,12 +35,16 @@ export interface AuthPort {
 
 // ---- Storage ----
 
+export type StoreOp =
+  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind] }
+  | { readonly op: "remove"; readonly kind: Kind; readonly id: string };
+
 export interface StorePort {
   get<K extends Kind>(kind: K, id: string): Promise<EntityMap[K] | null>;
   list<K extends Kind>(kind: K, where?: Partial<EntityMap[K]>): Promise<EntityMap[K][]>;
   put<K extends Kind>(kind: K, entity: EntityMap[K]): Promise<void>;
   remove(kind: Kind, id: string): Promise<void>;
-  /** Either every write made by `work` happens, or none does. */
+  /** Only completed work is committed. Nested work stays private until the outer callback succeeds. */
   transaction<T>(work: (tx: StorePort) => Promise<T>): Promise<T>;
   readonly status: ServiceStatus;
 }

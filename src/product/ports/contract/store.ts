@@ -85,6 +85,77 @@ export function storeContract(name: string, make: () => StorePort, reopen: () =>
       expect(await store.get("account", "kept")).not.toBeNull();
     });
 
+    it.each([false, true])("keeps completed nested work private and preserves independent writes (rollback: %s)", async (rollback) => {
+      const store = make();
+      await store.put("account", account("original"));
+      const observer = reopen();
+      let during: Account[] = [];
+      const work = store.transaction(async (tx) => {
+        await tx.transaction(async (inner) => {
+          await inner.remove("account", "original");
+          await inner.put("account", account("first"));
+        });
+        expect(await tx.list("account")).toEqual([account("first")]);
+        during = await observer.list("account");
+        await observer.put("account", account("independent"));
+        if (rollback) throw new Error("abort outer");
+        await tx.put("account", account("last"));
+      });
+      if (rollback) await expect(work).rejects.toThrow("abort outer");
+      else await work;
+      const after = (await observer.list("account")).map((row) => row.id).sort();
+      expect({ during, after }).toEqual({
+        during: [account("original")],
+        after: rollback ? ["independent", "original"] : ["first", "independent", "last"],
+      });
+    });
+
+    it("discards only the failed nested writes when the outer transaction catches the error", async () => {
+      const store = make();
+      await store.transaction(async (tx) => {
+        await tx.put("account", account("before"));
+        await expect(tx.transaction(async (inner) => {
+          await inner.remove("account", "before");
+          await inner.put("account", account("discard"));
+          throw new Error("abort nested");
+        })).rejects.toThrow("abort nested");
+        expect(await tx.list("account")).toEqual([account("before")]);
+        await tx.put("account", account("after"));
+      });
+      expect((await reopen().list("account")).map((row) => row.id).sort()).toEqual(["after", "before"]);
+    });
+
+    it("merges nested writes in order and returns filtered copies at both levels", async () => {
+      const store = make();
+      await store.put("brief", brief("old", "sam", "confirmed"));
+      const filter = { buyerId: "sam", state: "confirmed" } as const;
+      const first = brief("first", "sam", "confirmed");
+      const second = brief("second", "sam", "confirmed");
+      await store.transaction(async (tx) => {
+        await tx.put("brief", brief("first", "sam"));
+        await tx.transaction(async (inner) => {
+          expect(await inner.get("brief", "first")).toEqual(brief("first", "sam"));
+          await inner.remove("brief", "old");
+          const input = { ...first, budget: { ...first.budget } };
+          await inner.put("brief", input);
+          input.budget.min = 1;
+          await inner.put("brief", brief("other", "ana", "confirmed"));
+          await inner.put("brief", second);
+          await inner.put("brief", brief("draft", "sam"));
+          const got = await inner.get("brief", "first");
+          expect(got).toEqual(first);
+          Object.assign(got!.budget, { min: 2 });
+          const listed = await inner.list("brief", filter);
+          expect(listed).toEqual([first, second]);
+          Object.assign(listed[0].budget, { min: 3 });
+        });
+        expect(await tx.get("brief", "old")).toBeNull();
+        expect(await tx.list("brief", filter)).toEqual([first, second]);
+        await tx.remove("brief", "second");
+      });
+      expect(await reopen().list("brief", filter)).toEqual([first]);
+    });
+
     it("is read by a new adapter over the same storage", async () => {
       await make().put("account", account("a1"));
       expect(await reopen().get("account", "a1")).toEqual(account("a1"));
