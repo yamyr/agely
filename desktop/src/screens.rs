@@ -9,8 +9,8 @@ use crate::app::{Agely, UiAction};
 use crate::i18n::parse_dollars;
 use crate::live::Phase;
 use crate::model::{
-    Action, CompetencySource, MatchResult, NotMatchedReason, Proposal, SessionStatus, Speaker,
-    WorkflowStatus, validate_proposal,
+    Action, CompetencySource, MatchResult, NotMatchedReason, Notice, Proposal, SessionStatus,
+    Speaker, WorkflowStatus, validate_proposal,
 };
 use crate::widgets::{card, column, copy, heading, muted, notice, row};
 
@@ -34,7 +34,9 @@ impl Agely {
                 MatchResult::None { .. } => self.t("No match yet"),
             },
             7 => self.t(
-                if matches!(self.state.current_match(), MatchResult::Match { .. }) {
+                if self.state.session.is_some()
+                    || matches!(self.state.current_match(), MatchResult::Match { .. })
+                {
                     "Dev proposes a session to Margaret"
                 } else {
                     "Nobody to propose to yet"
@@ -61,8 +63,8 @@ impl Agely {
             4 => self.conversation(1, cx),
             5 => self.brief(cx),
             6 => self.match_screen(),
-            7 => self.proposal(cx),
-            8 => self.accept(cx),
+            7 if self.state.session.is_none() => self.proposal(cx),
+            7 | 8 => self.received_proposal(cx),
             9 => self.session(cx),
             10 => self.conversation(2, cx),
             11 => self.workflow(cx),
@@ -928,56 +930,79 @@ impl Agely {
         column(children)
     }
 
-    fn accept(&self, cx: &Context<Self>) -> AnyElement {
-        let proposal = &self.state.proposal;
-        let total = proposal
-            .units
-            .checked_mul(proposal.price_per_unit)
-            .map(|amount| self.i18n.money(amount))
-            .unwrap_or_else(|| self.t("—"));
-        let mut children = vec![card(
-            "received-proposal",
-            vec![
-                copy(
-                    "received-proposal-amounts",
-                    self.message(
-                        "Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.",
-                        &[
-                            self.i18n.number(proposal.units * 15),
-                            self.i18n.money(proposal.price_per_unit),
-                            total,
-                        ],
-                    ),
-                ),
-                muted(
-                    "received-proposal-problem",
-                    self.message("“{0}”", from_ref(&self.state.brief.problem)),
-                ),
-            ],
-        )];
-        if self.state.session.is_none() {
-            children.push(notice(
-                "acceptance-disclosure",
-                self.t("Nothing is booked or charged until Margaret accepts."),
-                false,
-            ));
-            children.push(row(vec![
-                self.decision("accept-proposal", "Accept", Action::AcceptProposal, cx),
-                self.button(
-                    "decline-proposal",
-                    self.t("Decline"),
-                    UiAction::Domain(Action::DeclineProposal),
-                    true,
-                    false,
-                    cx,
-                ),
-            ]));
+    pub(crate) fn received_proposal_text(&self) -> Result<(String, String), Notice> {
+        let (units, price, total, problem) = if let Some(session) = &self.state.session {
+            (
+                session.units,
+                session.price_per_unit,
+                session.total,
+                &session.problem,
+            )
         } else {
+            let proposal = &self.state.proposal;
+            (
+                proposal.units,
+                proposal.price_per_unit,
+                self.state.checked_proposal_total()?,
+                &self.state.brief.problem,
+            )
+        };
+        Ok((
+            self.message(
+                "Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.",
+                &[
+                    self.i18n.number(units * 15),
+                    self.i18n.money(price),
+                    self.i18n.money(total),
+                ],
+            ),
+            self.message("“{0}”", from_ref(problem)),
+        ))
+    }
+
+    fn received_proposal(&self, cx: &Context<Self>) -> AnyElement {
+        let terms = self.received_proposal_text();
+        let valid = terms.is_ok();
+        let mut children = vec![match terms {
+            Ok((amounts, problem)) => card(
+                "received-proposal",
+                vec![
+                    copy("received-proposal-amounts", amounts),
+                    muted("received-proposal-problem", problem),
+                ],
+            ),
+            Err(error) => notice("received-proposal-error", self.notice_text(&error), true),
+        }];
+        if self.state.session.is_some() {
             children.push(notice(
                 "proposal-accepted",
                 self.t("Margaret accepted."),
                 false,
             ));
+        } else if self.state.proposal.sent {
+            children.push(notice(
+                "acceptance-disclosure",
+                self.t("Nothing is booked or charged until Margaret accepts."),
+                false,
+            ));
+            let mut decisions = Vec::new();
+            if valid {
+                decisions.push(self.decision(
+                    "accept-proposal",
+                    "Accept",
+                    Action::AcceptProposal,
+                    cx,
+                ));
+            }
+            decisions.push(self.button(
+                "decline-proposal",
+                self.t("Decline"),
+                UiAction::Domain(Action::DeclineProposal),
+                true,
+                false,
+                cx,
+            ));
+            children.push(row(decisions));
         }
         column(children)
     }

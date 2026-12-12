@@ -3,7 +3,7 @@ import { seedExpert, seedBrief, seedWorkflow, seedTurns, seedReply } from "../..
 import { detectRestrictedAdvice, restrictedAdviceMessage } from "../domain/advice";
 import { matchBrief } from "../domain/match";
 import { validateRange } from "../domain/price";
-import { proposalTotal, validateProposal } from "../domain/proposal";
+import { type ProposalCheck, SESSION_UNITS, validateProposal } from "../domain/proposal";
 import type {
   Brief,
   Conversation,
@@ -33,6 +33,7 @@ import { type Chapter, type StepId, STEPS, firstStepOf, stepIndexOf } from "./st
 export interface Session {
   readonly id: string;
   readonly startsAt: Date;
+  readonly problem: string;
   readonly units: number;
   readonly pricePerUnit: number;
   readonly total: number;
@@ -103,7 +104,6 @@ export type DemoAction =
   | { readonly type: "liveUseScripted"; readonly conversation: ConversationId };
 
 const MIN_PUBLISHED_SKILLS = 3;
-const MAX_UNITS = 4;
 
 function conversation(id: ConversationId, turns: readonly ConversationTurn[]): Conversation {
   return { id, turns, shown: 0 };
@@ -298,11 +298,27 @@ function profileDraftMessage(locale: Locale): string {
   return t("Your profile is back to draft. Publish it again when you're happy with it.");
 }
 
+/** Reopening an earlier decision invalidates a pending send. Booked terms stay fixed. */
+function pendingDraft(state: DemoState): ProposalDraft {
+  return state.session === null ? { ...state.proposal, sent: false } : state.proposal;
+}
+
+export function checkCurrentProposal(state: DemoState): ProposalCheck {
+  const t = createTranslator(state.locale);
+  if (!state.margaret.published) return { ok: false, message: t(BLOCKED_REASONS.profile) };
+  if (!state.priceConfirmed) return { ok: false, message: t(BLOCKED_REASONS.price) };
+  if (!state.brief.confirmed) return { ok: false, message: t(BLOCKED_REASONS.brief) };
+  const match = currentMatch(state);
+  if (match.kind !== "match") return { ok: false, message: t("There is no match to send a proposal to.") };
+  return validateProposal(state.proposal, match.overlap, state.locale);
+}
+
 function withCompetencies(state: DemoState, competencies: Expert["competencies"]): DemoState {
   const wasPublished = state.margaret.published;
   return {
     ...state,
     margaret: { ...state.margaret, competencies, published: false },
+    proposal: pendingDraft(state),
     notice: wasPublished
       ? { kind: "info", text: profileDraftMessage(state.locale) }
       : null,
@@ -401,6 +417,7 @@ export function createReducer(services: DemoServices) {
           margaret: fresh.margaret,
           exchanges: fresh.exchanges,
           priceDraft: fresh.priceDraft,
+          proposal: pendingDraft(state),
           priceConfirmed: false,
           notice: null,
         };
@@ -418,6 +435,7 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           priceDraft: check.range,
+          proposal: pendingDraft(state),
           priceConfirmed: false,
           margaret: { ...state.margaret, priceRange: null },
           notice: null,
@@ -433,12 +451,17 @@ export function createReducer(services: DemoServices) {
         };
 
       case "editBrief":
-        return { ...state, brief: { ...state.brief, ...action.patch, confirmed: false }, notice: null };
+        return {
+          ...state,
+          brief: { ...state.brief, ...action.patch, confirmed: false },
+          proposal: pendingDraft(state),
+          notice: null,
+        };
 
       case "confirmBrief": {
         const { brief } = state;
         if (brief.problem.trim() === "") return error(state, t("Describe the problem in a sentence first."));
-        if (!Number.isInteger(brief.units) || brief.units < 1 || brief.units > MAX_UNITS) {
+        if (!SESSION_UNITS.includes(brief.units)) {
           return error(state, t("Choose a length between 15 and 60 minutes."));
         }
         const budget = validateRange(brief.budget, state.locale);
@@ -448,37 +471,36 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           brief: { ...brief, confirmed: true },
-          proposal: { ...state.proposal, units: brief.units, sent: false },
+          proposal: state.session === null ? { ...state.proposal, units: brief.units, sent: false } : state.proposal,
           notice: null,
         };
       }
 
       case "setProposalUnits":
-        if (!Number.isInteger(action.units) || action.units < 1 || action.units > MAX_UNITS) return state;
+        if (state.session !== null || !SESSION_UNITS.includes(action.units)) return state;
         return { ...state, proposal: { ...state.proposal, units: action.units, sent: false }, notice: null };
 
       case "setProposalPrice":
+        if (state.session !== null) return state;
         return { ...state, proposal: { ...state.proposal, pricePerUnit: action.pricePerUnit, sent: false }, notice: null };
 
-      case "sendProposal": {
-        const match = currentMatch(state);
-        if (match.kind !== "match") return error(state, t("There is no match to send a proposal to."));
-        const check = validateProposal(state.proposal, match.overlap, state.locale);
-        if (!check.ok) return error(state, check.message);
-        return { ...state, proposal: { ...state.proposal, sent: true }, notice: null };
-      }
-
+      case "sendProposal":
       case "acceptProposal": {
-        if (!state.proposal.sent || state.session !== null) return state;
+        if (state.session !== null || (action.type === "acceptProposal" && !state.proposal.sent)) return state;
+        const check = checkCurrentProposal(state);
+        if (!check.ok) return error({ ...state, proposal: pendingDraft(state) }, check.message);
+        if (action.type === "sendProposal") {
+          return { ...state, proposal: { ...state.proposal, sent: true }, notice: null };
+        }
         const { units, pricePerUnit } = state.proposal;
-        const total = proposalTotal(units, pricePerUnit);
-        if (total === null) return error(state, t("Please enter a whole-dollar price of at least $1."));
+        const { total } = check;
         const id = "s1";
         return {
           ...state,
           session: {
             id,
             startsAt: sessionStart(state.now),
+            problem: state.brief.problem,
             units,
             pricePerUnit,
             total,

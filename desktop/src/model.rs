@@ -306,6 +306,7 @@ pub struct MeetingLink {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Session {
     pub id: String,
+    pub problem: String,
     pub units: i64,
     pub price_per_unit: i64,
     pub total: i64,
@@ -575,6 +576,7 @@ impl DemoState {
                 self.exchanges = [Vec::new(), Vec::new()];
                 self.price_draft = self.seed.price_suggestion.range;
                 self.price_confirmed = false;
+                self.invalidate_pending_proposal();
                 self.notice = None;
             }
             Action::PublishProfile => {
@@ -593,6 +595,7 @@ impl DemoState {
                     self.price_draft = range;
                     self.price_confirmed = false;
                     self.margaret.price_range = None;
+                    self.invalidate_pending_proposal();
                     self.notice = None;
                 }
                 Err(notice) => self.notice = Some(notice),
@@ -614,9 +617,14 @@ impl DemoState {
                 self.brief.units = units;
                 self.brief.budget = budget;
                 self.brief.confirmed = false;
+                self.invalidate_pending_proposal();
                 self.notice = None;
             }
             Action::ConfirmBrief => self.confirm_brief(),
+            Action::SetProposalUnits { .. }
+            | Action::SetProposalPrice { .. }
+            | Action::SendProposal
+                if self.session.is_some() => {}
             Action::SetProposalUnits { units } => {
                 if (1..=4).contains(&units) {
                     self.proposal.units = units;
@@ -630,17 +638,9 @@ impl DemoState {
                 self.notice = None;
             }
             Action::SendProposal => {
-                let MatchResult::Match { overlap, .. } = self.current_match() else {
-                    self.notice = Some(Notice::error("There is no match to send a proposal to."));
-                    return;
-                };
-                match validate_proposal(&self.proposal, overlap) {
-                    Ok(_) => {
-                        self.proposal.sent = true;
-                        self.notice = None;
-                    }
-                    Err(notice) => self.notice = Some(notice),
-                }
+                let result = self.checked_proposal_total();
+                self.proposal.sent = result.is_ok();
+                self.notice = result.err();
             }
             Action::AcceptProposal => self.accept_proposal(),
             Action::DeclineProposal => {
@@ -681,6 +681,13 @@ impl DemoState {
             )
         });
         self.margaret.published = false;
+        self.invalidate_pending_proposal();
+    }
+
+    fn invalidate_pending_proposal(&mut self) {
+        if self.session.is_none() {
+            self.proposal.sent = false;
+        }
     }
 
     fn reply_to_agent(&mut self, reply_id: &str) {
@@ -746,28 +753,46 @@ impl DemoState {
             return;
         }
         self.brief.confirmed = true;
-        self.proposal.units = self.brief.units;
-        self.proposal.sent = false;
+        if self.session.is_none() {
+            self.proposal.units = self.brief.units;
+            self.proposal.sent = false;
+        }
         self.notice = None;
+    }
+
+    pub(crate) fn checked_proposal_total(&self) -> Result<i64, Notice> {
+        if !self.margaret.published {
+            return Err(Notice::error(
+                "Margaret needs to publish her profile first.",
+            ));
+        }
+        if !self.price_confirmed {
+            return Err(Notice::error("Margaret needs to confirm her price first."));
+        }
+        if !self.brief.confirmed {
+            return Err(Notice::error("Dev needs to confirm his brief first."));
+        }
+        let MatchResult::Match { overlap, .. } = self.current_match() else {
+            return Err(Notice::error("There is no match to send a proposal to."));
+        };
+        validate_proposal(&self.proposal, overlap)
     }
 
     fn accept_proposal(&mut self) {
         if !self.proposal.sent || self.session.is_some() {
             return;
         }
-        let MatchResult::Match { overlap, .. } = self.current_match() else {
-            self.notice = Some(Notice::error("There is no match to send a proposal to."));
-            return;
-        };
-        let total = match validate_proposal(&self.proposal, overlap) {
+        let total = match self.checked_proposal_total() {
             Ok(total) => total,
             Err(notice) => {
+                self.proposal.sent = false;
                 self.notice = Some(notice);
                 return;
             }
         };
         self.session = Some(Session {
             id: "s1".into(),
+            problem: self.brief.problem.clone(),
             units: self.proposal.units,
             price_per_unit: self.proposal.price_per_unit,
             total,
@@ -788,7 +813,10 @@ impl DemoState {
 }
 
 pub fn validate_proposal(proposal: &Proposal, shared: PriceRange) -> Result<i64, Notice> {
-    if proposal.price_per_unit < 1 || !(1..=4).contains(&proposal.units) {
+    if !(1..=4).contains(&proposal.units) {
+        return Err(Notice::error("Choose a length between 15 and 60 minutes."));
+    }
+    if proposal.price_per_unit < 1 {
         return Err(Notice::error(
             "Please enter a whole-dollar price of at least $1.",
         ));
@@ -1594,6 +1622,154 @@ mod tests {
         assert_eq!(state.derive_engine().earnings, 150);
     }
 
+    fn sent_proposal() -> DemoState {
+        let mut state = DemoState::new(seed());
+        state.jump(4);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+        state
+    }
+
+    #[test]
+    fn going_back_cannot_replace_an_accepted_or_released_proposal() {
+        for released in [false, true] {
+            let mut state = sent_proposal();
+            state.dispatch(Action::Next);
+            state.dispatch(Action::AcceptProposal);
+            if released {
+                state.dispatch(Action::MarkSessionHeld);
+            }
+            let proposal = state.proposal.clone();
+            let session = state.session.clone().unwrap();
+            state.dispatch(Action::Back);
+            state.dispatch(Action::SetProposalUnits { units: 3 });
+            state.dispatch(Action::SetProposalPrice { price_per_unit: 80 });
+            state.dispatch(Action::SendProposal);
+            assert_eq!(state.proposal, proposal);
+            assert!(state.can_advance());
+            state.dispatch(Action::Next);
+            state.dispatch(Action::AcceptProposal);
+            assert_eq!(state.session.as_ref(), Some(&session));
+            assert_eq!(session.payment.amount, 150);
+            assert_eq!(
+                state.derive_engine().earnings,
+                if released { 150 } else { 0 }
+            );
+        }
+    }
+
+    #[test]
+    fn a_booked_proposal_survives_a_new_brief_and_an_interview_redo() {
+        let mut state = sent_proposal();
+        state.dispatch(Action::AcceptProposal);
+        let proposal = state.proposal.clone();
+        let session = state.session.clone().unwrap();
+        state.dispatch(Action::EditBrief {
+            problem: "A different question".into(),
+            units: 4,
+            budget: state.brief.budget,
+        });
+        state.dispatch(Action::ConfirmBrief);
+        assert!(state.brief.confirmed);
+        assert_eq!(state.brief.units, 4);
+        assert_eq!(session.problem, state.seed.brief.problem);
+        assert_ne!(session.problem, state.brief.problem);
+        assert_eq!(state.proposal, proposal);
+        state.dispatch(Action::ReplyToAgent {
+            reply_id: "higher".into(),
+        });
+        state.dispatch(Action::ReplyToAgent {
+            reply_id: "remove".into(),
+        });
+        state.dispatch(Action::RedoInterview);
+        assert_eq!(state.proposal, proposal);
+        assert_eq!(state.session, Some(session));
+    }
+
+    #[test]
+    fn changing_the_confirmed_price_requires_a_fresh_send() {
+        let mut state = sent_proposal();
+        for _ in 0..4 {
+            state.dispatch(Action::Back);
+        }
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 80, max: 90 },
+        });
+        state.dispatch(Action::ConfirmPrice);
+        for _ in 0..4 {
+            state.dispatch(Action::Next);
+        }
+        assert_eq!(state.step, 7);
+        assert!(!state.proposal.sent);
+        assert!(!state.can_advance());
+        state.dispatch(Action::AcceptProposal);
+        assert!(state.session.is_none());
+        state.dispatch(Action::SetProposalPrice { price_per_unit: 80 });
+        state.dispatch(Action::SendProposal);
+        state.dispatch(Action::AcceptProposal);
+        assert_eq!(state.session.unwrap().total, 160);
+    }
+
+    #[test]
+    fn only_successful_prerequisite_edits_invalidate_a_pending_send() {
+        let mut state = sent_proposal();
+        state.dispatch(Action::Back);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 90, max: 50 },
+        });
+        state.dispatch(Action::RemoveCompetency {
+            id: "missing".into(),
+        });
+        assert!(state.proposal.sent && state.can_advance());
+        for edit in [
+            Action::EditBrief {
+                problem: "Updated terms".into(),
+                units: 2,
+                budget: state.brief.budget,
+            },
+            Action::EditCompetency {
+                id: "c2".into(),
+                label: "Edited".into(),
+            },
+            Action::ReplyToAgent {
+                reply_id: "remove".into(),
+            },
+            Action::ReplyToAgent {
+                reply_id: "higher".into(),
+            },
+            Action::RedoInterview,
+        ] {
+            let mut edited = state.clone();
+            edited.dispatch(edit);
+            assert!(!edited.proposal.sent);
+            edited.dispatch(Action::AcceptProposal);
+            assert!(edited.session.is_none());
+        }
+    }
+
+    #[test]
+    fn send_and_accept_require_current_decisions_and_terms() {
+        let changes: [fn(&mut DemoState); 5] = [
+            |state| state.brief.confirmed = false,
+            |state| state.price_confirmed = false,
+            |state| state.margaret.published = false,
+            |state| state.brief.budget.min = 80,
+            |state| state.margaret.price_range = None,
+        ];
+        for change in changes {
+            let mut stale = sent_proposal();
+            change(&mut stale);
+            stale.dispatch(Action::AcceptProposal);
+            assert!(stale.session.is_none());
+            assert!(!stale.proposal.sent);
+            let reason = stale.notice.clone().unwrap();
+            stale.dispatch(Action::SendProposal);
+            assert!(!stale.proposal.sent);
+            assert_eq!(stale.notice, Some(reason));
+        }
+    }
+
     #[test]
     fn declining_returns_to_the_proposal_without_creating_a_session() {
         let mut state = DemoState::new(seed());
@@ -1607,6 +1783,21 @@ mod tests {
         state.dispatch(Action::SendProposal);
         state.dispatch(Action::AcceptProposal);
         assert!(state.session.is_some());
+    }
+
+    #[test]
+    fn invalid_proposal_lengths_report_the_length_error() {
+        for units in [0, 5, i64::MAX] {
+            let proposal = Proposal {
+                units,
+                price_per_unit: 75,
+                sent: false,
+            };
+            assert_eq!(
+                validate_proposal(&proposal, PriceRange { min: 60, max: 90 }),
+                Err(Notice::error("Choose a length between 15 and 60 minutes."))
+            );
+        }
     }
 
     #[test]

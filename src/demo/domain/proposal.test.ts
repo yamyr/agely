@@ -17,6 +17,12 @@ describe("proposalTotal", () => {
 });
 
 describe("validateProposal", () => {
+  it.each([0, 1.5, 5])("rejects %s units outside the four session lengths", (units) => {
+    expect(validateProposal({ units, pricePerUnit: 75 }, OVERLAP)).toEqual({
+      ok: false, message: "Choose a length between 15 and 60 minutes.",
+    });
+  });
+
   it("accepts prices inside the shared range, inclusive", () => {
     for (const pricePerUnit of [60, 75, 90]) {
       expect(validateProposal({ units: 2, pricePerUnit }, OVERLAP)).toEqual({ ok: true, total: 2 * pricePerUnit });

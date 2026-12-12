@@ -376,6 +376,138 @@ fn selecting_a_sent_proposal_does_not_invalidate_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn back_shows_a_read_only_proposal_after_acceptance_and_release(cx: &mut TestAppContext) {
+    for held in [false, true] {
+        let (app, cx) = setup(cx, 7);
+        let original = app.read_with(cx, |app, _| app.received_proposal_text().unwrap());
+        app.update_in(cx, |app, window, cx| {
+            app.handle(UiAction::SendProposal, window, cx);
+            app.handle(UiAction::Domain(Action::Next), window, cx);
+            app.handle(UiAction::Domain(Action::AcceptProposal), window, cx);
+            assert!(app.state.session.is_some());
+            if held {
+                app.handle(UiAction::Domain(Action::Next), window, cx);
+                app.handle(UiAction::Domain(Action::MarkSessionHeld), window, cx);
+                app.handle(UiAction::Domain(Action::Back), window, cx);
+            }
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("proposal-length-3").is_none());
+        assert!(cx.debug_bounds("send-proposal").is_none());
+        app.update_in(cx, |app, window, cx| {
+            assert_eq!(app.state.step, 7);
+            assert!(!app.fields.contains_key("proposal-price"));
+            assert!(app.can_advance());
+            assert!(app.heading_focus.is_focused(window));
+            assert_eq!(app.received_proposal_text().unwrap(), original);
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+        });
+        cx.run_until_parked();
+        app.update_in(cx, |app, _, cx| {
+            app.fields["brief-problem"]
+                .clone()
+                .update(cx, |field, cx| field.set_value("A different question", cx));
+        });
+        cx.run_until_parked();
+        app.update_in(cx, |app, window, cx| {
+            app.handle(UiAction::ConfirmBrief, window, cx);
+            assert_eq!(app.state.brief.problem, "A different question");
+            for _ in 0..3 {
+                app.handle(UiAction::Domain(Action::Next), window, cx);
+            }
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("accept-proposal").is_none());
+        assert!(cx.debug_bounds("decline-proposal").is_none());
+        app.read_with(cx, |app, _| {
+            assert_eq!(app.state.step, 8);
+            assert!(app.can_advance());
+            assert_eq!(app.received_proposal_text().unwrap(), original);
+            assert_eq!(
+                app.state.derive_engine().earnings,
+                if held { 150 } else { 0 }
+            );
+        });
+    }
+}
+
+#[gpui::test]
+fn retired_price_input_cannot_invalidate_a_booked_proposal(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 7);
+    let price = app.read_with(cx, |app, _| app.fields["proposal-price"].clone());
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::SendProposal, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        app.handle(UiAction::Domain(Action::AcceptProposal), window, cx);
+        assert!(app.state.session.is_some());
+        price.update(cx, |field, cx| field.set_value("", cx));
+    });
+    cx.run_until_parked();
+    app.read_with(cx, |app, _| assert!(app.state.proposal.sent));
+}
+
+#[gpui::test]
+fn only_current_sent_terms_offer_an_accept_button(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 7);
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::SendProposal, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("accept-proposal").is_some());
+
+    // A sent flag alone cannot make an out-of-range price acceptable.
+    app.update_in(cx, |app, _, cx| {
+        app.state.proposal.price_per_unit = 1;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("accept-proposal").is_none());
+    assert!(cx.debug_bounds("decline-proposal").is_some());
+
+    app.update_in(cx, |app, _, cx| {
+        app.state.proposal.sent = false;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("accept-proposal").is_none());
+    assert!(cx.debug_bounds("decline-proposal").is_none());
+    assert!(cx.debug_bounds("back").is_some());
+}
+
+#[gpui::test]
+fn changing_the_experts_price_requires_a_new_offer_before_acceptance(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 7);
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::SendProposal, window, cx);
+        assert!(app.state.proposal.sent);
+        for _ in 0..4 {
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+        }
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, cx| {
+        app.fields["price-min"]
+            .clone()
+            .update(cx, |field, cx| field.set_value("80", cx));
+        app.handle(UiAction::SavePrice, window, cx);
+        app.handle(UiAction::Domain(Action::ConfirmPrice), window, cx);
+        for _ in 0..4 {
+            app.handle(UiAction::Domain(Action::Next), window, cx);
+        }
+    });
+    cx.run_until_parked();
+    app.read_with(cx, |app, _| {
+        assert_eq!(app.state.step, 7);
+        assert!(!app.can_advance());
+        assert!(app.state.session.is_none());
+    });
+    assert!(cx.debug_bounds("send-proposal").is_some());
+}
+
+#[gpui::test]
 fn budget_edits_survive_back_and_next_without_confirming(cx: &mut TestAppContext) {
     let (app, cx) = setup(cx, 5);
     app.update_in(cx, |app, _, cx| {

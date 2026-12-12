@@ -90,6 +90,68 @@ test.describe("US2 — Dev's brief and match", () => {
 });
 
 test.describe("US3 — book, pay, debrief, engine", () => {
+  test("keeps an accepted proposal immutable and shows the same receipt when going Back", async ({ page }) => {
+    await jumpTo(page, "Book & pay");
+    const back = page.getByRole("button", { name: "Back", exact: true });
+    const receipt = page.getByText("Dev Patel asks for 30 minutes at $75 per 15 minutes: $150 in total.");
+    const problem = page.getByText(/Review the commercial terms of my first contract/);
+    await page.getByRole("button", { name: "Send proposal to Margaret" }).press("Enter");
+    await next(page);
+    await page.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+    await next(page);
+
+    await back.press("Enter");
+    await expect(receipt).toBeVisible();
+    await expect(page.getByText("Margaret accepted.")).toBeVisible();
+    await back.press("Enter");
+
+    await expect(receipt).toBeVisible();
+    await expect(page.getByText("Margaret accepted.")).toBeVisible();
+    await expect(page.getByText("Sent to Margaret. Waiting for her answer.")).toHaveCount(0);
+    await expect(page.getByRole("group", { name: "Length" })).toHaveCount(0);
+    await expect(page.getByLabel(/Price per 15 minutes/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Send proposal to Margaret" })).toHaveCount(0);
+
+    await back.press("Enter");
+    await back.press("Enter");
+    await page.getByLabel("The problem, in one sentence").fill("A new contract question");
+    await page.getByRole("button", { name: "Confirm my brief" }).press("Enter");
+    await next(page);
+    await next(page);
+    await expect(problem).toBeVisible();
+    await next(page);
+    await expect(problem).toBeVisible();
+    await expect(receipt).toBeVisible();
+    await expect(page.getByText("Margaret accepted.")).toBeVisible();
+  });
+
+  test("requires a new explicit proposal after Margaret changes her confirmed price", async ({ page }) => {
+    await jumpTo(page, "Book & pay");
+    await page.getByLabel(/Price per 15 minutes/).fill("75");
+    await page.getByRole("button", { name: "Send proposal to Margaret" }).click();
+    await next(page);
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    for (let i = 0; i < 4; i += 1) await page.getByRole("button", { name: "Back", exact: true }).click();
+
+    await page.getByText("Or type your own range").click();
+    await page.getByLabel("Lowest price per 15 minutes ($)").fill("80");
+    await page.getByLabel("Highest price per 15 minutes ($)").fill("90");
+    await page.getByRole("button", { name: "Use this range" }).click();
+    await page.getByRole("button", { name: "Confirm my price" }).press("Enter");
+    for (let i = 0; i < 4; i += 1) await next(page);
+
+    await expect(page.getByRole("button", { name: "Send proposal to Margaret" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await expect(page.getByRole("alert")).toContainText("$75 is outside the range you and Margaret share ($80–$90)");
+    await page.getByLabel(/Price per 15 minutes/).fill("80");
+    await page.getByRole("button", { name: "Send proposal to Margaret" }).press("Enter");
+    await next(page);
+    await expect(page.getByText("Dev Patel asks for 30 minutes at $80 per 15 minutes: $160 in total.")).toBeVisible();
+    await page.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+    await next(page);
+    await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
+  });
+
   test("an oversized proposal stays unsent and can be corrected after going back", async ({ page }) => {
     await jumpTo(page, "Book & pay");
     const price = page.getByLabel(/Price per 15 minutes/);

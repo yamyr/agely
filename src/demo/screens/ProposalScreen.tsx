@@ -3,20 +3,28 @@ import { useI18n } from "../../i18n";
 import { useState } from "react";
 import { formatUsd } from "../domain/money";
 import { formatRange } from "../domain/price";
-import { validateProposal } from "../domain/proposal";
+import { SESSION_UNITS, validateProposal } from "../domain/proposal";
 import { currentMatch } from "../state/reducer";
+import { AcceptedProposal } from "./AcceptScreen";
 import { NoticeLine, type ScreenProps } from "./shared";
-
-const LENGTHS = [1, 2, 3, 4] as const;
 
 /** FR-019: Dev proposes length and price; a price outside the overlap is flagged before sending. */
 export function ProposalScreen({ state, dispatch }: ScreenProps) {
   const { t, locale } = useI18n();
 
   const { proposal } = state;
-  const match = currentMatch(state);
   const [price, setPrice] = useState(dollarInputValue(proposal.pricePerUnit));
 
+  if (state.session !== null) {
+    return (
+      <div>
+        <h2 tabIndex={-1}>{t("Dev proposes a session to Margaret")}</h2>
+        <AcceptedProposal session={state.session} />
+      </div>
+    );
+  }
+
+  const match = currentMatch(state);
   if (match.kind !== "match") {
     return (
       <div>
@@ -36,7 +44,7 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
       <div className="field">
         <span id="length-label" style={{ fontWeight: 600 }}>{t("Length")}</span>
         <div className="segmented" role="group" aria-labelledby="length-label">
-          {LENGTHS.map((units) => (
+          {SESSION_UNITS.map((units) => (
             <button
               key={units}
               type="button"

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scriptedServices } from "../services/scripted";
 import { CHAPTERS, STEPS } from "./steps";
 import { type DemoAction, type DemoState, blockedReason, canAdvance, createReducer, initialState, stepInfo } from "./reducer";
@@ -231,6 +231,77 @@ describe("US2: Dev's brief and the match", () => {
 
 describe("US3: book, pay, debrief, engine", () => {
   const onProposal = (): DemoState => run(initialState(NOW), { type: "jumpTo", chapter: "Book & pay" });
+
+  it("keeps a pending send on navigation, but a new range requires a fresh send and acceptance", () => {
+    const sent = run(onProposal(), { type: "sendProposal" });
+    const returned = run(sent, { type: "back" }, { type: "next" });
+    expect(canAdvance(returned)).toBe(true);
+    const rejected = run(returned, { type: "setPrice", range: { min: 95, max: 60 } });
+    expect(rejected.notice?.kind).toBe("error");
+    expect(rejected.proposal.sent).toBe(true);
+    const revised = run(returned,
+      { type: "setPrice", range: { min: 80, max: 90 } }, { type: "confirmPrice" },
+    );
+    expect(revised.proposal.sent).toBe(false);
+    expect(canAdvance(revised)).toBe(false);
+    expect(run(revised, { type: "acceptProposal" }).session).toBeNull();
+    expect(run(revised, { type: "sendProposal" }).proposal.sent).toBe(false);
+    const resent = run(revised, { type: "setProposalPrice", pricePerUnit: 80 }, { type: "sendProposal" });
+    expect(resent.session).toBeNull();
+    expect(run(resent, { type: "acceptProposal" }).session?.payment.amount).toBe(160);
+  });
+
+  it.each<DemoAction>([
+    { type: "editBrief", patch: { problem: "Review a supplier agreement" } },
+    { type: "replyToAgent", replyId: "profile-rename" },
+    { type: "replyToAgent", replyId: "price-higher" },
+    { type: "redoInterview" },
+  ])("requires confirmation again after $type changes a pending proposal's inputs", (edit) => {
+    const changed = run(onProposal(), { type: "sendProposal" }, edit);
+    expect(changed.proposal.sent).toBe(false);
+    expect(run(changed, { type: "sendProposal" }).proposal.sent).toBe(false);
+    expect(run(changed, { type: "acceptProposal" }).session).toBeNull();
+  });
+
+  it("checks the current terms before creating a meeting or hold, even with a stale sent flag", () => {
+    const hold = vi.fn(scriptedServices.payments.hold);
+    const createLink = vi.fn(scriptedServices.meetings.createLink);
+    const decide = createReducer({ payments: { ...scriptedServices.payments, hold }, meetings: { createLink } });
+    const sent = run(onProposal(), { type: "sendProposal" }, { type: "next" });
+    for (const stale of [
+      { ...sent, priceConfirmed: false },
+      { ...sent, margaret: { ...sent.margaret, published: false } },
+      { ...sent, brief: { ...sent.brief, confirmed: false } },
+      { ...sent, brief: { ...sent.brief, budget: { min: 80, max: 90 } } },
+      { ...sent, brief: { ...sent.brief, budget: { min: 1, max: 2 } } },
+      { ...sent, proposal: { ...sent.proposal, units: 5 } },
+    ]) {
+      const refused = decide(stale, { type: "acceptProposal" });
+      expect(refused.session).toBeNull();
+      expect(refused.proposal.sent).toBe(false);
+      expect(refused.notice?.kind).toBe("error");
+    }
+    expect(createLink).not.toHaveBeenCalled();
+    expect(hold).not.toHaveBeenCalled();
+  });
+
+  it.each(["accepted", "held"])("preserves the %s booking and brief when revisiting earlier steps", (status) => {
+    const accepted = run(onProposal(), { type: "sendProposal" }, { type: "next" }, { type: "acceptProposal" });
+    const booked = status === "held" ? run(accepted, { type: "markSessionHeld" }) : accepted;
+    const revised = run(booked, { type: "back" },
+      { type: "setProposalUnits", units: 3 }, { type: "setProposalPrice", pricePerUnit: 90 },
+      { type: "sendProposal" }, { type: "declineProposal" }, { type: "acceptProposal" },
+      { type: "editBrief", patch: { units: 4, problem: "A different contract" } }, { type: "confirmBrief" },
+      { type: "replyToAgent", replyId: "price-higher" }, { type: "confirmPrice" },
+    );
+    expect(revised.brief.problem).toBe("A different contract");
+    expect(revised.proposal).toEqual(booked.proposal);
+    expect(canAdvance(revised)).toBe(true);
+    expect(revised.session).toBe(booked.session);
+    expect(revised.session).toMatchObject({ problem: booked.brief.problem, units: 2, total: 150, status });
+    expect(revised.session?.payment.status).toBe(status === "held" ? "released" : "held");
+    expect(run(revised, { type: "restart" }).session).toBeNull();
+  });
 
   it("starts the proposal at 2 × $75 and refuses prices outside the overlap", () => {
     const state = onProposal();

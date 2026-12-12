@@ -56,19 +56,27 @@ type DemoAction =
 
 ## Invariants (tested)
 
-1. No action other than `publishProfile`, `confirmPrice`, `confirmBrief`, `sendProposal`,
-   `acceptProposal`, `markSessionHeld`, `approveWorkflow` changes the corresponding flag; `next`
-   never sets them. `jumpTo` sets them only for steps before the target chapter.
+1. Only `publishProfile`, `confirmPrice`, `confirmBrief`, `sendProposal`, `acceptProposal`,
+   `markSessionHeld` and `approveWorkflow` can grant their respective approvals. Navigation
+   with `next` and `back` preserves them. `jumpTo` replays only the steps before the target chapter.
 2. `publishProfile` fails (no-op + message) if fewer than 3 competencies remain or any label is
    empty.
 3. `confirmPrice` fails if the range is invalid.
 4. `confirmBrief` fails on invalid budget, empty problem, or restricted advice.
-5. `sendProposal` fails if the price is outside the overlap; `declineProposal` clears the sent
-   proposal, holds no payment, and returns to step 8 with a message for Dev.
+5. Sending and accepting both require a published profile, a confirmed price and brief,
+   a current match, a supported length and a whole-dollar price in the shared range.
+   Only a sent proposal can be accepted. Declining clears the send and returns to step 8
+   with a message for Dev. No payment is held on decline.
 6. Any change to Margaret's competencies after publishing sets `published = false` (back to
    draft); any price change after `confirmPrice` clears the confirmed price. Either way she is not
    matchable until she publishes/confirms again, and the match is recomputed.
-9. Suggested replies are the primary way Margaret changes her profile and price; each reply's
+7. Suggested replies are the primary way Margaret changes her profile and price; each reply's
    effect equals the equivalent typed action (`editCompetency`, `removeCompetency`, `setPrice`).
-7. `restart` from any step returns a state deep-equal to the initial state.
-8. `jumpTo(c)` produces the same state as clicking through the happy path to chapter `c`.
+8. `restart` from any step returns a state deep-equal to the initial state.
+9. `jumpTo(c)` produces the same state as clicking through the happy path to chapter `c`.
+10. Editing the proposal, changing the profile, applying a price, redoing the interview
+    or editing the brief clears a pending send. Dev must send again, even if the new range
+    still contains the old price.
+11. After acceptance, steps 8 and 9 show the booked terms and original problem. Earlier
+    edits cannot change an accepted session, release its payment or create another hold.
+    Restart or jump to a chapter to replay the booking.

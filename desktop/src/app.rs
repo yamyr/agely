@@ -262,6 +262,10 @@ impl Agely {
             let field = cx.new(|cx| TextInput::new(initial, label.clone(), cx));
             let key = id.to_owned();
             cx.observe(&field, move |this, field, cx| {
+                // An edit can arrive after navigation has retired or replaced its field.
+                if this.fields.get(&key) != Some(&field) {
+                    return;
+                }
                 let value = field.read(cx).value();
                 if value == previous_value {
                     return;
@@ -280,7 +284,7 @@ impl Agely {
                                 .unwrap_or(this.state.brief.budget.max),
                         },
                     });
-                } else if key == "proposal-price" {
+                } else if key == "proposal-price" && this.state.session.is_none() {
                     if let Some(price_per_unit) = this.amount("proposal-price", cx) {
                         this.state
                             .dispatch(Action::SetProposalPrice { price_per_unit });
@@ -529,6 +533,9 @@ impl Agely {
                 }
             }
             UiAction::SendProposal => {
+                if self.state.session.is_some() {
+                    return;
+                }
                 if let Some(price_per_unit) = self.amount("proposal-price", cx) {
                     self.state
                         .dispatch(Action::SetProposalPrice { price_per_unit });
