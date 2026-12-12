@@ -1,4 +1,4 @@
-import { recordedInterval, type SessionInterval } from "../../src/product/model/interval";
+import { recordedInterval, sessionInterval, type SessionInterval } from "../../src/product/model/interval";
 import { KINDS, type EntityMap, type Kind, type Proposal, type Session } from "../../src/product/model/types";
 import type { StoreOp } from "../../src/product/ports";
 import type { D1PreparedStatement, WorkerEnv } from "./env";
@@ -279,12 +279,37 @@ export async function applyStoreOps(
   actorId: string,
   enforceOwnership: boolean,
 ): Promise<{ readonly ok: true } | { readonly ok: false; readonly status: 400 | 403 | 409; readonly error: string }> {
-  const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
+  const expired = { ok: false, status: 409, error: "time-in-past" } as const;
+  const timestamp = new Date(env.now?.() ?? Date.now());
+  if (!Number.isFinite(timestamp.getTime()) && ops.some((op) => op.op === "put" && op.ifWaiting && op.entity.state === "accepted")) {
+    return expired;
+  }
+  const nowIso = timestamp.toISOString();
+  let firstStart = Infinity;
   const statements: D1PreparedStatement[] = [];
   const checkedExperts = new Set<string>();
 
   for (const op of ops) {
     if (!isKind(op.kind)) return { ok: false, status: 400, error: "invalid-kind" };
+    if (op.op === "put" && op.ifWaiting === true) {
+      const proposal = op.entity;
+      if (op.kind !== "proposal" || !["accepted", "declined", "withdrawn", "unavailable"].includes(proposal.state)) {
+        return { ok: false, status: 409, error: "not-waiting" };
+      }
+      // The trigger compares both parties, along with the other terms, in the same
+      // batch as the decision. A missing or changed record cannot authorize a write.
+      const participant = proposal.state === "withdrawn" ? proposal.buyerId : proposal.expertId;
+      if (enforceOwnership && participant !== actorId) return { ok: false, status: 403, error: "forbidden" };
+      if (proposal.state === "accepted") {
+        const interval = sessionInterval(proposal.startsAt, proposal.units);
+        if (!interval) return expired;
+        firstStart = Math.min(firstStart, interval.startMs);
+      }
+      statements.push(env.DB.prepare(
+        "INSERT INTO proposal_decisions (id, data, updated_at) VALUES (?, ?, ?)",
+      ).bind(proposal.id, JSON.stringify(proposal), nowIso));
+      continue;
+    }
     const id = op.op === "put" ? String((op.entity as { id: string }).id) : op.id;
     if (enforceOwnership) {
       const allowed = await canWrite(env, op.kind, id, op.op === "put" ? (op.entity as unknown as Record<string, unknown>) : null, actorId, ops);
@@ -307,11 +332,16 @@ export async function applyStoreOps(
     statements.push(buildStatement(env, op, nowIso, interval));
   }
 
+  // Ownership and legacy calendar reads can take the request past the start.
+  if (firstStart !== Infinity) {
+    const now = env.now?.() ?? Date.now();
+    if (!Number.isFinite(now) || now >= firstStart) return expired;
+  }
   try {
     if (statements.length > 0) await env.DB.batch(statements);
   } catch (error) {
     // D1 wraps SQLite trigger messages. Do not turn other storage failures into conflicts.
-    const marker = error instanceof Error && /\[agely-(time-taken|calendar-unverified|invalid-session-time)\]/.exec(error.message);
+    const marker = error instanceof Error && /\[agely-(time-taken|calendar-unverified|invalid-session-time|not-waiting)\]/.exec(error.message);
     if (!marker) throw error;
     return { ok: false, status: marker[1] === "invalid-session-time" ? 400 : 409, error: marker[1] };
   }

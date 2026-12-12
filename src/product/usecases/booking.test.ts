@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { PAYMENTS_KEY } from "../standins/payments";
+import { makeStandInPayments, PAYMENTS_KEY } from "../standins/payments";
+import { makeStandInStore } from "../standins/store";
 import { chooseRole, signOut } from "./account";
 import { acceptProposal, declineProposal, myProposals, mySession, mySessions, sendProposal, withdrawProposal } from "./booking";
 import { confirmBrief, draftBriefFromConversation } from "./brief";
 import { runMatch, selectMatchExpert } from "./match";
+import { cancelSession } from "./session";
 import { type TestWorld, testWorld } from "./testing";
 
 const HOUR = 60;
@@ -682,6 +684,126 @@ function gate() {
   const promise = new Promise<void>((resolve) => { release = resolve; });
   return { promise, release };
 }
+
+describe("a hold reply arriving after another device acts", () => {
+  async function fixture() {
+    const world = testWorld();
+    const { proposalId } = await proposed(world, 15);
+    await asRuth(world);
+    const { ctx, kv } = world;
+    const { store, payments } = ctx.ports;
+    const proposal = await store.get("proposal", proposalId);
+    if (!proposal) throw new Error("missing proposal");
+    // The devices share durable data but have independent booking queues and payment adapters.
+    const other = { ...ctx, ports: { ...ctx.ports, store: makeStandInStore(kv, ctx.now), payments: makeStandInPayments(kv) } };
+    const lift = vi.spyOn(payments, "lift");
+    const release = vi.spyOn(payments, "release");
+    async function acceptWhile(act: () => Promise<void> | void) {
+      const hold = payments.hold;
+      vi.spyOn(payments, "hold").mockImplementationOnce(async (...args) => {
+        const receipt = await hold(...args);
+        await act();
+        return receipt;
+      });
+      const result = await acceptProposal(ctx, proposalId);
+      expect(payments.hold).toHaveBeenCalledTimes(1);
+      expect(lift).not.toHaveBeenCalled();
+      expect(release).not.toHaveBeenCalled();
+      return result;
+    }
+    return { world, store, proposal, other, acceptWhile };
+  }
+
+  it("returns a single booking when both devices accept the same offer concurrently", async () => {
+    const { world, store, proposal, other } = await fixture();
+    const [first, second] = await Promise.all([acceptProposal(world.ctx, proposal.id), acceptProposal(other, proposal.id)]);
+    if (!first.ok) throw new Error(first.error);
+    expect(await store.list("session")).toEqual([first.value.session]);
+    expect(await store.list("payment")).toEqual([first.value.payment]);
+    expect(second).toEqual(first);
+    expect(heldPayments(world)).toBe(1);
+  });
+
+  it.each(["withdrawn", "declined"] as const)("preserves a %s proposal", async (state) => {
+    const { store, proposal, other, acceptWhile } = await fixture();
+    const result = await acceptWhile(async () => {
+      const buyer = { ...other, ports: { ...other.ports, auth: { ...other.ports.auth, current: async () => proposal.buyerId } } };
+      const decision = state === "withdrawn" ? await withdrawProposal(buyer, proposal.id) : await declineProposal(other, proposal.id);
+      expect(decision).toMatchObject({ ok: true, value: { state } });
+    });
+    expect(result).toEqual({ ok: false, error: "not-waiting" });
+    expect(await store.get("proposal", proposal.id)).toEqual({ ...proposal, state });
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.list("payment")).toEqual([]);
+  });
+
+  it.each([{ when: "the start", minutes: 15 }, { when: "an unreadable time", minutes: Number.NaN }])(
+    "refuses a hold reply at $when", async ({ minutes }) => {
+      const { world, store, proposal, acceptWhile } = await fixture();
+      expect(await acceptWhile(() => world.advance(minutes))).toEqual({ ok: false, error: "time-in-past" });
+      expect(await store.get("proposal", proposal.id)).toEqual(proposal);
+      expect(await store.list("session")).toEqual([]);
+      expect(await store.list("payment")).toEqual([]);
+    },
+  );
+
+  it("does not overwrite new terms, even if the total is unchanged", async () => {
+    const { store, proposal, other, acceptWhile } = await fixture();
+    const changed = { ...proposal, units: 3, pricePerUnit: 50 };
+    const result = await acceptWhile(() => other.ports.store.put("proposal", changed));
+    expect(result).toEqual({ ok: false, error: "not-waiting" });
+    expect(await store.get("proposal", proposal.id)).toEqual(changed);
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.list("payment")).toEqual([]);
+  });
+
+  it.each(["confirmed", "cancelled"])("returns the existing %s booking and its original payment", async (state) => {
+    const { world, store, proposal, other, acceptWhile } = await fixture();
+    let originalId: string | undefined;
+    const result = await acceptWhile(async () => {
+      const winner = await acceptProposal(other, proposal.id);
+      if (!winner.ok) throw new Error(winner.error);
+      originalId = winner.value.session.id;
+      if (state === "cancelled") expect(await cancelSession(other, originalId)).toMatchObject({ ok: true });
+    });
+    const sessions = await store.list("session");
+    const payments = await store.list("payment");
+    expect(sessions).toMatchObject([{ id: originalId, state }]);
+    expect(payments).toMatchObject([{ sessionId: originalId, state: state === "cancelled" ? "lifted" : "held" }]);
+    expect(result).toEqual({ ok: true, value: { session: sessions[0], payment: payments[0] } });
+    expect(heldPayments(world)).toBe(1);
+  });
+
+  it("preserves an overlapping booking and the unavailable decision it saved", async () => {
+    const { world, store, proposal, other, acceptWhile } = await fixture();
+    await signOut(world.ctx);
+    const briefId = await samMatched(world, "another@example.com");
+    const sent = await sendProposal(world.ctx, briefId, { units: 2, pricePerUnit: 75, startsAt: proposal.startsAt, buyerName: "Another buyer" });
+    if (!sent.ok) throw new Error(sent.error);
+    const competing = sent.value;
+    await asRuth(world);
+    const result = await acceptWhile(async () => {
+      expect(await acceptProposal(other, competing.id)).toMatchObject({ ok: true });
+    });
+    expect(result).toEqual({ ok: false, error: "not-waiting" });
+    expect(await store.get("proposal", proposal.id)).toMatchObject({ state: "unavailable" });
+    expect(await store.list("session")).toMatchObject([{ proposalId: competing.id }]);
+    expect(await store.list("payment")).toMatchObject([{ id: competing.id }]);
+  });
+
+  it("rechecks the calendar even if the proposal is still waiting", async () => {
+    const { world, store, proposal, other, acceptWhile } = await fixture();
+    const result = await acceptWhile(() => other.ports.store.put("session", {
+      id: "other", proposalId: "other-proposal", buyerId: "another", expertId: proposal.expertId,
+      startsAt: proposal.startsAt, endsAt: at(world, 45), totalCents: 15_000, state: "confirmed",
+      meeting: { url: "https://meet.agely.example/other", provider: "Fixture", standIn: true },
+    }));
+    expect(result).toEqual({ ok: false, error: "time-taken" });
+    expect(await store.get("proposal", proposal.id)).toEqual(proposal);
+    expect(await store.list("session")).toMatchObject([{ id: "other" }]);
+    expect(await store.list("payment")).toEqual([]);
+  });
+});
 
 // These overlap actual async boundaries: sequential retries cannot expose double bookings.
 describe("concurrent booking decisions", () => {

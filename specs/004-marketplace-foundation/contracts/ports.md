@@ -41,8 +41,12 @@ interface StorePort {
   put<K extends Kind>(kind: K, entity: Entity<K>): Promise<void>;
   remove(kind: Kind, id: string): Promise<void>;
   /** Run several reads and writes so that either all of the writes happen or none do. */
-  transaction<T>(work: (tx: StorePort) => Promise<T>): Promise<T>;
+  transaction<T>(work: (tx: StoreTransaction) => Promise<T>): Promise<T>;
   readonly status: ServiceStatus;
+}
+
+interface StoreTransaction extends StorePort {
+  decideProposal(offer: Proposal, state: Exclude<Proposal["state"], "waiting">): Promise<void>;
 }
 ```
 
@@ -58,10 +62,14 @@ Behaviour:
   the parent can catch the error and continue without the failed changes.
 - Only the outer transaction commits. It applies all changes in order. Read-only and
   rejected callbacks write nothing, so they cannot undo an independent save.
-- The browser stand-in applies a successful batch to the latest stored document in one
+- `decideProposal` changes only the state of the exact offer the person answered. If the
+  stored proposal is missing, has changed terms or is no longer waiting at commit, the
+  whole batch fails with `not-waiting`. Nested work keeps this condition until commit.
+- The browser stand-in checks the current clock and calendar before saving an acceptance.
+  It applies a successful batch to the latest stored document in one
   write. Separate tabs can still race if they write the same document at the same instant.
 - Data written through one adapter instance is read by a new instance over the same storage.
-- The store does not check permissions. That is the use cases' job (see `use-cases.md`).
+- The use cases check permissions. The connected Worker also enforces participant roles.
 
 ## AgentPort
 

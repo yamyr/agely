@@ -30,7 +30,7 @@ export function testWorld(start = "2026-11-14T12:00:00.000Z"): TestWorld {
   const payments = makeStandInPayments(kv);
   const ports: Ports = {
     auth: makeStandInAuth({ kv, now, newCode: () => String(100_000 + ++counter), newId }),
-    store: makeStandInStore(kv),
+    store: makeStandInStore(kv, now),
     agent: makeStandInAgent(),
     payments,
     meetings: makeStandInMeetings(),

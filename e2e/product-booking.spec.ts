@@ -30,23 +30,27 @@ async function holdFirstWrite(page: Page, kind: "proposal" | "session", stillOff
   let release = () => {};
   const held = new Promise<void>((resolve) => { release = resolve; });
   let first = true;
-  await page.exposeFunction("interruptFirstWrite", async () => {
+  await interceptWrites(page, kind, async () => {
     if (!first && !stillOffline()) return;
     first = false;
     await held;
     throw new Error("The test interrupted a write");
   });
+  return release;
+}
+
+async function interceptWrites(page: Page, kind: "proposal" | "session", beforeWrite: () => Promise<void>): Promise<void> {
+  await page.exposeFunction("beforeWrite", beforeWrite);
   await page.route("**/src/product/standins/store.ts", async (route) => {
     const response = await route.fetch();
     const source = await response.text();
     // Single writes and transactions now use the same durable commit boundary.
     const commit = "async function commit(ops) {";
     expect(source).toContain(commit);
-    const pause = `if (ops.some(change => change.op === "put" && change.kind === "${kind}")) await window.interruptFirstWrite();`;
+    const pause = `if (ops.some(change => change.op === "put" && change.kind === "${kind}")) await window.beforeWrite();`;
     await route.fulfill({ response, body: source.replace(commit, `${commit}\n${pause}`) });
   });
   await page.reload();
-  return release;
 }
 
 async function savedCount(page: Page, kind: "proposal" | "session"): Promise<number> {
@@ -408,6 +412,79 @@ async function booked(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
   return page.url();
 }
+
+async function pausedAcceptance(page: Page) {
+  await page.clock.setFixedTime(new Date("2026-11-16T13:00:00Z"));
+  await propose(page);
+  await productSignOut(page);
+  await productSignIn(page, "seed-ruth@example.com");
+  await page.getByRole("link", { name: "Open my inbox" }).press("Enter");
+  await expect(page).toHaveURL(/#\/app\/expert\/inbox$/);
+
+  const firstCalls = await observeSettlements(page);
+  let resume = () => {};
+  const held = new Promise<void>((resolve) => { resume = resolve; });
+  let paused = false;
+  await interceptWrites(page, "session", async () => {
+    paused = true;
+    await held;
+  });
+  const other = await page.context().newPage();
+  const otherCalls = await observeSettlements(other);
+  await other.goto(page.url());
+  const accept = page.getByRole("button", { name: "Accept", exact: true });
+  await accept.press("Enter");
+  await expect.poll(() => paused).toBe(true);
+  await expect(accept).toHaveAttribute("aria-busy", "true");
+  expect(await savedCount(page, "session")).toBe(0);
+  const before = await savedSettlement(page);
+  expect(before.payments).toEqual([]);
+  expect(Object.values(before.receipts)).toMatchObject([{ state: "held", amountCents: 15_000, standIn: true }]);
+  return { other, firstCalls, otherCalls, before, resume };
+}
+
+test("a delayed acceptance respects a decline in another tab and focuses the explanation", async ({ page }) => {
+  const { other, firstCalls, otherCalls, before, resume } = await pausedAcceptance(page);
+  await other.getByRole("button", { name: "Decline", exact: true }).press("Enter");
+  await expect(other.getByText("You have no proposals waiting.")).toBeVisible();
+  resume();
+  const alert = page.getByRole("alert");
+  await expect(alert).toHaveText("This proposal could not be accepted.");
+  await expect(alert).toBeFocused();
+  await expect(page.getByText("You have no proposals waiting.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Accept|Decline)$/ })).toHaveCount(0);
+  expect(await savedCount(page, "session")).toBe(0);
+  expect(await savedSettlement(page)).toEqual(before);
+  expect(firstCalls).toEqual([]);
+  expect(otherCalls).toEqual([]);
+  await other.close();
+});
+
+test("a delayed acceptance keeps the session another tab already cancelled", async ({ page }) => {
+  const { other, firstCalls, otherCalls, resume } = await pausedAcceptance(page);
+  await other.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+  await expect(other.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
+  await other.getByRole("button", { name: "Cancel this session" }).press("Enter");
+  await other.getByRole("button", { name: "Yes, cancel it" }).press("Enter");
+  await expect(other.getByRole("heading", { name: "Session cancelled" })).toBeVisible();
+  const winner = await savedSettlement(other);
+  const { session } = winner;
+  expect(session.state).toBe("cancelled");
+  expect(winner.payments).toMatchObject([{ id: session.proposalId, sessionId: session.id, amountCents: 15_000, state: "lifted" }]);
+  expect(winner.receipts).toEqual({ [session.proposalId]: { key: session.proposalId, amountCents: 15_000, state: "lifted", standIn: true } });
+
+  // Resume the actual commit with its stale batch rather than simulating a save failure.
+  resume();
+  await expect(page).toHaveURL(/#\/app\/session\//);
+  expect(await savedCount(page, "session")).toBe(1);
+  expect(page.url()).toBe(other.url());
+  await expect(page.getByRole("heading", { name: "Session cancelled" })).toBeFocused();
+  await expect(page.getByText("The hold on $150 was lifted. Nothing was charged.")).toBeVisible();
+  expect(await savedSettlement(page)).toEqual(winner);
+  expect(firstCalls).toEqual([]);
+  expect(otherCalls).toEqual(["lift"]);
+  await other.close();
+});
 
 test("another tab sees only complete booking and cancellation records", async ({ page, context }) => {
   await propose(page);

@@ -4,7 +4,7 @@ import { makeMemoryD1 } from "../../../worker/src/testing/memoryD1";
 import { memory } from "../standins/kv";
 import { makeBrowserVoice } from "../standins/voice";
 import { chooseRole, signIn } from "../usecases/account";
-import { acceptProposal, mySession, mySessions, sendProposal } from "../usecases/booking";
+import { acceptProposal, mySession, mySessions, sendProposal, withdrawProposal } from "../usecases/booking";
 import { confirmBrief, draftBriefFromConversation } from "../usecases/brief";
 import type { Context } from "../usecases/context";
 import { runMatch, selectMatchExpert } from "../usecases/match";
@@ -18,7 +18,9 @@ import { makeRemotePayments } from "./payments";
 import { makeRemoteStore } from "./store";
 
 describe("cross-device live marketplace booking flow", () => {
-  it.each(["normal", "room retry", "lost lift", "lost release"])("runs both devices through matching, booking and earnings (%s)", async (scenario) => {
+  it.each([
+    "normal", "room retry", "lost lift", "lost release", "withdraw during hold", "cancel during hold",
+  ])("runs the marketplace across devices (%s)", async (scenario) => {
     const failFirstRoom = scenario === "room retry";
     const commands: string[] = [];
     const rooms: string[] = [];
@@ -63,6 +65,7 @@ describe("cross-device live marketplace booking flow", () => {
       },
     });
 
+    let beforeHoldReply: (() => Promise<void>) | undefined;
     const makeDeviceContext = (): Context => {
       const client = createApiClient({
         baseUrl: "https://api.example",
@@ -71,6 +74,12 @@ describe("cross-device live marketplace booking flow", () => {
           const request = input instanceof Request ? input : new Request(String(input), init);
           const response = await handler(request);
           const path = new URL(request.url).pathname;
+          if (path === "/api/payments/hold" && beforeHoldReply) {
+            // The Worker saved this hold. Delay only the first reply while the other device acts.
+            const interleave = beforeHoldReply;
+            beforeHoldReply = undefined;
+            await interleave();
+          }
           if (path === "/api/payments/lift" || path === "/api/payments/release") {
             const command = path.slice("/api/payments/".length);
             commands.push(command);
@@ -147,6 +156,47 @@ describe("cross-device live marketplace booking flow", () => {
       await db.prepare(
         "INSERT OR REPLACE INTO buyer_payment_methods (account_id, stripe_customer_id, stripe_payment_method_id, updated_at) VALUES (?, ?, ?, ?)",
       ).bind(accountId, `cus_${name}`, `pm_${name}`, new Date(time).toISOString()).run();
+    }
+
+    if (scenario === "withdraw during hold" || scenario === "cancel during hold") {
+      const { id, expertId } = sent.value;
+      const withdrawing = scenario === "withdraw during hold";
+      let winnerId: string | undefined;
+      beforeHoldReply = async () => {
+        if (withdrawing) {
+          expect(await withdrawProposal(samCtx, id)).toMatchObject({ ok: true, value: { state: "withdrawn" } });
+          return;
+        }
+        const other = makeDeviceContext();
+        await other.ports.auth.requestCode("ruth@example.com");
+        const signedIn = await signIn(other, "ruth@example.com", codes.get("ruth@example.com") ?? "");
+        expect(signedIn).toMatchObject({ ok: true, value: { id: expertId } });
+        const winner = await acceptProposal(other, id);
+        if (!winner.ok) throw new Error(winner.error);
+        winnerId = winner.value.session.id;
+        expect(await cancelSession(other, winnerId)).toMatchObject({ ok: true, value: { phase: "cancelled" } });
+      };
+      const delayed = await acceptProposal(ruthCtx, id);
+      expect(hold.get("customer")).toBe("cus_sam");
+      expect(hold.get("payment_method")).toBe("pm_sam");
+      expect(hold.get("amount")).toBe("15000");
+      expect(hold.get("metadata[agely_key]")).toBe(id);
+      expect(stripeOps.slice(1)).toEqual(withdrawing ? [] : ["cancel:pi_flow_1"]);
+      expect(commands).toEqual(withdrawing ? [] : ["lift"]);
+      const { store } = samCtx.ports;
+      if (withdrawing) {
+        expect(delayed).toEqual({ ok: false, error: "not-waiting" });
+        expect(await store.get("proposal", id)).toMatchObject({ state: "withdrawn" });
+        expect(await store.list("session", { proposalId: id })).toEqual([]);
+        expect(await store.get("payment", id)).toBeNull();
+      } else {
+        const session = { id: winnerId, state: "cancelled" };
+        const payment = { sessionId: winnerId, state: "lifted", amountCents: 15_000, standIn: false };
+        expect(delayed).toMatchObject({ ok: true, value: { session, payment } });
+        expect(await store.list("session", { proposalId: id })).toEqual([expect.objectContaining(session)]);
+        expect(await store.get("payment", id)).toMatchObject(payment);
+      }
+      return;
     }
 
     // The Worker may have prepared a room even when the client receives an error.

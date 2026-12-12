@@ -20,7 +20,7 @@ called only from a button the person pressed; no agent output and no effect call
 | `runMatch(briefId)` | the buyer | Computes with `matchBrief` over matchable profiles and stores the result | brief not confirmed |
 | `sendProposal(briefId, units, price, startsAt)` *explicit* | the buyer | Creates a `waiting` proposal | match missing or stale; price outside the shared range; time in the past |
 | `withdrawProposal(id)` *explicit* | the buyer | `waiting → withdrawn` | not waiting |
-| `acceptProposal(id)` *explicit* | the proposal's expert | Prepares and checks the meeting link, rechecks the proposal and start time, then requests the hold. After a verified hold, one transaction saves the booking and marks overlapping waiting proposals `unavailable` | changed proposal, invalid price or time, unavailable room, failed hold |
+| `acceptProposal(id)` *explicit* | the proposal's expert | Prepares and checks the meeting link, rechecks the proposal and start time, then requests the hold. After the hold, rechecks the offer, time and calendar before saving the booking and marking overlapping waiting proposals `unavailable` together | changed proposal, invalid price or time, unavailable room, failed hold |
 | `declineProposal(id)` *explicit* | the proposal's expert | `waiting → declined` | not waiting |
 | `mySession(id)` | its buyer or its expert | Shows the booking and repairs an interrupted save from a matching receipt | booking unavailable |
 | `cancelSession(id)` *explicit* | its buyer or its expert | `confirmed → cancelled`, lifts the hold | already started |
@@ -32,7 +32,11 @@ called only from a button the person pressed; no agent output and no effect call
 
 - An account id that is not signed in gets `not-signed-in`. An account acting on something that
   is not theirs gets `not-yours`, and learns nothing about the thing (not even that it exists).
-- `acceptProposal` called twice produces one session and one payment.
+- `acceptProposal` called twice produces one session and one payment. If another device
+  accepts first, the caller receives the saved booking, including any later cancellation.
+  A late reply cannot undo a withdrawal, decline or loss of the slot. A payment hold may
+  still exist if the booking failed. Never infer from an interrupted reply that a hold
+  can be reversed. A verified existing booking may still depend on it.
 - Opening a confirmed session or retrying a decision checks the payment ledger. If an earlier
   cancellation or release succeeded, save the session and payment together without repeating
   the command. A new cancellation still requires a time before the start. A new release still

@@ -1,5 +1,5 @@
 import type { EntityMap, Kind } from "../model/types";
-import type { StoreOp, StorePort } from "./index";
+import type { StoreOp, StorePort, StoreTransaction } from "./index";
 
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
@@ -15,11 +15,11 @@ export function matchingEntities<K extends Kind>(items: EntityMap[K][], where: P
  */
 export async function storeTransaction<T>(
   base: StorePort,
-  work: (tx: StorePort) => Promise<T>,
+  work: (tx: StoreTransaction) => Promise<T>,
   commit: (ops: readonly StoreOp[]) => void | Promise<void>,
 ): Promise<T> {
   const ops: StoreOp[] = [];
-  const tx: StorePort = {
+  const tx: StoreTransaction = {
     status: base.status,
 
     async get<K extends Kind>(kind: K, id: string) {
@@ -45,6 +45,10 @@ export async function storeTransaction<T>(
 
     async put(kind, entity) {
       ops.push({ op: "put", kind, entity: copy(entity) });
+    },
+
+    async decideProposal(offer, state) {
+      ops.push({ op: "put", kind: "proposal", entity: { ...copy(offer), state }, ifWaiting: true });
     },
 
     async remove(kind, id) {

@@ -5,7 +5,7 @@
  */
 import type { Locale } from "../../../site/i18n/core.js";
 import type { PriceRange } from "../../demo/domain/types";
-import type { EntityMap, Instant, Kind, MeetingLink } from "../model/types";
+import type { EntityMap, Instant, Kind, MeetingLink, Proposal } from "../model/types";
 
 export type ServiceName = "sign-in" | "storage" | "agent" | "payments" | "meetings" | "voice";
 
@@ -36,7 +36,8 @@ export interface AuthPort {
 // ---- Storage ----
 
 export type StoreOp =
-  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind] }
+  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind]; readonly ifWaiting?: never }
+  | { readonly op: "put"; readonly kind: "proposal"; readonly entity: Proposal; readonly ifWaiting: true }
   | { readonly op: "remove"; readonly kind: Kind; readonly id: string };
 
 export interface StorePort {
@@ -45,8 +46,13 @@ export interface StorePort {
   put<K extends Kind>(kind: K, entity: EntityMap[K]): Promise<void>;
   remove(kind: Kind, id: string): Promise<void>;
   /** Only completed work is committed. Nested work stays private until the outer callback succeeds. */
-  transaction<T>(work: (tx: StorePort) => Promise<T>): Promise<T>;
+  transaction<T>(work: (tx: StoreTransaction) => Promise<T>): Promise<T>;
   readonly status: ServiceStatus;
+}
+
+export interface StoreTransaction extends StorePort {
+  /** Commit only if this exact proposal is still waiting. A conflict aborts the whole batch. */
+  decideProposal(offer: Proposal, state: Exclude<Proposal["state"], "waiting">): Promise<void>;
 }
 
 // ---- Drafting agent ----

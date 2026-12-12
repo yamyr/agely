@@ -14,6 +14,12 @@
   - `PUT /api/store/:kind` `{ entity }` → `200 { ok: true }` (enforces ownership/actor permissions)
   - `DELETE /api/store/:kind/:id` → `200 { ok: true }`
   - `POST /api/store/transaction` `{ ops }` → `200 { ok: true }`. Operations run in order and roll back together on failure.
+  - Proposal decisions use `{ op: "put", kind: "proposal", entity, ifWaiting: true }` in this batch.
+    The buyer can withdraw. The expert can accept, decline or mark an overlapping offer unavailable.
+    Migration 0003 checks the waiting state and original terms inside the batch. A stale decision
+    returns `409` (`not-waiting`) and rolls back the booking, payment and all related writes.
+    The Worker rechecks its clock before submitting a new acceptance. A missing or elapsed
+    start returns `409` (`time-in-past`). A damaged time still permits a withdrawal or decline.
   - The remote adapter submits one ordered batch when the outer transaction succeeds.
     It discards failed nested work. A failed or malformed read stops dependent writes.
     A private record still reads as absent. Writes require a successful HTTP response

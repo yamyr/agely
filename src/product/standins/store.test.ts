@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Account } from "../model/types";
+import type { Account, Proposal, Session } from "../model/types";
 import { memory } from "./kv";
 import { makeStandInStore } from "./store";
 
@@ -24,7 +24,7 @@ async function fixture(failFirstWrite = false) {
       writes.push(name);
       kv.removeItem(name);
     },
-  });
+  }, () => new Date(original.createdAt));
   return { store, writes, saved: () => kv.getItem(key), reopen: () => makeStandInStore(kv) };
 }
 
@@ -68,5 +68,48 @@ describe("Stand-in transaction persistence", () => {
     expect(saved()).toBe(before);
     expect(await reopen().list("account")).toEqual([original]);
     expect(writes).toEqual([key]);
+  });
+});
+
+describe("Stand-in calendar at commit", () => {
+  const offer: Proposal = {
+    id: "offer", buyerId: "sam", expertId: "ruth", briefId: "b", state: "waiting",
+    units: 2, pricePerUnit: 75, startsAt: "2027-01-12T12:00:00Z",
+  };
+  const session: Session = {
+    id: "s", proposalId: offer.id, buyerId: offer.buyerId, expertId: offer.expertId,
+    startsAt: offer.startsAt, endsAt: "2027-01-12T12:30:00Z", state: "confirmed", totalCents: 15_000,
+    meeting: { url: "https://meet.agely.example/s", provider: "Fixture", standIn: true },
+  };
+
+  it("does not confirm once the start passes during a callback", async () => {
+    let now = new Date("2027-01-12T11:59:59Z");
+    const store = makeStandInStore(memory(), () => now);
+    await store.put("proposal", offer);
+    await expect(store.transaction(async (tx) => {
+      await tx.decideProposal(offer, "accepted");
+      await tx.put("session", session);
+      now = new Date(offer.startsAt);
+    })).rejects.toThrow("time-in-past");
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.get("proposal", offer.id)).toEqual(offer);
+  });
+
+  it.each([
+    { startsAt: offer.startsAt, reason: "time-taken" },
+    { startsAt: "unreadable", reason: "calendar-unverified" },
+  ])("checks the latest calendar after a slow callback ($reason)", async ({ startsAt, reason }) => {
+    const { store, reopen, writes } = await fixture();
+    const other = reopen();
+    await other.put("proposal", offer);
+    const winner = { ...session, id: "other-session", proposalId: "other-offer", startsAt };
+    await expect(store.transaction(async (tx) => {
+      await tx.decideProposal(offer, "accepted");
+      await tx.put("session", session);
+      await other.put("session", winner);
+    })).rejects.toThrow(reason);
+    expect(writes).toEqual([]);
+    expect(await other.list("session")).toEqual([winner]);
+    expect(await other.get("proposal", offer.id)).toEqual(offer);
   });
 });

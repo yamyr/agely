@@ -1,3 +1,5 @@
+import { sameProposalTerms, sessionConflict } from "../model/booking";
+import { sessionInterval } from "../model/interval";
 import { STAND_IN_LABELS } from "../copy";
 import { KINDS, type EntityMap, type Kind } from "../model/types";
 import type { StoreOp, StorePort } from "../ports";
@@ -15,7 +17,7 @@ const empty = (): Document => Object.fromEntries(KINDS.map((k) => [k, {}])) as D
  * Stand-in storage: one JSON document in the browser's key-value storage (research R3). It
  * keeps data on one device and checks no permissions; the use cases do that.
  */
-export function makeStandInStore(kv: KeyValue): StorePort {
+export function makeStandInStore(kv: KeyValue, now: () => Date = () => new Date()): StorePort {
   const read = (): Document => ({ ...empty(), ...readJson<Partial<Document>>(kv, STORE_KEY, {}) });
 
   async function commit(ops: readonly StoreOp[]): Promise<void> {
@@ -24,6 +26,21 @@ export function makeStandInStore(kv: KeyValue): StorePort {
     const doc = read();
     for (const change of ops) {
       const rows: Record<string, EntityMap[Kind]> = doc[change.kind];
+      if (change.op === "put" && change.ifWaiting) {
+        const current = doc.proposal[change.entity.id];
+        if (current?.state !== "waiting" || !sameProposalTerms(current, change.entity)) throw new Error("not-waiting");
+        if (change.entity.state === "accepted") {
+          const interval = sessionInterval(current.startsAt, current.units);
+          if (!interval || !(now().getTime() < interval.startMs)) throw new Error("time-in-past");
+          for (const session of Object.values(doc.session)) {
+            if (session.expertId !== current.expertId || session.state !== "confirmed") continue;
+            const conflict = sessionConflict(session, doc.proposal[session.proposalId], interval);
+            if (conflict) throw new Error(conflict);
+          }
+        }
+        doc.proposal[current.id] = { ...current, state: change.entity.state };
+        continue;
+      }
       if (change.op === "remove") delete rows[change.id];
       else rows[change.entity.id] = change.entity;
     }

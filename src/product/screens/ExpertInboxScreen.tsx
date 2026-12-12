@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatUsd } from "../../demo/domain/money";
 import { useI18n } from "../../i18n";
 import { formatCents } from "../model/money";
@@ -14,6 +14,7 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
   const [waiting, setWaiting] = useState<readonly ProposalView[] | undefined>(undefined);
   const [error, setError] = useState<AcceptError | "accept-failed" | "decline-failed" | null>(null);
   const submitting = useRef(false);
+  const notice = useRef<HTMLParagraphElement>(null);
   const [pending, setPending] = useState(false);
 
   const load = useCallback(async () => {
@@ -25,6 +26,11 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
     void load();
   }, [load]);
 
+  useLayoutEffect(() => {
+    // A decision in another tab removes the focused button along with its proposal.
+    if (error === "not-waiting") notice.current?.focus();
+  }, [error]);
+
   async function onAccept(id: string) {
     if (submitting.current) return;
     // Guard both decisions immediately, while keeping the focused button available for retry.
@@ -35,7 +41,12 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
       const accepted = await acceptProposal(ctx, id).catch(() => null);
       if (accepted === null) setError("accept-failed");
       else if (accepted.ok) go("session", { id: accepted.value.session.id });
-      else setError(accepted.error);
+      else {
+        if (accepted.error === "not-waiting") {
+          await load().catch(() => setWaiting((rows) => rows?.filter((row) => row.proposal.id !== id)));
+        }
+        setError(accepted.error);
+      }
     } finally {
       submitting.current = false;
       setPending(false);
@@ -86,7 +97,7 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
     <div>
       <h2 tabIndex={-1}>{t("Proposals for you")}</h2>
       {error !== null && (
-        <p className="notice notice--error" role="alert">
+        <p ref={notice} tabIndex={-1} className="notice notice--error" role="alert">
           {acceptErrorMessage(error)}
         </p>
       )}

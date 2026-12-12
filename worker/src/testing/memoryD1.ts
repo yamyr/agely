@@ -1,3 +1,5 @@
+import { sameProposalTerms } from "../../../src/product/model/booking";
+import type { Proposal } from "../../../src/product/model/types";
 import type { D1Database, D1PreparedStatement, D1Result } from "../env";
 
 interface EntityRow {
@@ -134,6 +136,21 @@ export function makeMemoryD1(): D1Database {
         row.end_ms = Number(end);
         return { rows: [], changes: 1 };
       }
+      return { rows: [], changes: 0 };
+    }
+    if (sql === "INSERT INTO proposal_decisions (id, data, updated_at) VALUES (?, ?, ?)") {
+      // Mirror migration 0003 at execution time, inside the rollback boundary.
+      const [id, data, updatedAt] = params;
+      const row = db.entities.get(`proposal:${id}`);
+      const current = row && JSON.parse(row.data) as Proposal;
+      const decision = JSON.parse(String(data)) as Proposal;
+      if (!row || !current || row.state !== "waiting" || current.state !== "waiting" || current.id !== id
+        || !sameProposalTerms(current, decision) || !["accepted", "withdrawn", "declined", "unavailable"].includes(decision.state)) {
+        throw new Error("[agely-not-waiting]");
+      }
+      row.state = decision.state;
+      row.data = JSON.stringify({ ...current, state: decision.state });
+      row.updated_at = String(updatedAt);
       return { rows: [], changes: 0 };
     }
     if (sql === "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)") {

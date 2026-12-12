@@ -59,6 +59,38 @@ try {
   assert.deepEqual(await save(other), { ok: false, status: 409, error: "calendar-unverified" });
   assert.deepEqual(await save({ ...unreadable, state: "cancelled" }, other), ok);
 
+  const waiting = {
+    id: "pending", briefId: "brief", buyerId: "sam", expertId: "ruth",
+    startsAt: "2027-01-11T10:00Z", units: 2, pricePerUnit: 75, state: "waiting",
+  };
+  const proposalPut = (entity) => ({ op: "put", kind: "proposal", entity });
+  const decide = (state) => ({ ...proposalPut({ ...waiting, state }), ifWaiting: true });
+  const write = (ops) => applyStoreOps({ DB: store, now: () => Date.parse("2026-12-07T12:00Z") }, ops, "ruth", false);
+  const stale = { ok: false, status: 409, error: "not-waiting" };
+  assert.deepEqual(await write([proposalPut(waiting)]), ok);
+  // The migration must protect preexisting proposals without rewriting them.
+  migrate("0003_proposal_decisions.sql");
+  for (const change of [
+    { buyerId: "other" }, { expertId: "other" }, { briefId: "different" },
+    { pricePerUnit: 50 }, { units: 3 }, { startsAt: "2027-01-11T11:00Z" },
+  ]) {
+    assert.deepEqual(await write([proposalPut({ ...waiting, ...change }), decide("accepted")]), stale);
+    assert.deepEqual(JSON.parse(read(waiting.id).data), waiting);
+  }
+  assert.deepEqual(await write([decide("withdrawn")]), ok);
+  // Even a valid earlier session write must roll back on a late decision.
+  const lost = slot("lost", "2027-01-12T10:00Z", "2027-01-12T10:30Z");
+  assert.deepEqual(await write([{ op: "put", kind: "session", entity: lost }, decide("accepted")]), stale);
+  assert.equal(read(lost.id), null);
+  assert.deepEqual(JSON.parse(read(waiting.id).data), { ...waiting, state: "withdrawn" });
+  assert.deepEqual(await write([{ op: "remove", kind: "proposal", id: waiting.id }, decide("declined")]), stale);
+  assert.deepEqual(JSON.parse(read(waiting.id).data), { ...waiting, state: "withdrawn" });
+
+  const damaged = { ...waiting, id: "damaged", startsAt: "invalid" };
+  assert.deepEqual(await write([proposalPut(damaged)]), ok);
+  assert.deepEqual(await write([{ ...proposalPut({ ...damaged, state: "declined" }), ifWaiting: true }]), ok);
+  assert.deepEqual(JSON.parse(read(damaged.id).data), { ...damaged, state: "declined" });
+
   // Use the indexed projection of proposalId to find a single session across entity kinds.
   const proposal = { id: "p", buyerId: "sam", expertId: "ruth", state: "accepted" };
   const session = { ...slot("booking", "2027-01-11T10:00Z", "2027-01-11T10:30Z"), proposalId: "p" };

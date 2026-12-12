@@ -1,9 +1,9 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
-import { matchesProposal, storedTotalCents, verifiedInterval } from "../model/booking";
+import { matchesProposal, overlaps, sameProposalTerms, sessionConflict, storedTotalCents, verifiedInterval } from "../model/booking";
 import { verifiedMeetingUrl } from "../model/meeting";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
-import { type SessionInterval, compareStartTimes, recordedInterval, sessionInterval, validSessionLength } from "../model/times";
+import { type SessionInterval, compareStartTimes, sessionInterval, validSessionLength } from "../model/times";
 import type { Account, Payment, Proposal, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
 import type { StorePort } from "../ports";
@@ -77,7 +77,8 @@ export interface SessionView {
   readonly phase: "upcoming" | "awaiting" | "unverified" | "held" | "cancelled";
 }
 
-const overlaps = (a: SessionInterval, b: SessionInterval): boolean => a.startMs < b.endMs && b.startMs < a.endMs;
+/** An unreadable clock cannot establish that a session is still in the future. */
+const hasTimeToBook = (ctx: Context, interval: SessionInterval): boolean => ctx.now().getTime() < interval.startMs;
 
 /** Protect both candidate slots when saved times disagree. A single list avoids a request per session. */
 async function calendarConflict(store: StorePort, expertId: string, requested: SessionInterval): Promise<"time-taken" | "calendar-unverified" | null> {
@@ -86,11 +87,8 @@ async function calendarConflict(store: StorePort, expertId: string, requested: S
   const accepted = await store.list("proposal", { expertId, state: "accepted" });
   const byId = new Map(accepted.map((proposal) => [proposal.id, proposal]));
   for (const session of booked) {
-    const proposal = byId.get(session.proposalId);
-    const recorded = recordedInterval(session.startsAt, session.endsAt);
-    const agreed = proposal && matchesProposal(session, proposal) ? sessionInterval(proposal.startsAt, proposal.units) : null;
-    if (!recorded && !agreed) return "calendar-unverified";
-    if ((recorded && overlaps(recorded, requested)) || (agreed && overlaps(agreed, requested))) return "time-taken";
+    const conflict = sessionConflict(session, byId.get(session.proposalId), requested);
+    if (conflict) return conflict;
   }
   return null;
 }
@@ -127,12 +125,12 @@ async function send(ctx: Context, briefId: string, input: ProposalInput): Promis
   const interval = sessionInterval(input.startsAt, input.units);
   if (interval === null) return refuse("time-in-past");
   const open = await ctx.ports.store.list("proposal", { briefId });
-  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  if (!hasTimeToBook(ctx, interval)) return refuse("time-in-past");
   if (open.some((p) => p.state === "waiting" || p.state === "accepted")) return refuse("already-proposed");
 
   await setName(ctx, input.buyerName);
   // Saving the name can take a round trip. The proposed time must still be in the future.
-  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  if (!hasTimeToBook(ctx, interval)) return refuse("time-in-past");
   const proposal: Proposal = { id: ctx.newId(), briefId, buyerId: brief.buyerId, expertId, units: input.units, pricePerUnit: input.pricePerUnit, startsAt: new Date(interval.startMs).toISOString(), state: "waiting" };
   await ctx.ports.store.put("proposal", proposal);
   return ok(proposal);
@@ -149,9 +147,14 @@ async function settle(ctx: Context, id: string, who: (p: Proposal) => readonly s
   const found = await proposalFor(ctx, id, who);
   if (!found.ok) return found;
   if (found.value.proposal.state !== "waiting") return refuse("not-waiting");
-  const updated: Proposal = { ...found.value.proposal, state: to };
-  await ctx.ports.store.put("proposal", updated);
-  return ok(updated);
+  const { proposal } = found.value;
+  try {
+    await ctx.ports.store.transaction((tx) => tx.decideProposal(proposal, to));
+    return ok({ ...proposal, state: to });
+  } catch (error) {
+    if (error instanceof Error && error.message === "not-waiting") return refuse("not-waiting");
+    throw error;
+  }
 }
 
 /** Explicit, by the buyer. */
@@ -173,6 +176,14 @@ async function savedAcceptance(ctx: Context, proposal: Proposal): Promise<Accept
   if (!verifiedInterval(session, proposal)) return refuse("calendar-unverified");
   const payment = await sessionPayment(ctx, session);
   return payment === null ? refuse("payment-unverified") : ok({ session, payment });
+}
+
+/** Only a still-waiting, unchanged offer can proceed after a service call. */
+async function competingDecision(ctx: Context, offer: Proposal): Promise<Acceptance | null> {
+  const current = await ctx.ports.store.get("proposal", offer.id);
+  if (!current || !sameProposalTerms(current, offer)) return refuse("not-waiting");
+  if (current.state === "accepted") return savedAcceptance(ctx, current);
+  return current.state === "waiting" ? null : refuse("not-waiting");
 }
 
 /**
@@ -201,7 +212,7 @@ async function accept(ctx: Context, id: string): Promise<Acceptance> {
   const interval = sessionInterval(proposal.startsAt, proposal.units);
   if (interval === null) return refuse("time-in-past");
   const conflict = await calendarConflict(store, proposal.expertId, interval);
-  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  if (!hasTimeToBook(ctx, interval)) return refuse("time-in-past");
   if (conflict) return refuse(conflict);
 
   const startsAt = new Date(interval.startMs).toISOString();
@@ -212,37 +223,50 @@ async function accept(ctx: Context, id: string): Promise<Acceptance> {
   const meeting = await meetings.createLink(`proposal:${id}`, startsAt, endsAt);
   if (!verifiedMeetingUrl(meeting, meetings.status.connected)) return refuse("meeting-unavailable");
 
-  // The other participant or another device may have acted while the room was prepared.
-  const current = await store.get("proposal", id);
-  if (!current || current.id !== id || current.briefId !== proposal.briefId
-    || current.buyerId !== proposal.buyerId || current.expertId !== proposal.expertId
-    || current.pricePerUnit !== proposal.pricePerUnit || current.units !== proposal.units
-    || sessionInterval(current.startsAt, current.units)?.startMs !== interval.startMs) return refuse("not-waiting");
-  if (current.state === "accepted") return savedAcceptance(ctx, current);
-  if (current.state !== "waiting") return refuse("not-waiting");
-  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  const decision = await competingDecision(ctx, proposal);
+  if (decision) return decision;
+  if (!hasTimeToBook(ctx, interval)) return refuse("time-in-past");
 
   const standIn = !ctx.ports.payments.status.connected;
   const held = await ctx.ports.payments.hold(id, totalCents);
   if (held?.ok === false && held.error === "declined") return refuse("payment-failed");
   if (!matchesReceipt(held, { key: id, amountCents: totalCents, state: "held", standIn })) return refuse("payment-unverified");
 
-  const sessionId = ctx.newId();
-  const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting, state: "confirmed" };
-  const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn };
+  // A verified hold is a receipt for the payment request. The other device may have
+  // decided this proposal or booked the slot while that request was in flight.
+  try {
+    return await store.transaction(async (tx): Promise<Acceptance> => {
+      const [conflict, waiting] = await Promise.all([
+        calendarConflict(tx, proposal.expertId, interval),
+        tx.list("proposal", { expertId: proposal.expertId, state: "waiting" }),
+      ]);
+      const winner = await competingDecision({ ...ctx, ports: { ...ctx.ports, store: tx } }, proposal);
+      if (winner) return winner;
+      if (!hasTimeToBook(ctx, interval)) return refuse("time-in-past");
+      if (conflict) return refuse(conflict);
 
-  await store.transaction(async (tx) => {
-    await tx.put("proposal", { ...proposal, state: "accepted" });
-    await tx.put("session", session);
-    await tx.put("payment", payment);
-    // The other buyers who asked for an overlapping time are told it has gone.
-    for (const other of await tx.list("proposal", { expertId: proposal.expertId, state: "waiting" })) {
-      if (other.id === id) continue;
-      const otherInterval = sessionInterval(other.startsAt, other.units);
-      if (otherInterval !== null && overlaps(interval, otherInterval)) await tx.put("proposal", { ...other, state: "unavailable" });
-    }
-  });
-  return ok({ session, payment });
+      const sessionId = ctx.newId();
+      const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting, state: "confirmed" };
+      const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn };
+
+      await tx.decideProposal(proposal, "accepted");
+      await tx.put("session", session);
+      await tx.put("payment", payment);
+      for (const other of waiting) {
+        if (other.id === id) continue;
+        const otherInterval = sessionInterval(other.startsAt, other.units);
+        if (otherInterval && overlaps(interval, otherInterval)) await tx.decideProposal(other, "unavailable");
+      }
+      return ok({ session, payment });
+    });
+  } catch (error) {
+    // Only a known rejected batch has a definite outcome. A lost reply is safe to retry
+    // using this same proposal key, and must never trigger a speculative hold reversal.
+    if (!(error instanceof Error)) throw error;
+    const reason = error.message;
+    if (reason !== "not-waiting" && reason !== "time-taken" && reason !== "time-in-past" && reason !== "calendar-unverified") throw error;
+    return await competingDecision(ctx, proposal) ?? refuse(reason);
+  }
 }
 
 async function nameOf(ctx: Context, accountId: string): Promise<string | null> {

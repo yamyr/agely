@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Account, Brief } from "../../model/types";
+import type { Account, Brief, Proposal } from "../../model/types";
 import type { StorePort } from "../index";
 
 const account = (id: string, email = `${id}@example.com`): Account => ({ id, email, name: "", roles: ["expert"], activeRole: "expert", createdAt: "2026-11-14T00:00:00.000Z" });
@@ -57,6 +57,38 @@ export function storeContract(name: string, make: () => StorePort, reopen: () =>
       await store.remove("account", "a1");
       await store.remove("account", "a1");
       expect(await store.get("account", "a1")).toBeNull();
+    });
+
+    const offer: Proposal = {
+      id: "p", briefId: "b", buyerId: "sam", expertId: "ruth", units: 2,
+      pricePerUnit: 75, startsAt: "2099-11-15T12:00:00Z", state: "waiting",
+    };
+
+    it("aborts the entire batch if another device decides a proposal before commit", async () => {
+      const store = make();
+      await store.put("proposal", offer);
+      const other = reopen();
+      await expect(store.transaction(async (tx) => {
+        await tx.put("account", account("before"));
+        await tx.transaction((nested) => nested.decideProposal(offer, "accepted"));
+        expect(await tx.get("proposal", offer.id)).toEqual({ ...offer, state: "accepted" });
+        await other.transaction((writer) => writer.decideProposal(offer, "withdrawn"));
+        await tx.put("account", account("after"));
+      })).rejects.toThrow("not-waiting");
+      expect(await other.get("proposal", offer.id)).toEqual({ ...offer, state: "withdrawn" });
+      expect(await other.list("account")).toEqual([]);
+    });
+
+    it.each(["deleted", "repriced"] as const)("never confirms a %s proposal", async (change) => {
+      const store = make();
+      await store.put("proposal", offer);
+      const other = reopen();
+      await expect(store.transaction(async (tx) => {
+        await tx.decideProposal(offer, "accepted");
+        if (change === "deleted") await other.remove("proposal", offer.id);
+        else await other.put("proposal", { ...offer, pricePerUnit: 80 });
+      })).rejects.toThrow("not-waiting");
+      expect(await store.get("proposal", offer.id)).toEqual(change === "deleted" ? null : { ...offer, pricePerUnit: 80 });
     });
 
     it("keeps every write of a transaction that completes", async () => {

@@ -20,6 +20,10 @@
   - `data TEXT NOT NULL` (JSON payload)
   - `updated_at TEXT NOT NULL`
   - Primary key `(kind, id)`; indexes on `(kind, state)`, `(kind, expert_id, state)`, `(kind, buyer_id)`.
+- **`proposal_decisions`** (view, migration 0003) accepts conditional inserts for proposal
+  decisions. Its trigger verifies the original offer is still waiting, compares the participants,
+  brief, duration, price and start, then updates the state and timestamp in `entities`. A mismatch
+  aborts the write and the surrounding batch. The view stores no additional copy of the offer.
 - **`auth_accounts`**:
   - `email TEXT PRIMARY KEY` (lowercased)
   - `account_id TEXT NOT NULL UNIQUE`

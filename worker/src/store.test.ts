@@ -119,6 +119,78 @@ describe("Sent proposal terms", () => {
     startsAt: first.startsAt, state: "waiting",
   };
   const save = (entity: Proposal): StoreOp => ({ op: "put", kind: "proposal", entity });
+  const decide = (entity: Proposal): StoreOp => ({ op: "put", kind: "proposal", entity, ifWaiting: true });
+  const proposalStore = () => ({ DB: makeMemoryD1(), now: () => Date.parse("2026-12-07T12:00Z") });
+  const stale = { ok: false, status: 409, error: "not-waiting" };
+
+  it("lets only one competing decision commit and rolls back unrelated writes in the losing batch", async () => {
+    const env = proposalStore();
+    expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+    const accepted = { ...sent, state: "accepted" as const };
+    const withdrawn = { ...sent, state: "withdrawn" as const };
+    const results = await Promise.all([
+      applyStoreOps(env, [decide(withdrawn)], sent.buyerId, true),
+      applyStoreOps(env, [put(first), decide(accepted)], sent.expertId, true),
+    ]);
+    expect(results).toContainEqual({ ok: true });
+    expect(results).toContainEqual(stale);
+    const winner = results[0].ok ? withdrawn : accepted;
+    expect(await getEntity(env, "proposal", sent.id, sent.buyerId, true)).toEqual({ status: 200, entity: winner });
+    expect(await getEntity(env, "session", first.id, sent.expertId, true)).toEqual({
+      status: 200, entity: results[0].ok ? null : first,
+    });
+    expect(await applyStoreOps(env, [decide(winner)], results[0].ok ? sent.buyerId : sent.expertId, true)).toEqual(stale);
+  });
+
+  it("checks acceptance against the Worker clock after other reads finish", async () => {
+    const deadline = Date.parse(sent.startsAt);
+    const env = { DB: makeMemoryD1(), now: () => deadline - 1 };
+    expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+    const decision = decide({ ...sent, state: "accepted" });
+    let clockReads = 0;
+    env.now = () => clockReads++ === 0 ? deadline - 1 : deadline;
+    expect(await applyStoreOps(env, [decision], sent.expertId, true)).toEqual({ ok: false, status: 409, error: "time-in-past" });
+    env.now = () => Number.NaN;
+    expect(await applyStoreOps(env, [decision], sent.expertId, true)).toEqual({ ok: false, status: 409, error: "time-in-past" });
+    env.now = () => deadline - 1;
+    expect(await applyStoreOps(env, [decision], sent.expertId, true)).toEqual({ ok: true });
+  });
+
+  it("does not recreate missing proposals or accept an invalid decision", async () => {
+    const env = proposalStore();
+    expect(await applyStoreOps(env, [decide({ ...sent, state: "accepted" })], sent.expertId, true)).toEqual(stale);
+    expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+    expect(await applyStoreOps(env, [decide(sent)], sent.expertId, true)).toEqual(stale);
+    expect(await getEntity(env, "proposal", sent.id, sent.buyerId, true)).toEqual({ status: 200, entity: sent });
+  });
+
+  it.each(["accepted", "declined", "withdrawn", "unavailable"] as const)(
+    "keeps the %s decision with its proper participant", async (state) => {
+      const env = proposalStore();
+      const proposal = { ...sent, startsAt: state === "withdrawn" || state === "declined" ? "broken" : sent.startsAt };
+      expect(await applyStoreOps(env, [save(proposal)], sent.buyerId, true)).toEqual({ ok: true });
+      const actor = state === "withdrawn" ? sent.buyerId : sent.expertId;
+      const other = state === "withdrawn" ? sent.expertId : sent.buyerId;
+      const op = decide({ ...proposal, state });
+      expect(await applyStoreOps(env, [op], other, true)).toMatchObject({ ok: false, status: 403 });
+      expect(await applyStoreOps(env, [op], actor, true)).toEqual({ ok: true });
+      expect(await getEntity(env, "proposal", sent.id, actor, true)).toEqual({ status: 200, entity: { ...proposal, state } });
+    },
+  );
+
+  it("checks terms and state at statement execution, even if earlier operations changed them", async () => {
+    const env = proposalStore();
+    expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+    for (const change of [
+      { buyerId: "other" }, { expertId: "other" }, { briefId: "different" }, { units: 3 },
+      { pricePerUnit: 50 }, { startsAt: first.endsAt }, { state: "declined" as const },
+    ]) {
+      // Bypass the access preflight to exercise the commit-time check on its own.
+      const ops = [save({ ...sent, ...change }), decide({ ...sent, state: "accepted" })];
+      expect(await applyStoreOps(env, ops, sent.expertId, false)).toEqual(stale);
+      expect(await getEntity(env, "proposal", sent.id, sent.buyerId, true)).toEqual({ status: 200, entity: sent });
+    }
+  });
 
   it.each([
     { buyerId: "dev" }, { expertId: "dev" }, { briefId: "other" }, { units: 3 },
