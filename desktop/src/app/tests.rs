@@ -765,3 +765,78 @@ fn unmarking_native_composition_preserves_text_and_utf16_selection(cx: &mut Test
         assert_eq!(app.state.brief.problem, "前か名🧭後")
     });
 }
+
+#[gpui::test]
+fn brief_input_composition_keeps_utf16_selection_and_survives_navigation(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 5);
+    let field = app.read_with(cx, |app, _| app.fields["brief-problem"].clone());
+    app.update_in(cx, |_, window, cx| {
+        let focus = field.read(cx).focus_handle.clone();
+        window.focus(&focus, cx);
+        field.update(cx, |input, cx| {
+            input.set_value("前後", cx);
+            input.replace_and_mark_text_in_range(Some(1..1), "に\r\n🧭", Some(3..5), window, cx);
+            assert_eq!(input.value(), "前に  🧭後");
+            assert_eq!(input.marked_text_range(window, cx), Some(1..6));
+            assert_eq!(
+                input.selected_text_range(false, window, cx).unwrap().range,
+                4..6
+            );
+        });
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, cx| {
+        field.update(cx, |input, cx| {
+            input.replace_text_in_range(None, "日本\r\n🧭", window, cx);
+            assert_eq!(input.marked_text_range(window, cx), None);
+            assert_eq!(
+                input.selected_text_range(false, window, cx).unwrap().range,
+                7..7
+            );
+        });
+        app.handle(UiAction::ConfirmBrief, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.state.step, 6);
+        app.handle(UiAction::Domain(Action::Back), window, cx);
+    });
+    cx.run_until_parked();
+    app.read_with(cx, |app, cx| {
+        assert!(app.state.brief.confirmed);
+        assert_eq!(app.state.brief.problem, "前日本  🧭後");
+        assert_eq!(
+            app.field_value("brief-problem", cx),
+            app.state.brief.problem
+        );
+    });
+}
+
+#[gpui::test]
+fn brief_input_replacement_reaches_the_accepted_session_as_one_line(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 5);
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::ConfirmBrief, window, cx);
+        assert!(app.state.brief.confirmed);
+        app.fields["brief-problem"].clone().update(cx, |input, cx| {
+            input.set_value("調達\r\n🧭\n再確認", cx);
+            assert_eq!(input.value(), "調達  🧭 再確認");
+        });
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, cx| {
+        assert!(!app.state.brief.confirmed);
+        assert_eq!(app.state.brief.problem, "調達  🧭 再確認");
+        app.handle(UiAction::ConfirmBrief, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::SendProposal, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        app.handle(UiAction::Domain(Action::AcceptProposal), window, cx);
+        assert_eq!(
+            app.state.session.as_ref().unwrap().problem,
+            "調達  🧭 再確認"
+        );
+    });
+}
