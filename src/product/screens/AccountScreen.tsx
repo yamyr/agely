@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { formatList, formatNumber } from "../../../site/i18n/core.js";
 import { useI18n } from "../../i18n";
 import { deleteAccount } from "../usecases/profile";
@@ -7,15 +7,35 @@ import { type ScreenProps, ServiceStatusList } from "./shared";
 /** Who is signed in, what the product is connected to, and the way out (FR-003). */
 export function AccountScreen({ ctx, account, refresh }: ScreenProps) {
   const { locale, t } = useI18n();
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState<"session-not-finished" | "not-signed-in" | null>(null);
+  const [deletion, setDeletion] = useState<"idle" | "confirm" | "cancelled">("idle");
+  const [error, setError] = useState<"session-not-finished" | "not-signed-in" | "save-failed" | null>(null);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
   const [ahead, setAhead] = useState(() => ctx.clock?.offsetMinutes() ?? 0);
   const days = Math.round(ahead / 1440);
 
   async function onDelete() {
-    const result = await deleteAccount(ctx);
-    if (result.ok) await refresh();
-    else setError(result.error);
+    if (submitting.current) return;
+    submitting.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      const result = await deleteAccount(ctx);
+      if (result.ok) await refresh();
+      else setError(result.error);
+    } catch {
+      // Another device may have decided a proposal queued for removal.
+      setError("save-failed");
+    } finally {
+      submitting.current = false;
+      setPending(false);
+    }
+  }
+
+  function keepAccount() {
+    if (submitting.current) return;
+    setError(null);
+    setDeletion("cancelled");
   }
 
   return (
@@ -79,9 +99,9 @@ export function AccountScreen({ ctx, account, refresh }: ScreenProps) {
       )}
 
       <h3>{t("Leaving Agely")}</h3>
-      {!deleting ? (
+      {deletion !== "confirm" ? (
         <div className="actions">
-          <button type="button" className="danger" onClick={() => setDeleting(true)}>
+          <button type="button" className="danger" autoFocus={deletion === "cancelled"} onClick={() => setDeletion("confirm")}>
             {t("Delete my account")}
           </button>
         </div>
@@ -90,16 +110,16 @@ export function AccountScreen({ ctx, account, refresh }: ScreenProps) {
           <p>{t("This removes your account, your profile, your briefs and any proposals still waiting for an answer. It cannot be undone.")}</p>
           {error !== null && (
             <p className="notice notice--error" role="alert">
-              {t(error === "session-not-finished"
-                ? "You have a booked session that has not finished. Cancel it or wait until it is over, then delete your account."
-                : "You are not signed in.")}
+              {error === "session-not-finished"
+                ? t("You have a booked session that has not finished. Cancel it or wait until it is over, then delete your account.")
+                : error === "not-signed-in" ? t("You are not signed in.") : t("Your changes could not be saved. Please try again.")}
             </p>
           )}
           <div className="actions">
-            <button type="button" className="danger" onClick={() => void onDelete()}>
+            <button type="button" className="danger" aria-disabled={pending} aria-busy={pending} onClick={() => void onDelete()}>
               {t("Yes, delete everything")}
             </button>
-            <button type="button" className="secondary" onClick={() => setDeleting(false)}>
+            <button type="button" className="secondary" aria-disabled={pending} onClick={keepAccount}>
               {t("Keep my account")}
             </button>
           </div>

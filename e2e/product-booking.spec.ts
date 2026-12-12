@@ -39,7 +39,7 @@ async function holdFirstWrite(page: Page, kind: "proposal" | "session", stillOff
   return release;
 }
 
-async function interceptWrites(page: Page, kind: "proposal" | "session", beforeWrite: () => Promise<void>): Promise<void> {
+async function interceptWrites(page: Page, kind: "proposal" | "session", beforeWrite: () => Promise<void>, operation: "put" | "remove" = "put"): Promise<void> {
   await page.exposeFunction("beforeWrite", beforeWrite);
   await page.route("**/src/product/standins/store.ts", async (route) => {
     const response = await route.fetch();
@@ -47,7 +47,7 @@ async function interceptWrites(page: Page, kind: "proposal" | "session", beforeW
     // Single writes and transactions now use the same durable commit boundary.
     const commit = "async function commit(ops) {";
     expect(source).toContain(commit);
-    const pause = `if (ops.some(change => change.op === "put" && change.kind === "${kind}")) await window.beforeWrite();`;
+    const pause = `if (ops.some(change => change.op === "${operation}" && change.kind === "${kind}")) await window.beforeWrite();`;
     await route.fulfill({ response, body: source.replace(commit, `${commit}\n${pause}`) });
   });
   await page.reload();
@@ -64,6 +64,63 @@ async function savedCount(page: Page, kind: "proposal" | "session"): Promise<num
     return Object.keys(entries).length;
   }, kind);
 }
+
+test("account deletion keeps a new proposal decision and offers a keyboard exit after a failed save", async ({ page }) => {
+  await propose(page);
+  await page.getByRole("navigation", { name: "Your Agely" }).getByRole("link", { name: "Account" }).click();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  let resume = () => {};
+  const paused = new Promise<void>((resolve) => { resume = resolve; });
+  let attempts = 0;
+  await interceptWrites(page, "proposal", async () => {
+    attempts++;
+    await paused;
+  }, "remove");
+  const start = page.getByRole("button", { name: "Delete my account" });
+  await start.press("Enter");
+  const confirm = page.getByRole("button", { name: "Yes, delete everything" });
+  const keep = page.getByRole("button", { name: "Keep my account" });
+  await confirm.focus();
+  await confirm.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  let savedAfterDecision: string;
+  try {
+    await expect.poll(() => attempts).toBeGreaterThan(0);
+    // A second device declines after the deletion has queued the waiting offer for removal.
+    savedAfterDecision = await page.evaluate(() => {
+      const key = "agely.product.v1";
+      const saved = JSON.parse(localStorage.getItem(key)!) as { proposal: Record<string, { state: string }> };
+      const [offer] = Object.values(saved.proposal);
+      if (offer?.state !== "waiting") throw new Error("Expected a waiting proposal");
+      offer.state = "declined";
+      const updated = JSON.stringify(saved);
+      localStorage.setItem(key, updated);
+      return updated;
+    });
+    expect.soft(await confirm.getAttribute("aria-busy")).toBe("true");
+    expect.soft(await keep.getAttribute("aria-disabled")).toBe("true");
+    await expect(confirm).toBeFocused();
+  } finally {
+    resume();
+  }
+  await expect.poll(async () => errors.length ? errors : page.getByRole("alert").allTextContents())
+    .toEqual(["Your changes could not be saved. Please try again."]);
+  await expect(confirm).toHaveAttribute("aria-disabled", "false");
+  await expect(confirm).toBeFocused();
+  await productAudit(page, "account deletion after another device decided");
+  await keep.press("Enter");
+  await expect(start).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByText("sam@example.com")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("agely.product.v1"))).toBe(savedAfterDecision);
+  expect(attempts).toBe(1);
+  expect(errors).toEqual([]);
+});
 
 for (const action of ["send", "withdraw"] as const) {
   test(`buyer ${action} ignores rapid activation while pending and allows keyboard retry after a failed write`, async ({ page }) => {

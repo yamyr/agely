@@ -98,6 +98,13 @@ export function makeMemoryD1(): D1Database {
     };
   }
 
+  // Migration 0004 runs inside the batch, including for ordinary writes from older clients.
+  function guardProposal(kind: unknown, id: unknown) {
+    if (kind !== "proposal") return;
+    const row = db.entities.get(`proposal:${id}`);
+    if (row && (row.state !== "waiting" || JSON.parse(row.data)?.state !== "waiting")) throw new Error("[agely-not-waiting]");
+  }
+
   function exec<T>(query: string, params: unknown[]): { rows: T[]; changes: number } {
     const sql = query.replace(/\s+/g, " ").trim();
 
@@ -155,6 +162,7 @@ export function makeMemoryD1(): D1Database {
     }
     if (sql === "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)") {
       const [kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start, end] = params;
+      guardProposal(kind, id);
       // Mirror migration 0002 at statement execution so the batch snapshot also
       // rolls back earlier writes on conflict.
       if (kind === "session" && state === "confirmed") {
@@ -188,6 +196,7 @@ export function makeMemoryD1(): D1Database {
       return { rows: [], changes: 1 };
     }
     if (sql === "DELETE FROM entities WHERE kind = ? AND id = ?") {
+      guardProposal(params[0], params[1]);
       const existed = db.entities.delete(`${String(params[0])}:${String(params[1])}`);
       return { rows: [], changes: existed ? 1 : 0 };
     }

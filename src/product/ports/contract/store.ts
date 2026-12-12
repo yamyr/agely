@@ -79,6 +79,39 @@ export function storeContract(name: string, make: () => StorePort, reopen: () =>
       expect(await other.list("account")).toEqual([]);
     });
 
+    it.each([
+      { late: "accepted", winner: "withdrawn" },
+      { late: "withdrawn", winner: "accepted" },
+      { late: "waiting", winner: "declined" },
+      { late: "accepted", winner: "accepted" },
+      { late: "remove", winner: "unavailable" },
+    ] as const)("rolls back a legacy $late write after another device saved $winner", async ({ late, winner }) => {
+      const store = make();
+      await store.put("proposal", offer);
+      const other = reopen();
+      await expect(store.transaction(async (tx) => {
+        await tx.put("account", account("before"));
+        // Older clients stage ordinary writes. Even repeating the winning state
+        // must fail because the rest of this batch belongs to a different attempt.
+        if (late === "remove") await tx.remove("proposal", offer.id);
+        else await tx.put("proposal", { ...offer, state: late });
+        await other.transaction((writer) => writer.decideProposal(offer, winner));
+        await tx.put("account", account("after"));
+      })).rejects.toThrow("not-waiting");
+      expect(await other.get("proposal", offer.id)).toEqual({ ...offer, state: winner });
+      expect(await other.list("account")).toEqual([]);
+    });
+
+    it("still accepts an ordinary first decision and removes only the waiting offer", async () => {
+      const store = make();
+      await store.put("proposal", offer);
+      await store.put("proposal", { ...offer, id: "other" });
+      const accepted = { ...offer, state: "accepted" as const };
+      await store.put("proposal", accepted);
+      await store.remove("proposal", "other");
+      expect(await reopen().list("proposal")).toEqual([accepted]);
+    });
+
     it.each(["deleted", "repriced"] as const)("never confirms a %s proposal", async (change) => {
       const store = make();
       await store.put("proposal", offer);

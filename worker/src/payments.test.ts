@@ -53,11 +53,13 @@ async function fixture(withHold = true) {
   ).bind(proposal.buyerId, intent.customer, intent.payment_method, new Date(now).toISOString()).run();
   if (withHold) expect(await holdForProposal(env, proposal.expertId, proposal.id, intent.amount)).toMatchObject({ ok: true });
 
-  const book = (s: Session = session, p: Payment = payment) => save(
-    { op: "put", kind: "proposal", entity: proposal },
+  const records = (s: Session, p: Payment): StoreOp[] => [
     { op: "put", kind: "session", entity: s },
     { op: "put", kind: "payment", entity: p },
-  );
+  ];
+  const book = (s: Session = session, p: Payment = payment) =>
+    save({ op: "put", kind: "proposal", entity: proposal }, ...records(s, p));
+  const update = (s: Session, p: Payment) => save(...records(s, p));
   const readOnly: WorkerEnv = {
     ...env,
     DB: {
@@ -70,7 +72,7 @@ async function fixture(withHold = true) {
     fetchImpl: async () => { calls++; throw new Error("Receipt lookup contacted the provider"); },
   };
   return {
-    book, save, calls: () => calls, db: env.DB,
+    book, update, save, calls: () => calls, db: env.DB,
     receipt: () => receiptForProposal(readOnly, proposal.buyerId, proposal.id),
     settle(target: "released" | "lifted", at: number) {
       now = at;
@@ -81,14 +83,14 @@ async function fixture(withHold = true) {
 
 describe("Worker receipt lookup", () => {
   it.each(["released", "lifted"] as const)("reads a %s receipt only for compatible bookings", async (target) => {
-    const { book, settle, receipt, calls } = await fixture();
+    const { book, update, settle, receipt, calls } = await fixture();
     await book();
     expect(await settle(target, target === "released" ? end : start - 1)).toMatchObject({ ok: true });
     const record = { key: proposal.id, amountCents: payment.amountCents, state: target, standIn: false };
     expect(await receipt()).toEqual(record);
-    await book({ ...session, state: target === "released" ? "held" : "cancelled" }, { ...payment, state: target });
+    await update({ ...session, state: target === "released" ? "held" : "cancelled" }, { ...payment, state: target });
     expect(await receipt()).toEqual(record);
-    await book({ ...session, state: target === "released" ? "cancelled" : "held" },
+    await update({ ...session, state: target === "released" ? "cancelled" : "held" },
       { ...payment, state: target === "released" ? "lifted" : "released" });
     expect(await receipt()).toBeNull();
     expect(calls()).toBe(1);
@@ -116,15 +118,15 @@ describe("Worker receipt lookup", () => {
   });
 
   it("rejects missing, unaccepted, inconsistent and simulated booking data", async () => {
-    const { book, save, receipt, calls } = await fixture();
+    const { book, update, save, receipt, calls } = await fixture();
     expect(await receipt()).toBeNull();
     await save({ op: "put", kind: "session", entity: session }, { op: "put", kind: "payment", entity: payment });
     expect(await receipt()).toBeNull();
     await book({ ...session, endsAt: "2027-01-10T11:00:00Z" });
     expect(await receipt()).toBeNull();
-    await book(session, { ...payment, standIn: true });
+    await update(session, { ...payment, standIn: true });
     expect(await receipt()).toBeNull();
-    await book({ ...session, state: "cancelled" }, { ...payment, state: "lifted" });
+    await update({ ...session, state: "cancelled" }, { ...payment, state: "lifted" });
     expect(await receipt()).toBeNull();
     expect(calls()).toBe(0);
   });
@@ -155,8 +157,10 @@ describe("Worker settlement for a saved booking", () => {
   });
 
   it.each(["session", "payment", "proposal"] as const)("rejects a missing %s", async (kind) => {
-    const { book, save, settle, calls } = await fixture();
-    await book();
+    const { book, update, save, settle, calls } = await fixture();
+    // Simulate incomplete history without trying to remove a decided proposal.
+    if (kind === "proposal") await update(session, payment);
+    else await book();
     await save({ op: "remove", kind, id: kind === "session" ? session.id : proposal.id });
     expect(await settle("released", end)).toEqual(refused);
     expect(calls()).toBe(0);
@@ -189,13 +193,13 @@ describe("Worker settlement for a saved booking", () => {
     });
 
     it(`repeats a verified ${target} receipt before and after saving the session decision`, async () => {
-      const { book, settle, calls } = await fixture();
+      const { book, update, settle, calls } = await fixture();
       await book();
       // The session uses another time zone and has no working meeting link.
       const result = await settle(target, when);
       expect(result).toMatchObject({ ok: true, payment: { state: target, key: proposal.id } });
       expect(await settle(target, end)).toEqual(result);
-      await book({ ...session, state: phase }, { ...payment, state: target });
+      await update({ ...session, state: phase }, { ...payment, state: target });
       expect(await settle(target, end)).toEqual(result);
       expect(await settle(target === "released" ? "lifted" : "released", end)).toEqual(refused);
       expect(calls()).toBe(1);

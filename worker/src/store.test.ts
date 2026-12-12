@@ -123,6 +123,35 @@ describe("Sent proposal terms", () => {
   const proposalStore = () => ({ DB: makeMemoryD1(), now: () => Date.parse("2026-12-07T12:00Z") });
   const stale = { ok: false, status: 409, error: "not-waiting" };
 
+  it.each(["withdrawn", "declined", "unavailable"] as const)(
+    "rolls back an older client's entire booking when %s wins after the last read", async (state) => {
+      const env = proposalStore();
+      expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+      const winner = { ...sent, state };
+      const actor = state === "withdrawn" ? sent.buyerId : sent.expertId;
+      const delayed = {
+        ...env,
+        DB: {
+          ...env.DB,
+          batch: (async (statements) => {
+            expect(await applyStoreOps(env, [decide(winner)], actor, true)).toEqual({ ok: true });
+            return env.DB.batch(statements);
+          }) satisfies typeof env.DB.batch,
+        },
+      };
+      const session = { ...first, proposalId: sent.id, buyerId: sent.buyerId };
+      const payment = {
+        id: sent.id, sessionId: session.id, amountCents: session.totalCents, feeCents: 1_500,
+        owedCents: 13_500, state: "held" as const, standIn: true,
+      };
+      const ops = [put(session), save({ ...sent, state: "accepted" }), { op: "put", kind: "payment", entity: payment }] as const;
+      expect(await applyStoreOps(delayed, ops, sent.expertId, true)).toEqual(stale);
+      expect(await getEntity(env, "proposal", sent.id, actor, true)).toEqual({ status: 200, entity: winner });
+      expect(await getEntity(env, "session", session.id, actor, true)).toEqual({ status: 200, entity: null });
+      expect(await getEntity(env, "payment", sent.id, actor, true)).toEqual({ status: 200, entity: null });
+    },
+  );
+
   it("lets only one competing decision commit and rolls back unrelated writes in the losing batch", async () => {
     const env = proposalStore();
     expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });

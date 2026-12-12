@@ -6,7 +6,7 @@ import { acceptProposal, declineProposal, myProposals, mySession, mySessions, se
 import { confirmBrief, draftBriefFromConversation } from "./brief";
 import { runMatch, selectMatchExpert } from "./match";
 import { cancelSession, markSessionHeld } from "./session";
-import { type TestWorld, testWorld } from "./testing";
+import { damageAcceptedProposal, type TestWorld, testWorld } from "./testing";
 
 const HOUR = 60;
 const at = (world: TestWorld, minutesFromNow: number): string => new Date(world.ctx.now().getTime() + minutesFromNow * 60_000).toISOString();
@@ -500,7 +500,7 @@ describe("answering a proposal", () => {
     const { world, store, session } = await savedBooking();
     const [original] = await store.list("proposal");
     await store.put("session", { ...session, endsAt: "broken" });
-    await store.put("proposal", { ...original, startsAt: "broken" });
+    damageAcceptedProposal(world, original.id, { startsAt: "broken" });
     await store.put("proposal", { ...original, id: "overlap", buyerId: "other", state: "waiting" });
     expect(await acceptProposal(world.ctx, "overlap")).toEqual({ ok: false, error: "calendar-unverified" });
     expect(heldPayments(world)).toBe(1);
@@ -509,7 +509,7 @@ describe("answering a proposal", () => {
   it("still reserves a valid session when the proposal date is unreadable", async () => {
     const { world, store, session } = await savedBooking();
     const [original] = await store.list("proposal");
-    await store.put("proposal", { ...original, startsAt: "invalid" });
+    damageAcceptedProposal(world, original.id, { startsAt: "invalid" });
     await store.put("proposal", { ...original, id: "overlap", buyerId: "other", state: "waiting" });
     expect(await acceptProposal(world.ctx, "overlap")).toEqual({ ok: false, error: "time-taken" });
     expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { interval: null } });
@@ -517,9 +517,8 @@ describe("answering a proposal", () => {
   });
 
   it("refuses a mismatched replay and never uses the wrong proposal's details", async () => {
-    const { world, store, session, expectRefusedReplay } = await savedBooking();
-    const [original] = await store.list("proposal");
-    await store.put("proposal", { ...original, buyerId: "unrelated" });
+    const { world, session, expectRefusedReplay } = await savedBooking();
+    damageAcceptedProposal(world, session.proposalId, { buyerId: "unrelated" });
     await expectRefusedReplay();
     expect(await mySession(world.ctx, session.id)).toEqual({ ok: false, error: "not-yours" });
     expect(await mySessions(world.ctx)).toEqual({ ok: true, value: [] });

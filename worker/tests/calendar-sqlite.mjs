@@ -86,6 +86,33 @@ try {
   assert.deepEqual(await write([{ op: "remove", kind: "proposal", id: waiting.id }, decide("declined")]), stale);
   assert.deepEqual(JSON.parse(read(waiting.id).data), { ...waiting, state: "withdrawn" });
 
+  // Older clients send ordinary writes. Even replaying the same decision must
+  // abort its batch so a stale client cannot attach a second booking.
+  const winner = read(waiting.id);
+  migrate("0004_final_proposals.sql");
+  const removeProposal = (id) => ({ op: "remove", kind: "proposal", id });
+  for (const late of [
+    proposalPut({ ...waiting, state: "accepted" }), proposalPut(waiting),
+    proposalPut({ ...waiting, state: "withdrawn" }), removeProposal(waiting.id),
+  ]) {
+    assert.deepEqual(await write([{ op: "put", kind: "session", entity: lost }, late]), stale);
+    assert.equal(read(lost.id), null);
+    assert.deepEqual(read(waiting.id), winner);
+  }
+  const pending = { ...waiting, id: "removable" };
+  assert.deepEqual(await write([proposalPut(pending)]), ok);
+  assert.deepEqual(await write([removeProposal(pending.id)]), ok);
+  assert.equal(read(pending.id), null);
+  const ordinary = { ...waiting, id: "ordinary" };
+  assert.deepEqual(await write([proposalPut(ordinary)]), ok);
+  assert.deepEqual(await write([proposalPut({ ...ordinary, state: "accepted" })]), ok);
+  assert.deepEqual(await write([proposalPut({ ...ordinary, state: "withdrawn" })]), stale);
+  // A stale index must not reopen a decision still present in the saved document.
+  db.query("UPDATE entities SET state = 'waiting' WHERE kind = 'proposal' AND id = ?").run(ordinary.id);
+  assert.deepEqual(await write([proposalPut(ordinary)]), stale);
+  assert.deepEqual(await write([removeProposal(ordinary.id)]), stale);
+  assert.deepEqual(JSON.parse(read(ordinary.id).data), { ...ordinary, state: "accepted" });
+
   const damaged = { ...waiting, id: "damaged", startsAt: "invalid" };
   assert.deepEqual(await write([proposalPut(damaged)]), ok);
   assert.deepEqual(await write([{ ...proposalPut({ ...damaged, state: "declined" }), ifWaiting: true }]), ok);

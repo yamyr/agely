@@ -18,6 +18,8 @@
     The buyer can withdraw. The expert can accept, decline or mark an overlapping offer unavailable.
     Migration 0003 checks the waiting state and original terms inside the batch. A stale decision
     returns `409` (`not-waiting`) and rolls back the booking, payment and all related writes.
+    Migration 0004 also rejects an older client's ordinary replacement or deletion of
+    a decided proposal with the same conflict. A first decision on a waiting offer still works.
     The Worker rechecks its clock before submitting a new acceptance. A missing or elapsed
     start returns `409` (`time-in-past`). A damaged time still permits a withdrawal or decline.
   - The remote adapter submits one ordered batch when the outer transaction succeeds.

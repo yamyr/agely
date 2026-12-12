@@ -54,7 +54,10 @@ interface StoreTransaction extends StorePort {
 
 Behaviour:
 
-- `put` then `get` returns an equal value; `put` with an existing id replaces it.
+- `put` then `get` returns an equal value. An existing id normally replaces the previous
+  value. Once a proposal has a decision, an ordinary `put` or `remove` fails the entire
+  batch with `not-waiting`. This also applies when an older client repeats the same
+  decision with a new session. Waiting proposals can still be removed during account deletion.
 - `list` with `where` returns only entities whose listed fields are equal.
 - Returned values are copies: changing one does not change what is stored.
 - A transaction reads its own changes. Other readers see only committed data.

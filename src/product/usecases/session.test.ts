@@ -7,7 +7,7 @@ import { acceptProposal, mySession, mySessions, sendProposal } from "./booking";
 import { confirmBrief, draftBriefFromConversation } from "./brief";
 import { runMatch } from "./match";
 import { cancelSession, markSessionHeld, myEarnings } from "./session";
-import { type TestWorld, testWorld } from "./testing";
+import { damageAcceptedProposal, type TestWorld, testWorld } from "./testing";
 
 const DAY = 24 * 60;
 
@@ -244,10 +244,7 @@ describe.each([
     { units: 3, pricePerUnit: 50 }, // Same total, different duration.
   ])("refuses settlement without a matching accepted proposal (%j)", async (change) => {
     const fixture = await ready();
-    const { store } = fixture;
-    const [proposal] = await store.list("proposal");
-    if (change === null) await store.remove("proposal", proposal.id);
-    else await store.put("proposal", { ...proposal, ...change });
+    damageAcceptedProposal(fixture.world, fixture.session.proposalId, change);
     await expectNoSettlement(fixture);
   });
 

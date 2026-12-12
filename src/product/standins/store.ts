@@ -41,6 +41,12 @@ export function makeStandInStore(kv: KeyValue, now: () => Date = () => new Date(
         doc.proposal[current.id] = { ...current, state: change.entity.state };
         continue;
       }
+      // A plain put or removal staged before a decision must not undo it.
+      if (change.kind === "proposal") {
+        const id = change.op === "remove" ? change.id : change.entity.id;
+        const current = doc.proposal[id];
+        if (current && current.state !== "waiting") throw new Error("not-waiting");
+      }
       if (change.op === "remove") delete rows[change.id];
       else rows[change.entity.id] = change.entity;
     }

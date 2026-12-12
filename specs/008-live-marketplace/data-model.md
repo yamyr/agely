@@ -24,6 +24,10 @@
   decisions. Its trigger verifies the original offer is still waiting, compares the participants,
   brief, duration, price and start, then updates the state and timestamp in `entities`. A mismatch
   aborts the write and the surrounding batch. The view stores no additional copy of the offer.
+- **`final_proposals`** (view, migration 0004) identifies proposals whose indexed state or
+  stored JSON no longer says `waiting`. Triggers check this view before the Worker's ordinary
+  insert-or-replace and delete statements. A late batch cannot overwrite a decision even
+  if it started on an older client. Neither trigger rewrites historical data.
 - **`auth_accounts`**:
   - `email TEXT PRIMARY KEY` (lowercased)
   - `account_id TEXT NOT NULL UNIQUE`

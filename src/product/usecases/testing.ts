@@ -1,10 +1,11 @@
+import type { Proposal } from "../model/types";
 import type { Ports } from "../ports";
 import { makeStandInAgent } from "../standins/agent";
 import { AUTH_KEY, makeStandInAuth } from "../standins/auth";
-import { type KeyValue, memory } from "../standins/kv";
+import { type KeyValue, memory, readJson, writeJson } from "../standins/kv";
 import { makeStandInMeetings } from "../standins/meetings";
 import { type StandInPayments, makeStandInPayments } from "../standins/payments";
-import { makeStandInStore } from "../standins/store";
+import { makeStandInStore, STORE_KEY } from "../standins/store";
 import { makeStandInVoice } from "../standins/voice";
 import { signIn } from "./account";
 import type { Context } from "./context";
@@ -18,6 +19,15 @@ export interface TestWorld {
   advance(minutes: number): void;
   /** Sign in as this email, creating the account the first time. Returns the account id. */
   signInAs(email: string): Promise<string>;
+}
+
+/** Seed damaged historical data directly. The store protects decided proposals from edits. */
+export function damageAcceptedProposal(world: TestWorld, id: string, change: Partial<Omit<Proposal, "id">> | null): void {
+  const saved = readJson<{ proposal: Record<string, Proposal> } | null>(world.kv, STORE_KEY, null);
+  if (saved?.proposal[id]?.state !== "accepted") throw new Error("Expected an accepted proposal");
+  if (change === null) delete saved.proposal[id];
+  else saved.proposal[id] = { ...saved.proposal[id], ...change };
+  writeJson(world.kv, STORE_KEY, saved);
 }
 
 /** A complete set of stand-ins over fresh in-memory storage, with a clock tests control. */
