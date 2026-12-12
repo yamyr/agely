@@ -1,3 +1,4 @@
+import { recordedInterval, type SessionInterval } from "../../src/product/model/interval";
 import { KINDS, type EntityMap, type Kind, type Proposal, type Session } from "../../src/product/model/types";
 import type { D1PreparedStatement, WorkerEnv } from "./env";
 
@@ -198,13 +199,33 @@ export async function listEntities(
   return out;
 }
 
-function buildStatement(env: WorkerEnv, op: StoreOp, nowIso: string): D1PreparedStatement {
+// Only old confirmed rows lack a projection. A concurrent change must never be
+// overwritten by this read. The trigger checks the actual rows at commit time.
+async function legacyIntervals(env: WorkerEnv, expertId: string): Promise<D1PreparedStatement[]> {
+  const rows = await env.DB.prepare(
+    "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed' AND start_ms IS NULL",
+  ).bind(expertId).all<{ id: string; starts_at: string | null; ends_at: string | null }>();
+  const updates: D1PreparedStatement[] = [];
+  for (const row of rows.results) {
+    if (row.starts_at === null || row.ends_at === null) continue;
+    const interval = recordedInterval(row.starts_at, row.ends_at);
+    if (!interval) continue;
+    updates.push(env.DB.prepare(
+      `UPDATE entities SET start_ms = ?, end_ms = ?
+       WHERE kind = 'session' AND id = ? AND expert_id = ? AND state = 'confirmed'
+         AND starts_at = ? AND ends_at = ? AND start_ms IS NULL`,
+    ).bind(interval.startMs, interval.endMs, row.id, expertId, row.starts_at, row.ends_at));
+  }
+  return updates;
+}
+
+function buildStatement(env: WorkerEnv, op: StoreOp, nowIso: string, interval: SessionInterval | null): D1PreparedStatement {
   if (op.op === "remove") {
     return env.DB.prepare("DELETE FROM entities WHERE kind = ? AND id = ?").bind(op.kind, op.id);
   }
   const cols = extractColumns(op.kind, op.entity as unknown as Record<string, unknown>);
   return env.DB.prepare(
-    "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   ).bind(
     op.kind,
     cols.id,
@@ -217,6 +238,8 @@ function buildStatement(env: WorkerEnv, op: StoreOp, nowIso: string): D1Prepared
     cols.ends_at,
     JSON.stringify(op.entity),
     nowIso,
+    interval?.startMs ?? null,
+    interval?.endMs ?? null,
   );
 }
 
@@ -228,6 +251,7 @@ export async function applyStoreOps(
 ): Promise<{ readonly ok: true } | { readonly ok: false; readonly status: 400 | 403 | 409; readonly error: string }> {
   const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
   const statements: D1PreparedStatement[] = [];
+  const checkedExperts = new Set<string>();
 
   for (const op of ops) {
     if (!isKind(op.kind)) return { ok: false, status: 400, error: "invalid-kind" };
@@ -236,28 +260,30 @@ export async function applyStoreOps(
       const allowed = await canWrite(env, op.kind, id, op.op === "put" ? (op.entity as unknown as Record<string, unknown>) : null, actorId, ops);
       if (!allowed) return { ok: false, status: 403, error: "forbidden" };
     }
-    if (op.op === "put" && op.kind === "session") {
-      const incoming = op.entity as Session;
-      if (incoming.state === "confirmed") {
-        const existing = await env.DB.prepare(
-          "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed'",
-        )
-          .bind(incoming.expertId)
-          .all<{ id: string; starts_at: string; ends_at: string }>();
-        const startMs = new Date(incoming.startsAt).getTime();
-        const endMs = new Date(incoming.endsAt).getTime();
-        const conflict = existing.results.some((s) => {
-          if (s.id === incoming.id) return false;
-          const sStart = new Date(s.starts_at).getTime();
-          const sEnd = new Date(s.ends_at).getTime();
-          return sStart < endMs && startMs < sEnd;
-        });
-        if (conflict) return { ok: false, status: 409, error: "time-taken" };
+    let interval: SessionInterval | null = null;
+    const session = op.op === "put" && op.kind === "session" ? op.entity as Session : null;
+    if (session?.state === "confirmed") {
+      const { expertId } = session;
+      if (typeof expertId !== "string" || !expertId.trim() || typeof session.id !== "string" || !session.id.trim()) {
+        return { ok: false, status: 400, error: "invalid-session" };
+      }
+      interval = recordedInterval(session.startsAt, session.endsAt);
+      if (!interval) return { ok: false, status: 400, error: "invalid-session-time" };
+      if (!checkedExperts.has(expertId)) {
+        statements.push(...await legacyIntervals(env, expertId));
+        checkedExperts.add(expertId);
       }
     }
-    statements.push(buildStatement(env, op, nowIso));
+    statements.push(buildStatement(env, op, nowIso, interval));
   }
 
-  if (statements.length > 0) await env.DB.batch(statements);
+  try {
+    if (statements.length > 0) await env.DB.batch(statements);
+  } catch (error) {
+    // D1 wraps SQLite trigger messages. Do not turn other storage failures into conflicts.
+    const marker = error instanceof Error && /\[agely-(time-taken|calendar-unverified|invalid-session-time)\]/.exec(error.message);
+    if (!marker) throw error;
+    return { ok: false, status: marker[1] === "invalid-session-time" ? 400 : 409, error: marker[1] };
+  }
   return { ok: true };
 }

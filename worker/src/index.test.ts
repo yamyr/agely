@@ -79,6 +79,18 @@ describe("Agely marketplace Worker", () => {
       }),
     }, ruthAuth.token);
     expect(txOverlap.status).toBe(409);
+    expect(await txOverlap.json()).toEqual({ ok: false, error: "time-taken" });
+
+    // A direct put must enforce the same calendar rules as a transaction.
+    const invalid = await req("/api/store/session", {
+      method: "PUT",
+      body: JSON.stringify({ entity: {
+        id: "invalid-session", buyerId: samAuth.accountId, expertId: ruthAuth.accountId, state: "confirmed",
+        startsAt: "2027-02-30T15:00Z", endsAt: "2027-02-30T15:30Z",
+      } }),
+    }, ruthAuth.token);
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toEqual({ ok: false, error: "invalid-session-time" });
   });
 
   it("creates Stripe manual-capture PaymentIntents, verifies webhook signatures, and validates LLM tags", async () => {

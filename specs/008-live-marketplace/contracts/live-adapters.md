@@ -13,7 +13,12 @@
   - `GET /api/store/:kind` (with query filters) → `{ entities: Entity[] }`
   - `PUT /api/store/:kind` `{ entity }` → `200 { ok: true }` (enforces ownership/actor permissions)
   - `DELETE /api/store/:kind/:id` → `200 { ok: true }`
-  - `POST /api/store/transaction` `{ ops }` → `200 { ok: true }` or `409` on overlapping confirmed session conflict
+  - `POST /api/store/transaction` `{ ops }` → `200 { ok: true }`. Operations run in order and roll back together on failure.
+  - Both session writes and transactions return `400` for missing session or expert identifiers (`invalid-session`)
+    or invalid confirmed times (`invalid-session-time`). Each endpoint needs an explicit time zone and the
+    duration must be 15 to 120 minutes in 15-minute steps. Overlap with a confirmed session for the same expert
+    returns `409` (`time-taken`). A prior booking with an unreadable interval returns `409` (`calendar-unverified`).
+    Adjacent sessions are allowed. Cancel the existing session before adding its replacement in the same batch.
 - **Payments (`PaymentsPort`)**:
   - `POST /api/payments/hold` `{ key, amountCents }` → `HoldResult` (idempotent by `key`, calls Stripe `capture_method=manual`)
   - `POST /api/payments/release` `{ key }` → `SettleResult` (calls Stripe `capture`)

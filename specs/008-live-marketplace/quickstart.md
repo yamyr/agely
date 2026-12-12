@@ -19,6 +19,13 @@
    bun run build
    ```
 4. Live Cloudflare deployment (explicit human step after setting secrets):
-   - Create D1 database (`wrangler d1 create agely-db`) and apply `worker/migrations/0001_init.sql`
+   - Apply pending files in `worker/migrations/` in numerical order before starting this Worker.
+     A new database needs both `0001_init.sql` and `0002_session_calendar.sql`. Apply each file once.
+     For an existing database, coordinate the migration and Worker change in one maintenance window.
+     Older Workers cannot confirm a session after migration 0002, and this Worker needs the new columns for writes.
+   - The first new confirmation for each expert fills in verified calendar times for existing bookings in the same transaction.
+     An unreadable confirmed time blocks new bookings for that expert until the record is corrected or cancelled.
+     The migration leaves existing JSON and timestamps intact. Run `bun run test worker` to check this locally
+     with a temporary SQLite database and no service connections.
    - Set secrets (`wrangler secret put SESSION_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `LLM_API_KEY`)
    - Deploy Worker (`wrangler deploy --config worker/wrangler.jsonc`) and build Pages with `VITE_AGELY_API_URL`.

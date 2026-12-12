@@ -1,0 +1,63 @@
+// Exercise the actual migrations and Worker statements in Bun's in-memory SQLite.
+// The fixture only implements the D1 calls that applyStoreOps makes for sessions.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Database } from "bun:sqlite";
+import { applyStoreOps } from "../src/store.ts";
+
+const db = new Database(":memory:");
+const migrate = (file) => db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
+const store = {
+  prepare(sql) {
+    const statement = db.query(sql);
+    return {
+      bind: (...args) => ({
+        first: () => statement.get(...args),
+        all: () => ({ results: statement.all(...args) }),
+        run: () => statement.run(...args),
+      }),
+    };
+  },
+  batch: db.transaction((statements) => statements.map((s) => s.run())),
+};
+function slot(id, startsAt, endsAt, expertId = "ruth") {
+  return { id, expertId, buyerId: "sam", state: "confirmed", startsAt, endsAt };
+}
+const save = (...sessions) => applyStoreOps({ DB: store }, sessions.map((entity) => ({
+  op: "put", kind: "session", entity,
+})), "sam", true);
+const ok = { ok: true };
+const conflict = { ok: false, status: 409, error: "time-taken" };
+
+try {
+  migrate("0001_init.sql");
+  const legacy = slot("legacy", "2027-01-10T11:00:00.0009+0100", "2027-01-10T11:30:00.0009+0100");
+  const unreadable = slot("unknown", "invalid", "invalid", "dev");
+  for (const s of [legacy, unreadable]) {
+    db.query(`INSERT INTO entities(kind,id,expert_id,state,starts_at,ends_at,data,updated_at)
+              VALUES('session',?,?,'confirmed',?,?,?,'original')`)
+      .run(s.id, s.expertId, s.startsAt, s.endsAt, JSON.stringify(s));
+  }
+  migrate("0002_session_calendar.sql");
+
+  const read = (id) => db.query("SELECT data, updated_at, start_ms, end_ms FROM entities WHERE id = ?").get(id);
+  const adjacent = slot("a", "2027-01-10T10:30Z", "2027-01-10T11:00Z");
+  const overlap = slot("b", "2027-01-10T10:45Z", "2027-01-10T11:15Z");
+  assert.deepEqual(await save(slot("c", "2027-01-10T10:15Z", "2027-01-10T10:30Z")), conflict);
+  assert.deepEqual(await save(adjacent, overlap), conflict);
+  assert.equal(read("a"), null);
+  assert.equal(read("legacy").start_ms, null);
+  assert.deepEqual(await save(adjacent), ok);
+  assert.deepEqual(read("legacy"), {
+    data: JSON.stringify(legacy), updated_at: "original",
+    start_ms: Date.parse(legacy.startsAt), end_ms: Date.parse(legacy.endsAt),
+  });
+  assert.deepEqual(await save(adjacent), ok);
+  assert.deepEqual(await save({ ...adjacent, state: "cancelled" }, overlap), ok);
+
+  const other = { ...adjacent, expertId: "dev", id: "other" };
+  assert.deepEqual(await save(other), { ok: false, status: 409, error: "calendar-unverified" });
+  assert.deepEqual(await save({ ...unreadable, state: "cancelled" }, other), ok);
+} finally {
+  db.close();
+}

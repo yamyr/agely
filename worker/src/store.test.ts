@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import type { Session } from "../../src/product/model/types";
+import { applyStoreOps, getEntity, listEntities, type StoreOp } from "./store";
+import { makeMemoryD1 } from "./testing/memoryD1";
+
+function session(id: string, startsAt: string, endsAt: string): Session {
+  return {
+    id, proposalId: `proposal-${id}`, buyerId: `buyer-${id}`, expertId: "ruth", startsAt, endsAt,
+    totalCents: 15_000, state: "confirmed", meeting: { url: "https://meet.example/test", provider: "Offline", standIn: true },
+  };
+}
+
+const first = session("a", "2027-01-10T10:00:00Z", "2027-01-10T10:30:00Z");
+const overlap = session("b", "2027-01-10T11:15:00+01:00", "2027-01-10T11:45:00+01:00");
+const put = (entity: Session): StoreOp => ({ op: "put", kind: "session", entity });
+const conflict = { ok: false, status: 409, error: "time-taken" };
+
+function calendar() {
+  const env = { DB: makeMemoryD1() };
+  return {
+    env,
+    save: (...ops: StoreOp[]) => applyStoreOps(env, ops, first.expertId, true),
+    confirmed: () => listEntities(env, "session", { expertId: first.expertId, state: "confirmed" }, first.expertId, true),
+  };
+}
+
+describe("Worker session calendar", () => {
+  it("commits exactly one of two concurrent requests for overlapping times", async () => {
+    const { env, confirmed } = calendar();
+    const requests = [first, overlap].map((s) => applyStoreOps(env, [put(s)], s.buyerId, true));
+    const results = await Promise.all(requests);
+    expect(results).toContainEqual({ ok: true });
+    expect(results).toContainEqual(conflict);
+    expect(await confirmed()).toEqual([results[0].ok ? first : overlap]);
+  });
+
+  it("rolls back the first session and its payment if the next session in the batch overlaps", async () => {
+    const { env, save, confirmed } = calendar();
+    const payment: StoreOp = {
+      op: "put", kind: "payment",
+      entity: {
+        id: first.proposalId, sessionId: first.id, amountCents: 15_000, feeCents: 1_500,
+        owedCents: 13_500, state: "held", standIn: true,
+      },
+    };
+    expect(await save(put(first), payment, put(overlap))).toEqual(conflict);
+    expect(await confirmed()).toEqual([]);
+    expect(await getEntity(env, "payment", first.proposalId, first.expertId, true)).toEqual({ status: 200, entity: null });
+  });
+
+  it("can cancel and replace a reservation within one transaction", async () => {
+    const { save, confirmed } = calendar();
+    expect(await save(put(first))).toEqual({ ok: true });
+    expect(await save(put({ ...first, state: "cancelled" }), put(overlap))).toEqual({ ok: true });
+    expect(await confirmed()).toEqual([overlap]);
+  });
+
+  it("allows a session to move across its old interval but still protects its new time", async () => {
+    const { save, confirmed } = calendar();
+    const moved = { ...first, startsAt: overlap.startsAt, endsAt: overlap.endsAt };
+    expect(await save(put(first))).toEqual({ ok: true });
+    expect(await save(put(moved))).toEqual({ ok: true });
+    expect(await save(put(session("c", first.endsAt, "2027-01-10T11:00:00Z")))).toEqual(conflict);
+    expect(await confirmed()).toEqual([moved]);
+  });
+
+  it("allows adjacent slots and parallel experts, but blocks a one-millisecond overlap across zones", async () => {
+    const { save, confirmed } = calendar();
+    const adjacent = session("c", "2027-01-10T11:30:00+0100", "2027-01-10T12:00:00+0100");
+    const other = { ...overlap, expertId: "dev", buyerId: first.expertId };
+    expect(await save(put(first), put(adjacent), put(other))).toEqual({ ok: true });
+    const late = session("d", "2027-01-10T11:59:59.999+01:00", "2027-01-10T12:14:59.999+01:00");
+    expect(await save(put(late))).toEqual(conflict);
+    expect(await confirmed()).toHaveLength(2);
+  });
+
+  it.each([
+    ["missing zone", "2027-01-10T11:00", "2027-01-10T11:30"],
+    ["impossible date", "2027-02-30T11:00Z", "2027-02-30T11:30Z"],
+    ["unreadable end", "2027-01-10T11:00Z", "invalid"],
+    ["empty duration", "2027-01-10T11:00Z", "2027-01-10T11:00Z"],
+    ["reversed interval", "2027-01-10T11:30Z", "2027-01-10T11:00Z"],
+    ["partial unit", "2027-01-10T11:00Z", "2027-01-10T11:20Z"],
+    ["over eight units", "2027-01-10T11:00Z", "2027-01-10T13:15Z"],
+  ])("rejects the whole batch for a confirmed session with %s", async (_, start, end) => {
+    const { save, confirmed } = calendar();
+    expect(await save(put(first), put(session("bad", start, end)))).toEqual({ ok: false, status: 400, error: "invalid-session-time" });
+    expect(await confirmed()).toEqual([]);
+  });
+
+  it("requires a session ID and expert so an empty calendar key cannot mask a conflict", async () => {
+    const { save, confirmed } = calendar();
+    for (const change of [{ id: "" }, { expertId: "  ", buyerId: first.expertId }]) {
+      expect(await save(put({ ...first, ...change }))).toEqual({ ok: false, status: 400, error: "invalid-session" });
+    }
+    expect(await confirmed()).toEqual([]);
+  });
+
+  it("recognizes only the exact SQLite conflict marker inside a D1 error", async () => {
+    const { env, save } = calendar();
+    env.DB.batch = async () => { throw new Error("D1_ERROR: [agely-time-taken]: SQLITE_CONSTRAINT"); };
+    expect(await save(put(first))).toEqual(conflict);
+    const unrelated = new Error("D1_ERROR: [agely-time-taken-index]: SQLITE_CONSTRAINT");
+    env.DB.batch = async () => { throw unrelated; };
+    await expect(save(put(first))).rejects.toBe(unrelated);
+  });
+
+  it("propagates unrelated database errors instead of reporting a booking conflict", async () => {
+    const { env, save } = calendar();
+    const error = new Error("D1_ERROR: database unavailable");
+    env.DB.batch = async () => { throw error; };
+    await expect(save(put(first))).rejects.toBe(error);
+  });
+});

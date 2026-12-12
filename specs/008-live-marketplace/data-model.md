@@ -1,6 +1,6 @@
 # Data Model: Live Marketplace Adapters
 
-## D1 Database Schema (`worker/migrations/0001_init.sql`)
+## D1 Database Schema (`worker/migrations/`)
 
 - **`entities`**:
   - `kind TEXT NOT NULL` (`account` | `profile` | `brief` | `match` | `proposal` | `session` | `payment`)
@@ -13,6 +13,10 @@
   - `state TEXT`
   - `starts_at TEXT`
   - `ends_at TEXT`
+  - `start_ms INTEGER` and `end_ms INTEGER` hold UTC milliseconds for confirmed sessions (migration 0002).
+    The Worker validates the original timestamps before writing either value. It fills missing values for
+    older bookings only if the expert, state and original timestamps still match. The insert trigger checks
+    the interval against other confirmed sessions for that expert, excluding the session being replaced.
   - `data TEXT NOT NULL` (JSON payload)
   - `updated_at TEXT NOT NULL`
   - Primary key `(kind, id)`; indexes on `(kind, state)`, `(kind, expert_id, state)`, `(kind, buyer_id)`.
