@@ -313,7 +313,8 @@ test("a buyer proposes, the expert accepts, and both see a confirmed session wit
   await expect(page.getByText("$150 is held until the session has taken place.")).toBeVisible();
   await expect(page.locator('.demo-stage [data-stand-in="payments"]')).toContainText("no money has moved");
   await expect(page.locator('.demo-stage [data-stand-in="meetings"]')).toContainText("not a real meeting");
-  await expect(page.getByRole("link", { name: "Open the meeting link" })).toHaveAttribute("href", /^https:\/\/meet\.agely\.example\//);
+  const meeting = page.getByRole("link", { name: "Open the meeting link" });
+  await expect(meeting).toHaveAttribute("href", /^https:\/\/meet\.agely\.example\//);
   await productAudit(page, "session");
   expect(await paymentCount(page)).toBe(1);
 
@@ -323,6 +324,9 @@ test("a buyer proposes, the expert accepts, and both see a confirmed session wit
   const download = await downloading;
   expect(download.suggestedFilename()).toBe("agely-session.ics");
   const ics = readFileSync(await download.path(), "utf8");
+  // The stable room key can make the URL span multiple calendar lines.
+  const meetingUrl = await meeting.getAttribute("href");
+  expect(ics.replaceAll("\r\n ", "").split("\r\n")).toContain(`URL:${meetingUrl}`);
   expect(ics).toContain("BEGIN:VEVENT");
   expect(ics).toContain("SUMMARY:Agely session: Sam Ortiz and Ruth Adeyemi");
   expect(ics).toMatch(/DTSTART:\d{8}T1[45]0000Z/); // 10:00 in New York is 14:00 or 15:00 UTC
@@ -334,6 +338,8 @@ test("a buyer proposes, the expert accepts, and both see a confirmed session wit
   await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
   await expect(page.getByText("With Ruth Adeyemi")).toBeVisible();
   await expect(page.getByText("$150 is held until the session has taken place.")).toBeVisible();
+
+  expect(await meeting.getAttribute("href")).toBe(meetingUrl);
 
   // Someone else cannot open it by its address.
   await productSignOut(page);
@@ -397,6 +403,36 @@ async function booked(page: Page): Promise<string> {
   await page.locator(".card").filter({ hasText: "Sam Ortiz" }).getByRole("button", { name: "Accept" }).click();
   await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
   return page.url();
+}
+
+for (const damage of ["missing", "null", "blank URL", "stand-in mismatch"] as const) {
+  test(`a saved meeting with ${damage} data keeps the receipt and cancellation available`, async ({ page }) => {
+    await booked(page);
+    await page.evaluate((damage) => {
+      const key = "agely.product.v1";
+      const saved = JSON.parse(localStorage.getItem(key)!) as {
+        session: Record<string, { meeting?: { url: string; standIn: boolean } | null }>;
+      };
+      const session = Object.values(saved.session)[0];
+      if (!session.meeting?.standIn) throw new Error("Expected a booked stand-in meeting");
+      if (damage === "missing") delete session.meeting;
+      else if (damage === "null") session.meeting = null;
+      else if (damage === "blank URL") session.meeting.url = "";
+      else session.meeting.standIn = false;
+      localStorage.setItem(key, JSON.stringify(saved));
+    }, damage);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
+    await expect(page.getByText("$150 is held until the session has taken place.")).toBeVisible();
+    await expect(page.getByText("Meeting link unavailable", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Add to my calendar|Open the meeting link/ })).toHaveCount(0);
+    if (damage === "missing") await productAudit(page, "missing meeting link");
+    await page.getByRole("button", { name: "Cancel this session" }).press("Enter");
+    await page.getByRole("button", { name: "Yes, cancel it" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "Session cancelled" })).toBeVisible();
+    await expect(page.getByText("The hold on $150 was lifted. Nothing was charged.")).toBeVisible();
+    expect(await paymentCount(page)).toBe(1);
+  });
 }
 
 async function damageSessionTime(page: Page, field: "startsAt" | "endsAt"): Promise<void> {

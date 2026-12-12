@@ -37,7 +37,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
     );
   }
 
-  const { session, payment, phase, interval } = view;
+  const { session, payment, phase, interval, meetingUrl } = view;
   const isExpert = session.expertId === account.id;
   const buyer = view.buyerName ?? t("Deleted account");
   const expert = view.expertName ?? t("Deleted account");
@@ -50,14 +50,15 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
     held: t("Session held"),
     cancelled: t("Session cancelled"),
   };
-  const ics = phase === "upcoming" && interval !== null ? sessionIcs({
+  const upcoming = phase === "upcoming" && interval !== null;
+  const ics = upcoming && meetingUrl !== null ? sessionIcs({
     uid: session.id,
     startsAt: session.startsAt,
     endsAt: session.endsAt,
     stampedAt: session.startsAt,
     summary: t("Agely session: {0} and {1}", buyer, expert),
-    description: `${view.problem}\n${t("Meeting link: {0}", session.meeting.url)}`,
-    url: session.meeting.url,
+    description: `${view.problem}\n${t("Meeting link: {0}", meetingUrl)}`,
+    url: meetingUrl,
   }) : null;
 
   async function act(action: "cancel" | "mark-held") {
@@ -118,19 +119,25 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
         </p>
       </StandIn>
 
-      {ics !== null && (
+      {upcoming && (
         <>
           <h3>{t("Where to meet")}</h3>
-          <StandIn ctx={ctx} service="meetings">
-            <p>
-              <a href={session.meeting.url}>{t("Open the meeting link")}</a>
-            </p>
-          </StandIn>
-          <div className="actions">
-            <a className="button-link" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download="agely-session.ics">
-              {t("Add to my calendar")}
-            </a>
-          </div>
+          {meetingUrl !== null && ics !== null ? (
+            <>
+              <StandIn ctx={ctx} service="meetings">
+                <p>
+                  <a href={meetingUrl}>{t("Open the meeting link")}</a>
+                </p>
+              </StandIn>
+              <div className="actions">
+                <a className="button-link" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`} download="agely-session.ics">
+                  {t("Add to my calendar")}
+                </a>
+              </div>
+            </>
+          ) : (
+            <p className="notice notice--info">{t("Meeting link unavailable")}</p>
+          )}
           {isExpert && <p className="muted">{t("You can mark the session as held after it ends.")}</p>}
           {error === "already-started" ? null : !cancelling ? (
             <div className="actions">

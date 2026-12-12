@@ -441,6 +441,7 @@ export default {
   "Match again": "Maghanap ulit ng eksperto",
   "Media": "Midya",
   "Meet Margaret and Dev": "Kilalanin sina Margaret at Dev",
+  "Meeting link unavailable": "Hindi magagamit ang link ng pulong",
   "Meeting link: {0}": "Link ng pulong: {0}",
   "Meetings": "Mga pulong",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "Minimum na order, pagmamay-ari ng kagamitan, bayad, at tuntunin sa pagtanggap mula sa tagagawa.",

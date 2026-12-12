@@ -27,6 +27,9 @@
   - `POST /api/webhooks/stripe` → verifies `Stripe-Signature` (`t=...,v1=...`) via HMAC-SHA256 + `timingSafeEqual`
 - **Meetings (`MeetingsPort`)**:
   - `POST /api/meetings` `{ sessionId, startsAt, endsAt }` → `{ url, provider: "Jitsi Meet", standIn: false }`
+  - The existing `sessionId` field carries an opaque room key. For new bookings the client derives
+    it from the proposal so a retry can reuse the same room. The session record has its own ID.
+    A declined payment may leave a prepared room. The app only offers its link after confirmation.
 - **Agent (`AgentPort`)**:
   - `GET /api/agent/questions` → `{ interview: AgentQuestion[], brief: AgentQuestion[] }`
   - `POST /api/agent/draft-profile` `{ answers, locale }` → `ProfileDraft`

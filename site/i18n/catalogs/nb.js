@@ -286,6 +286,7 @@ export default {
   "Market": "Marked",
   "Match again": "Søk etter en ekspert på nytt",
   "Media": "Medier",
+  "Meeting link unavailable": "Møtelenken er ikke tilgjengelig",
   "Meeting link: {0}": "Møtelinken: {0}",
   "Meetings": "Møter",
   "Money that left someone's account. Needs a receipt or a note of where the figure came from.": "Penger som har forlatt noens konto. Krever en kvittering eller en merknad om kilden til beløpet.",

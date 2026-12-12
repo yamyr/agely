@@ -20,7 +20,7 @@ called only from a button the person pressed; no agent output and no effect call
 | `runMatch(briefId)` | the buyer | Computes with `matchBrief` over matchable profiles and stores the result | brief not confirmed |
 | `sendProposal(briefId, units, price, startsAt)` *explicit* | the buyer | Creates a `waiting` proposal | match missing or stale; price outside the shared range; time in the past |
 | `withdrawProposal(id)` *explicit* | the buyer | `waiting → withdrawn` | not waiting |
-| `acceptProposal(id)` *explicit* | the proposal's expert | Holds the payment, then creates the session and its meeting link, then marks overlapping waiting proposals `unavailable`, in one transaction | not waiting; price no longer inside the shared range; hold failed (session is not created) |
+| `acceptProposal(id)` *explicit* | the proposal's expert | Prepares and checks the meeting link, rechecks the proposal and start time, then requests the hold. After a verified hold, one transaction saves the booking and marks overlapping waiting proposals `unavailable` | changed proposal, invalid price or time, unavailable room, failed hold |
 | `declineProposal(id)` *explicit* | the proposal's expert | `waiting → declined` | not waiting |
 | `cancelSession(id)` *explicit* | its buyer or its expert | `confirmed → cancelled`, lifts the hold | already started |
 | `markSessionHeld(id)` *explicit* | its expert | `confirmed → held`, releases the payment | before the session's end |

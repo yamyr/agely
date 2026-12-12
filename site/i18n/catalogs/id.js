@@ -441,6 +441,7 @@ export default {
   "Match again": "Cari ahli lagi",
   "Media": "Media",
   "Meet Margaret and Dev": "Kenali Margaret dan Dev",
+  "Meeting link unavailable": "Tautan pertemuan tidak tersedia",
   "Meeting link: {0}": "Pautan pertemuan: {0}",
   "Meetings": "Pertemuan",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "Pesanan minimum, kepemilikan perkakas, pembayaran, dan syarat penerimaan dengan produsen kontrak.",

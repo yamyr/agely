@@ -441,6 +441,7 @@ export default {
   "Match again": "専門家を探し直す",
   "Media": "メディア",
   "Meet Margaret and Dev": "Margaret さんと Dev さんの紹介",
+  "Meeting link unavailable": "会議リンクを利用できません",
   "Meeting link: {0}": "ミーティングリンク: {0}",
   "Meetings": "会議",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "委託製造会社との最低発注量、金型の所有権、支払い、検収条件。",

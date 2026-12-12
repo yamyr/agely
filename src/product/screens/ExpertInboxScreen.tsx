@@ -67,6 +67,8 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
     switch (failure) {
       case "decline-failed":
         return t("This proposal could not be declined. Please try again.");
+      case "meeting-unavailable":
+        return t("Meeting link unavailable");
       case "payment-failed":
         return t("The booking did not go through: the buyer's payment could not be held. Nothing is booked. You can try again once they have fixed it.");
       case "price-outside-range":

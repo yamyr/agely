@@ -441,6 +441,7 @@ export default {
   "Match again": "फिर से विशेषज्ञ खोजें",
   "Media": "मीडिया",
   "Meet Margaret and Dev": "Margaret और Dev से मिलें",
+  "Meeting link unavailable": "बैठक का लिंक उपलब्ध नहीं है",
   "Meeting link: {0}": "बैठक लिंक: {0}",
   "Meetings": "बैठकें",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "ठेका निर्माताओं के साथ न्यूनतम ऑर्डर, औज़ारों के स्वामित्व, भुगतान और स्वीकृति की शर्तें।",

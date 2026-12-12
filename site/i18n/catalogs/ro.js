@@ -286,6 +286,7 @@ export default {
   "Market": "Piață",
   "Match again": "Caută din nou",
   "Media": "Media",
+  "Meeting link unavailable": "Linkul întâlnirii nu este disponibil",
   "Meeting link: {0}": "Link pentru întâlnire: {0}",
   "Meetings": "Întâlniri",
   "Money that left someone's account. Needs a receipt or a note of where the figure came from.": "Bani care au ieșit din contul cuiva. Necesită o chitanță sau o notă despre sursa sumei.",

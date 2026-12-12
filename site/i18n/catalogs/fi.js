@@ -286,6 +286,7 @@ export default {
   "Market": "Markkina",
   "Match again": "Etsi asiantuntijaa uudelleen",
   "Media": "Media",
+  "Meeting link unavailable": "Kokouslinkki ei ole saatavilla",
   "Meeting link: {0}": "Kokouslinkki: {0}",
   "Meetings": "Kokoukset",
   "Money that left someone's account. Needs a receipt or a note of where the figure came from.": "Raha, joka on lähtenyt jonkun tililtä. Tarvitsee kuitin tai merkinnän summan lähteestä.",

@@ -441,6 +441,7 @@ export default {
   "Match again": "Søg efter en ekspert igen",
   "Media": "Medier",
   "Meet Margaret and Dev": "Mød Margaret og Dev",
+  "Meeting link unavailable": "Mødelinket er ikke tilgængeligt",
   "Meeting link: {0}": "Mødelink: {0}",
   "Meetings": "Møder",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "Minimumsordrer, ejerskab af værktøj samt betalings- og acceptvilkår med kontraktproducenter.",

@@ -441,6 +441,7 @@ export default {
   "Match again": "Chercher de nouveau",
   "Media": "Médias",
   "Meet Margaret and Dev": "Rencontrez Margaret et Dev",
+  "Meeting link unavailable": "Lien de la réunion indisponible",
   "Meeting link: {0}": "Lien de la réunion: {0}",
   "Meetings": "Réunions",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "Commandes minimales, propriété de l’outillage, conditions de paiement et d’acceptation avec les fabricants sous-traitants.",

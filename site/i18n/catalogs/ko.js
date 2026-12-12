@@ -441,6 +441,7 @@ export default {
   "Match again": "전문가 다시 찾기",
   "Media": "미디어",
   "Meet Margaret and Dev": "Margaret 님과 Dev 님을 만나 보세요",
+  "Meeting link unavailable": "회의 링크를 사용할 수 없습니다",
   "Meeting link: {0}": "회의 링크: {0}",
   "Meetings": "회의",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "위탁 제조업체의 최소 주문, 금형 소유권, 대금 지급과 검수 조건.",

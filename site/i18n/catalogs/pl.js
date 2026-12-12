@@ -286,6 +286,7 @@ export default {
   "Market": "Rynek",
   "Match again": "Szukaj ponownie",
   "Media": "Media",
+  "Meeting link unavailable": "Link do spotkania jest niedostępny",
   "Meeting link: {0}": "Link do spotkania: {0}",
   "Meetings": "Spotkania",
   "Money that left someone's account. Needs a receipt or a note of where the figure came from.": "Pieniądze, które opuściły czyjeś konto. Potrzebne jest potwierdzenie lub notatka o źródle kwoty.",

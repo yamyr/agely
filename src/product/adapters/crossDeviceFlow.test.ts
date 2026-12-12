@@ -18,7 +18,8 @@ import { makeRemotePayments } from "./payments";
 import { makeRemoteStore } from "./store";
 
 describe("cross-device live marketplace booking flow", () => {
-  it("runs Ruth (Device A) and Sam (Device B) through publish, match, Stripe manual hold, Jitsi room, capture, and earnings", async () => {
+  it.each([false, true])("runs both devices through matching, booking and earnings (retry room request: %s)", async (failFirstRoom) => {
+    const rooms: string[] = [];
     const db = makeMemoryD1();
     const codes = new Map<string, string>();
     const stripeOps: string[] = [];
@@ -49,7 +50,17 @@ describe("cross-device live marketplace booking flow", () => {
       const client = createApiClient({
         baseUrl: "https://api.example",
         kv: memory(),
-        fetchImpl: async (input, init) => handler(input instanceof Request ? input : new Request(String(input), init)),
+        fetchImpl: async (input, init) => {
+          const request = input instanceof Request ? input : new Request(String(input), init);
+          const response = await handler(request);
+          if (new URL(request.url).pathname === "/api/meetings") {
+            const room = await response.clone().json() as { url: string };
+            rooms.push(room.url);
+            // Even a valid-looking body cannot confirm a failed request.
+            if (failFirstRoom && rooms.length === 1) return Response.json(room, { status: 503 });
+          }
+          return response;
+        },
       });
       return {
         ports: {
@@ -108,12 +119,20 @@ describe("cross-device live marketplace booking flow", () => {
     });
     if (!sent.ok) throw new Error(sent.error);
 
-    // Device A: Ruth accepts -> Stripe manual hold + real Jitsi Meet room.
+    // The Worker may have prepared a room even when the client receives an error.
+    if (failFirstRoom) {
+      await expect(acceptProposal(ruthCtx, sent.value.id)).rejects.toThrow("Meeting link unavailable");
+      expect(stripeOps).toEqual([]);
+      expect(await mySessions(samCtx)).toEqual({ ok: true, value: [] });
+    }
     const accepted = await acceptProposal(ruthCtx, sent.value.id);
     if (!accepted.ok) throw new Error(accepted.error);
     expect(accepted.value.payment).toMatchObject({ amountCents: 15_000, feeCents: 1_500, owedCents: 13_500, state: "held", standIn: false });
     expect(accepted.value.session.meeting.url).toMatch(/^https:\/\/meet\.jit\.si\/agely-/);
     expect(accepted.value.session.meeting.standIn).toBe(false);
+    expect(rooms).toHaveLength(failFirstRoom ? 2 : 1);
+    expect(new Set(rooms)).toEqual(new Set([accepted.value.session.meeting.url]));
+    expect(stripeOps).toHaveLength(1);
     expect(stripeOps[0]).toContain("capture_method=manual");
 
     // Device B sees confirmed session with Jitsi room.

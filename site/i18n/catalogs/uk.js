@@ -286,6 +286,7 @@ export default {
   "Market": "Ринок",
   "Match again": "Шукати фахівця знову",
   "Media": "Медіа",
+  "Meeting link unavailable": "Посилання на зустріч недоступне",
   "Meeting link: {0}": "Посилання на зустріч: {0}",
   "Meetings": "Зустрічі",
   "Money that left someone's account. Needs a receipt or a note of where the figure came from.": "Гроші, списані з чийогось рахунку. Потрібна квитанція або запис про джерело суми.",

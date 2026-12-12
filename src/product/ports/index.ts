@@ -131,7 +131,8 @@ export interface PaymentsPort {
 // ---- Meetings ----
 
 export interface MeetingsPort {
-  createLink(sessionId: string, startsAt: Instant, endsAt: Instant): Promise<MeetingLink>;
+  /** Repeated preparation for one booking must return the same room, even before the session is saved. */
+  createLink(roomKey: string, startsAt: Instant, endsAt: Instant): Promise<MeetingLink>;
   readonly status: ServiceStatus;
 }
 

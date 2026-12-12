@@ -441,6 +441,7 @@ export default {
   "Match again": "மீண்டும் நிபுணரைத் தேடுங்கள்",
   "Media": "ஊடகம்",
   "Meet Margaret and Dev": "Margaret மற்றும் Dev-ஐச் சந்தியுங்கள்",
+  "Meeting link unavailable": "சந்திப்பு இணைப்பு கிடைக்கவில்லை",
   "Meeting link: {0}": "சந்திப்பு இணைப்பு: {0}",
   "Meetings": "சந்திப்புகள்",
   "Minimum orders, tooling ownership, payment and acceptance terms with contract manufacturers.": "ஒப்பந்த உற்பத்தியாளர்களுடன் குறைந்தபட்ச ஆர்டர்கள், கருவி உரிமை, பணம் செலுத்தும் மற்றும் ஏற்கும் நிபந்தனைகள்.",

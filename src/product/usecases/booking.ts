@@ -1,5 +1,6 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
+import { verifiedMeetingUrl } from "../model/meeting";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
 import { type SessionInterval, compareStartTimes, recordedInterval, sessionInterval, validSessionLength } from "../model/times";
 import type { Account, Payment, Proposal, Session } from "../model/types";
@@ -69,6 +70,8 @@ export interface SessionView {
   readonly pricePerUnit: number;
   /** Null when the confirmed times cannot be verified against the accepted proposal. */
   readonly interval: SessionInterval | null;
+  /** A missing room must not hide the receipt or prevent cancellation. */
+  readonly meetingUrl: string | null;
   /** Where the session stands now. "awaiting" is a confirmed session whose end has passed. */
   readonly phase: "upcoming" | "awaiting" | "unverified" | "held" | "cancelled";
 }
@@ -172,34 +175,38 @@ export const withdrawProposal = (ctx: Context, id: string): Promise<Result<Propo
 /** Explicit, by the expert the proposal was sent to. Nothing is held (FR-014). */
 export const declineProposal = (ctx: Context, id: string): Promise<Result<Proposal, AccessError | "not-waiting">> => bookingOperation(ctx, (actorContext) => settle(actorContext, id, (p) => [p.expertId], "declined"));
 
-type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "calendar-unverified" | "payment-failed" | "payment-unverified";
+type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "calendar-unverified" | "meeting-unavailable" | "payment-failed" | "payment-unverified";
+
+type Acceptance = Result<{ session: Session; payment: Payment }, AcceptError>;
+
+// Only a waiting proposal can initiate a hold. A damaged booking needs reconciliation.
+async function savedAcceptance(ctx: Context, proposal: Proposal): Promise<Acceptance> {
+  const sessions = await ctx.ports.store.list("session", { proposalId: proposal.id });
+  if (sessions.length !== 1) return refuse("payment-unverified");
+  const [session] = sessions;
+  if (!matchesProposal(session, proposal)) return refuse("payment-unverified");
+  if (!verifiedInterval(session, proposal)) return refuse("calendar-unverified");
+  const payment = await sessionPayment(ctx, session);
+  return payment === null ? refuse("payment-unverified") : ok({ session, payment });
+}
 
 /**
- * Explicit, by the expert the proposal was sent to. Holds the buyer's payment first, keyed by
- * the proposal so it can only ever be held once (FR-016), and confirms the session only if the
- * hold succeeded (FR-015). Submitting it again, or after an interruption, returns the same
- * session.
+ * Explicit, by the expert the proposal was sent to. Prepare the room before requesting a
+ * hold. Only a verified hold can confirm the session (FR-015). The proposal keys both
+ * operations so a retry can reuse the room and payment (FR-016).
  */
-export function acceptProposal(ctx: Context, id: string): Promise<Result<{ session: Session; payment: Payment }, AcceptError>> {
+export function acceptProposal(ctx: Context, id: string): Promise<Acceptance> {
   return bookingOperation(ctx, (actorContext) => accept(actorContext, id));
 }
 
-async function accept(ctx: Context, id: string): Promise<Result<{ session: Session; payment: Payment }, AcceptError>> {
+async function accept(ctx: Context, id: string): Promise<Acceptance> {
   const found = await proposalFor(ctx, id, (p) => [p.expertId]);
   if (!found.ok) return found;
   const { proposal } = found.value;
+  if (proposal.id !== id) return refuse("not-yours");
   const { store } = ctx.ports;
 
-  if (proposal.state === "accepted") {
-    // Only a waiting proposal can initiate a hold. A damaged booking needs reconciliation.
-    const sessions = await store.list("session", { proposalId: id });
-    if (sessions.length !== 1) return refuse("payment-unverified");
-    const [session] = sessions;
-    if (!matchesProposal(session, proposal)) return refuse("payment-unverified");
-    if (!verifiedInterval(session, proposal)) return refuse("calendar-unverified");
-    const payment = await sessionPayment(ctx, session);
-    return payment === null ? refuse("payment-unverified") : ok({ session, payment });
-  }
+  if (proposal.state === "accepted") return savedAcceptance(ctx, proposal);
   if (proposal.state !== "waiting") return refuse("not-waiting");
 
   const brief = await store.get("brief", proposal.briefId);
@@ -214,13 +221,29 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
 
   const startsAt = new Date(interval.startMs).toISOString();
   const endsAt = new Date(interval.endMs).toISOString();
+  // Use a stable room key across interruptions. Keep the session's storage ID
+  // independent so concurrent attempts cannot replace another confirmed booking.
+  const { meetings } = ctx.ports;
+  const meeting = await meetings.createLink(`proposal:${id}`, startsAt, endsAt);
+  if (!verifiedMeetingUrl(meeting, meetings.status.connected)) return refuse("meeting-unavailable");
+
+  // The other participant or another device may have acted while the room was prepared.
+  const current = await store.get("proposal", id);
+  if (!current || current.id !== id || current.briefId !== proposal.briefId
+    || current.buyerId !== proposal.buyerId || current.expertId !== proposal.expertId
+    || current.pricePerUnit !== proposal.pricePerUnit || current.units !== proposal.units
+    || sessionInterval(current.startsAt, current.units)?.startMs !== interval.startMs) return refuse("not-waiting");
+  if (current.state === "accepted") return savedAcceptance(ctx, current);
+  if (current.state !== "waiting") return refuse("not-waiting");
+  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+
   const standIn = !ctx.ports.payments.status.connected;
   const held = await ctx.ports.payments.hold(id, totalCents);
   if (held?.ok === false && held.error === "declined") return refuse("payment-failed");
   if (!matchesReceipt(held, { key: id, amountCents: totalCents, state: "held", standIn })) return refuse("payment-unverified");
 
   const sessionId = ctx.newId();
-  const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting: await ctx.ports.meetings.createLink(sessionId, startsAt, endsAt), state: "confirmed" };
+  const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting, state: "confirmed" };
   const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn };
 
   await store.transaction(async (tx) => {
@@ -274,6 +297,7 @@ export async function sessionView(ctx: Context, session: Session): Promise<Sessi
     : ctx.now().getTime() >= interval.endMs ? "awaiting" : "upcoming";
   return {
     session, payment, buyerName, expertName, interval, phase,
+    meetingUrl: verifiedMeetingUrl(session.meeting, ctx.ports.meetings.status.connected),
     problem: brief?.buyerId === session.buyerId ? brief.problem : "",
     units: proposal.units, pricePerUnit: proposal.pricePerUnit,
   };

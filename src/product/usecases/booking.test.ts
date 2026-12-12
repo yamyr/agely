@@ -202,6 +202,107 @@ describe("answering a proposal", () => {
     expect(await declineProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
   });
 
+  it.each([
+    ["missing room", "null"],
+    ["empty response", "{}"],
+    ["blank address", '{"url":" ","provider":"Fixture","standIn":true}'],
+    ["blank provider", '{"url":"https://meet.agely.example/room","provider":" ","standIn":true}'],
+    ["non-HTTPS link", '{"url":"http://meet.agely.example/room","provider":"Fixture","standIn":true}'],
+    ["invalid address", '{"url":"https://","provider":"Fixture","standIn":true}'],
+    ["wrong service", '{"url":"https://meet.agely.example/room","provider":"Fixture","standIn":false}'],
+    ["non-example stand-in", '{"url":"https://meet.invalid/room","provider":"Fixture","standIn":true}'],
+  ])("keeps payment and booking untouched after receiving %s", async (_, body) => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const { meetings, store, payments } = world.ctx.ports;
+    vi.spyOn(meetings, "createLink").mockResolvedValueOnce(JSON.parse(body));
+    const hold = vi.spyOn(payments, "hold");
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "meeting-unavailable" });
+    expect(hold).not.toHaveBeenCalled();
+    expect(await store.get("proposal", proposalId)).toMatchObject({ state: "waiting" });
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.list("payment")).toEqual([]);
+  });
+
+  it("checks the start again after preparing a meeting, before holding payment", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world, 15);
+    await asRuth(world);
+    const { meetings, payments } = world.ctx.ports;
+    const prepare = meetings.createLink;
+    vi.spyOn(meetings, "createLink").mockImplementationOnce(async (...args) => {
+      world.advance(15);
+      return prepare(...args);
+    });
+    const hold = vi.spyOn(payments, "hold");
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "time-in-past" });
+    expect(hold).not.toHaveBeenCalled();
+    expect(await world.ctx.ports.store.list("session")).toEqual([]);
+  });
+
+  it.each([
+    { state: "withdrawn" as const },
+    { state: "unavailable" as const },
+    { pricePerUnit: 85 },
+    { startsAt: "2027-01-21T12:00:00Z" },
+  ])("does not hold a stale proposal changed during room preparation (%o)", async (change) => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const { store, meetings } = world.ctx.ports;
+    const proposal = await store.get("proposal", proposalId);
+    if (!proposal) throw new Error("missing proposal");
+    const updated = { ...proposal, ...change };
+    const prepare = meetings.createLink;
+    vi.spyOn(meetings, "createLink").mockImplementationOnce(async (...args) => {
+      await store.put("proposal", updated);
+      return prepare(...args);
+    });
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "not-waiting" });
+    expect(await store.get("proposal", proposalId)).toEqual(updated);
+    expect(heldPayments(world)).toBe(0);
+    expect(await store.list("session")).toEqual([]);
+  });
+
+  it("recovers another device's completed acceptance while a room is being prepared", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const { ports } = world.ctx;
+    const hold = vi.spyOn(ports.payments, "hold");
+    const prepare = ports.meetings.createLink;
+    // A separate store instance shares persisted data but has its own operation queue.
+    const other = { ...world.ctx, ports: { ...ports, store: { ...ports.store } } };
+    let committed: Awaited<ReturnType<typeof acceptProposal>> | undefined;
+    vi.spyOn(ports.meetings, "createLink").mockImplementationOnce(async (...args) => {
+      committed = await acceptProposal(other, proposalId);
+      return prepare(...args);
+    });
+    const result = await acceptProposal(world.ctx, proposalId);
+    expect(result.ok).toBe(true);
+    expect(result).toEqual(committed);
+    expect(hold).toHaveBeenCalledTimes(1);
+    expect(await ports.store.list("session")).toHaveLength(1);
+  });
+
+  it("uses the same room after a failed save, without reusing the storage ID", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const { store, meetings } = world.ctx.ports;
+    const rooms = vi.spyOn(meetings, "createLink");
+    vi.spyOn(store, "transaction").mockRejectedValueOnce(new Error("save interrupted"));
+    await expect(acceptProposal(world.ctx, proposalId)).rejects.toThrow("save interrupted");
+    const result = await acceptProposal(world.ctx, proposalId);
+    if (!result.ok) throw new Error(result.error);
+    expect(rooms).toHaveBeenCalledTimes(2);
+    expect(rooms.mock.calls[1]).toEqual(rooms.mock.calls[0]);
+    expect(result.value.session.id).not.toBe(rooms.mock.calls[0][0]);
+    expect(await store.list("session")).toHaveLength(1);
+    expect(heldPayments(world)).toBe(1);
+  });
+
   it("on acceptance holds the payment once, confirms the session and gives it a meeting link", async () => {
     const world = testWorld();
     const { ruthId, proposalId } = await proposed(world);
@@ -737,9 +838,11 @@ describe("concurrent booking decisions", () => {
     const world = testWorld();
     const { proposalId } = await proposed(world);
     await asRuth(world);
-    vi.spyOn(world.ctx.ports.meetings, "createLink").mockRejectedValueOnce(new Error("meeting unavailable"));
+    const rooms = vi.spyOn(world.ctx.ports.meetings, "createLink").mockRejectedValueOnce(new Error("meeting unavailable"));
     await expect(acceptProposal(world.ctx, proposalId)).rejects.toThrow("meeting unavailable");
+    expect(heldPayments(world)).toBe(0);
     expect(await acceptProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+    expect(rooms.mock.calls[1]).toEqual(rooms.mock.calls[0]);
     expect(await world.ctx.ports.store.list("session")).toHaveLength(1);
     expect(heldPayments(world)).toBe(1);
   });

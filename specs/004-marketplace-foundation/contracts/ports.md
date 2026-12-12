@@ -113,14 +113,16 @@ Behaviour:
 
 ```ts
 interface MeetingsPort {
-  createLink(sessionId: string, startsAt: string, endsAt: string): Promise<MeetingLink>;
+  createLink(roomKey: string, startsAt: string, endsAt: string): Promise<MeetingLink>;
   readonly status: ServiceStatus;
 }
 ```
 
 Behaviour:
 
-- The same session id always returns the same link.
+- Preparing a room again with the same key returns the same link. The key is stable across
+  retries of one proposal. Each attempt to save a new session gets an independent storage ID.
+- Links require HTTPS, a named provider and a stand-in flag that matches the active service.
 - A stand-in link has `standIn: true` and a URL under a reserved example domain.
 
 ## ServiceStatus
