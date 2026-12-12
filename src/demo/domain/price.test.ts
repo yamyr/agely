@@ -47,6 +47,17 @@ describe("overlap", () => {
     expect(overlap({ min: 120, max: 160 }, { min: 50, max: 100 })).toBeNull();
   });
 
+  it.each([
+    { min: 0, max: 90 },
+    { min: 50.5, max: 90 },
+    { min: 50, max: Number.POSITIVE_INFINITY },
+    { min: 50, max: Number.MAX_SAFE_INTEGER + 1 },
+  ])("never turns a malformed stored range into an eligible overlap: %o", (invalid) => {
+    const valid = { min: 60, max: 80 };
+    expect(overlap(invalid, valid)).toBeNull();
+    expect(overlap(valid, invalid)).toBeNull();
+  });
+
   it("treats touching ranges as overlapping at one price", () => {
     expect(overlap({ min: 50, max: 60 }, { min: 60, max: 70 })).toEqual({ min: 60, max: 60 });
   });

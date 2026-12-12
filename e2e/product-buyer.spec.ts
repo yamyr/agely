@@ -17,6 +17,36 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("button", { name: "Continue as a buyer" }).click();
 });
 
+test("a buyer can repair a missing saved budget without losing the brief or reusing a stale match", async ({ page }) => {
+  const problem = "I'm about to sign with a contract manufacturer for the first time.";
+  await page.getByRole("link", { name: "Describe my problem" }).click();
+  await describeProblem(page, problem);
+  const confirm = page.getByRole("button", { name: "Confirm my brief" });
+  await confirm.press("Enter");
+  const matched = page.getByRole("heading", { name: "Agely matched you with Ruth Adeyemi" });
+  await expect(matched).toBeVisible();
+  await page.evaluate(() => {
+    const key = "agely.product.v1";
+    const data = JSON.parse(localStorage.getItem(key)!);
+    const [id] = Object.keys(data.brief);
+    delete data.brief[id].budget;
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Enter two whole US dollar amounts for your budget");
+  await expect(page.getByRole("link", { name: "Propose a session" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Change my brief" }).press("Enter");
+  await expect(page.locator("#brief-problem")).toHaveValue(problem);
+  await expect(page.locator("#brief-min")).toHaveValue("");
+  await expect(page.locator("#brief-max")).toHaveValue("");
+  await expect(page.getByRole("link", { name: "See my match" })).toHaveCount(0);
+  await page.locator("#brief-min").fill("50");
+  await page.locator("#brief-max").fill("100");
+  await confirm.press("Enter");
+  await expect(matched).toBeVisible();
+});
+
 test("a buyer can correct a French budget that uses fractional amounts", async ({ page }) => {
   await page.locator("#language").selectOption("fr");
   const t = createTranslator("fr");

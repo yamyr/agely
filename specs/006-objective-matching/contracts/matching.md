@@ -9,6 +9,31 @@
     - When `candidates.length === 0`: `{ kind: "none", reason: "price" | "competency", explanation, others }`.
     - When `candidates.length >= 1`: `{ kind: "match", expert, matchedCompetencies, overlap, explanation, candidates, others }`, where `candidates` contains up to `3` top-ranked `MatchedCandidate` items and `others` contains candidates ranked `4+` (`reason: "ranked"`) followed by `competency`, `price`, and `unpublished` non-matches.
 
+### Price fit
+
+The browser, marketplace and simulator share `site/matching/price-fit.js`.
+The native model follows the same arithmetic in `desktop/src/model.rs`.
+All three test suites read the same boundary cases from
+`src/demo/domain/price-fit.cases.json`.
+
+Both endpoints must be positive whole dollars in ascending order. A single
+price is valid. Check each full range before intersecting it, including when
+loading a saved match. JavaScript endpoints must be safe integers.
+
+For each overlapping pair, count both endpoints in every span. Round the
+following two ratios to the nearest thousandth, with halves rounded up.
+
+- Coverage divides the shared span by the expert’s span.
+- Midpoint fit subtracts the distance between the midpoints from the wider
+  span, then divides the remainder by that span. Round the resulting fit
+  once. Rounding the distance first changes the winner at half points.
+
+Weight coverage at 70% and midpoint fit at 30%, then round the weighted
+score to an integer from 0 to 1000. For a $95–150 budget, both $74–144 and
+$120–160 score 736. The existing tie-breaker applies when total scores tie.
+The simulator evaluates each available candidate once and keeps the first
+three in rank order. With spread enabled, fewer sessions take priority.
+
 ## Product Use Cases (`src/product/usecases/match.ts` & `booking.ts`)
 
 | Use Case | Actor | Behavior | Refuses when |

@@ -130,6 +130,20 @@ describe("proposing a session", () => {
     expect(await sendProposal(world.ctx, briefId, good)).toEqual({ ok: false, error: "no-match" });
   });
 
+  it("treats an invalid saved expert range as a stale match even if the proposed price fits", async () => {
+    const world = testWorld();
+    const ruthId = await ruth(world);
+    const briefId = await samMatched(world);
+    const { store } = world.ctx.ports;
+    const profile = await store.get("profile", ruthId);
+    if (!profile) throw new Error("missing profile");
+    await store.put("profile", { ...profile, priceRange: { min: 0, max: 90 } });
+    const input = { units: 2, pricePerUnit: 75, startsAt: at(world, 24 * HOUR), buyerName: "Sam" };
+    expect(await sendProposal(world.ctx, briefId, input)).toEqual({ ok: false, error: "stale-match" });
+    expect(await store.list("proposal")).toEqual([]);
+    expect(heldPayments(world)).toBe(0);
+  });
+
   it("allows one open proposal per brief, and a new one after a decline or withdrawal", async () => {
     const world = testWorld();
     const { briefId, proposalId } = await proposed(world);
@@ -142,6 +156,23 @@ describe("proposing a session", () => {
 });
 
 describe("answering a proposal", () => {
+  it("rejects a damaged saved budget before preparing a room or holding payment", async () => {
+    const world = testWorld();
+    const { briefId, proposalId } = await proposed(world);
+    const { store, meetings, payments } = world.ctx.ports;
+    const brief = await store.get("brief", briefId);
+    if (!brief) throw new Error("missing brief");
+    await store.put("brief", { ...brief, budget: { min: 50, max: 100.5 } });
+    await asRuth(world);
+    const createLink = vi.spyOn(meetings, "createLink");
+    const hold = vi.spyOn(payments, "hold");
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "price-outside-range" });
+    expect(createLink).not.toHaveBeenCalled();
+    expect(hold).not.toHaveBeenCalled();
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.get("proposal", proposalId)).toMatchObject({ state: "waiting" });
+  });
+
   it.each(["not-a-date", "2027-02-30T10:00:00Z", "+275760-09-13T00:00:00.000Z"])(
     "keeps a bad saved time (%s) recoverable without placing a hold",
     async (startsAt) => {

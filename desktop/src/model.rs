@@ -72,6 +72,8 @@ pub struct PriceRange {
 
 impl PriceRange {
     pub fn overlap(self, other: Self) -> Option<Self> {
+        self.validate().ok()?;
+        other.validate().ok()?;
         let shared = Self {
             min: self.min.max(other.min),
             max: self.max.min(other.max),
@@ -896,7 +898,8 @@ fn price_fit_score(expert_range: PriceRange, budget: PriceRange, shared: PriceRa
     let budget_mid2 = i128::from(budget.min) + i128::from(budget.max);
     let max_span2 = 2 * expert_span.max(budget_span).max(1);
     let mid_dist2 = (expert_mid2 - budget_mid2).abs().min(max_span2);
-    let midpoint_scaled = (1000 - i128::from(round_div(mid_dist2 * 1000, max_span2))).max(0);
+    // Rounding the distance first would turn half-point ties into a lower fit.
+    let midpoint_scaled = i128::from(round_div((max_span2 - mid_dist2) * 1000, max_span2));
     round_div(70 * inside_ratio + 30 * midpoint_scaled, 100)
 }
 
@@ -1489,6 +1492,98 @@ mod tests {
                 NotMatchedReason::Competency
             ]
         );
+    }
+
+    #[test]
+    fn restored_nonpositive_prices_cannot_match_a_valid_range() {
+        let mut state = DemoState::new(seed());
+        state.jump(3);
+        let valid = PriceRange { min: 50, max: 100 };
+        for min in [0, -1] {
+            let invalid = PriceRange { min, max: 90 };
+            for (price, budget) in [(invalid, valid), (valid, invalid)] {
+                state.margaret.price_range = Some(price);
+                state.brief.budget = budget;
+                assert!(
+                    matches!(
+                        state.current_match(),
+                        MatchResult::None {
+                            reason: NotMatchedReason::Price,
+                            ..
+                        }
+                    ),
+                    "{price:?} vs {budget:?}"
+                );
+            }
+        }
+        let highest = PriceRange {
+            min: i64::MAX,
+            max: i64::MAX,
+        };
+        assert_eq!(highest.overlap(highest), Some(highest));
+    }
+
+    #[test]
+    fn price_fit_matches_browser_rounding_even_for_large_ranges() {
+        #[derive(Deserialize)]
+        struct Case {
+            expert: PriceRange,
+            budget: PriceRange,
+            score: i64,
+        }
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../src/demo/domain/price-fit.cases.json"))
+                .unwrap();
+        assert!(!cases.is_empty());
+        for Case {
+            expert,
+            budget,
+            score,
+        } in cases
+        {
+            let shared = expert.overlap(budget).unwrap();
+            assert_eq!(
+                price_fit_score(expert, budget, shared),
+                score,
+                "{expert:?} vs {budget:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_half_point_in_price_fit_preserves_the_tie_that_selects_lin() {
+        let mut state = scripted_match();
+        for _ in 0..3 {
+            state.dispatch(Action::Back);
+        }
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 74, max: 144 },
+        });
+        state.dispatch(Action::ConfirmPrice);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::EditBrief {
+            problem: "Contract manufacturing".into(),
+            units: 2,
+            budget: PriceRange { min: 95, max: 150 },
+        });
+        state.dispatch(Action::ConfirmBrief);
+        state.dispatch(Action::Next);
+        let MatchResult::Match {
+            expert, candidates, ..
+        } = state.current_match()
+        else {
+            panic!("expected two matching experts");
+        };
+        assert_eq!(candidates.len(), 2);
+        for candidate in candidates {
+            assert_eq!(candidate.score.price_fit, 736);
+            assert_eq!(candidate.score.total, 90_760);
+        }
+        assert_eq!(expert.id, "lin");
+        assert!(!state.can_advance());
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 6);
     }
 
     #[test]
