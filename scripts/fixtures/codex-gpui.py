@@ -31,7 +31,8 @@ if mode == "error":
     sys.exit(1)
 
 output.write_text(json.dumps({
-    "message": "Offline QA fixture: which experience would you like to share?",
-    "options": [] if mode == "done" else ["Supplier negotiation", "Contract manufacturing", "Other"],
+    "message": ("Offline QA fixture: thank you for sharing your experience."
+                if mode == "done" else "Offline QA fixture: which experience would you like to share?"),
+    "options": ["Supplier negotiation", "Contract manufacturing", "Other"],
     "done": mode == "done",
 }), encoding="utf-8")

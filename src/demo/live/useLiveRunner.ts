@@ -16,7 +16,9 @@ const IDS: readonly ConversationId[] = ["interview", "brief", "debrief"];
  */
 export function useLiveRunner(state: DemoState, dispatch: Dispatch<DemoAction>): void {
   const { locale } = useI18n();
-  const inFlight = useRef(new Set<number>());
+  // Keep only each conversation's current request. Promise completion alone cannot release
+  // this guard: React may not have committed the resulting reducer update yet.
+  const inFlight = useRef<Partial<Record<ConversationId, number>>>({});
 
   // Open the conversation on the current step.
   const current = STEPS[state.step]?.conversation;
@@ -35,8 +37,12 @@ export function useLiveRunner(state: DemoState, dispatch: Dispatch<DemoAction>):
     for (const id of IDS) {
       const c = state.live.conversations[id];
       const requestId = c.pending?.requestId;
-      if (requestId === undefined || inFlight.current.has(requestId)) continue;
-      inFlight.current.add(requestId);
+      if (requestId === undefined) {
+        delete inFlight.current[id];
+        continue;
+      }
+      if (inFlight.current[id] === requestId) continue;
+      inFlight.current[id] = requestId;
       runAgentTurn({ ...BRIEFS[id], locale }, c.lines)
         .then((turn) => dispatch({ type: "liveTurnReceived", conversation: id, requestId, turn }))
         .catch((err: unknown) =>

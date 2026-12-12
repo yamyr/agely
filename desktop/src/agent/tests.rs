@@ -110,6 +110,26 @@ fn parses_a_valid_turn() {
 }
 
 #[test]
+fn offline_fixture_matches_the_turn_contract_through_completion() {
+    let scratch = super::run::Scratch::new().unwrap();
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../scripts/fixtures/codex-gpui.py");
+    let output = scratch.path().join("turn.json");
+    for mode in ["ready", "done"] {
+        std::fs::write(scratch.path().join("mode"), mode).unwrap();
+        let status = std::process::Command::new(&fixture)
+            .env("AGELY_QA_DIR", scratch.path())
+            .arg("-o")
+            .arg(&output)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let raw = std::fs::read_to_string(&output).unwrap();
+        let turn = parse_turn(&raw, 1, 5).expect("the offline CLI should produce a valid turn");
+        assert_eq!(turn.done, mode == "done");
+    }
+}
+
+#[test]
 fn rejects_the_wrong_number_of_options() {
     for options in [r#"["a","b"]"#, r#"["a","b","c","d"]"#, r#"["a","","c"]"#] {
         let raw = format!(r#"{{"message":"Hi","options":{options},"done":false}}"#);

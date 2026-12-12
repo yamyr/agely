@@ -93,6 +93,12 @@ Each model probe has a 45-second timeout and each conversation turn has a 60-sec
 After a failed turn, choose **Try again** or **Use the scripted conversation**. After replying,
 you can also choose **Finish conversation** when no turn is pending.
 
+If you go Back while waiting, Agely ignores the late response. Return to the conversation
+and choose **Try again** to ask for an answer to your last reply. Your reply stays in the
+transcript once. You can also finish or switch to the scripted conversation. A completed
+conversation stays available when you go Back. Starting the interview again from Margaret's
+profile clears the old interview.
+
 ## Turning it off
 
 Select **Turn live agent off** on the start screen. To launch with scripted conversations and
@@ -141,9 +147,13 @@ it at the start of each turn:
 | --- | --- |
 | `ready` | A labelled response and three suggested replies. This is the default. |
 | `error` | A failed turn, with retry and scripted fallback. |
+| `done` | A closing message that finishes the conversation and allows Next. |
 | `delay` | A reply delayed three seconds, allowing restart or language change while it is pending. |
 
-Check that restarting or confirming a language change discards a late reply. After testing,
+With `delay` selected, send a reply and go Back before the answer arrives. Return to the
+conversation and check that the answer stays hidden. Select `done` and choose **Try again**.
+Check that only one copy of your reply appears before the closing message. Also check that
+restarting or confirming a language change discards a late reply. After testing,
 quit the app and remove the disposable directory. No fixture step needs speakers or a microphone.
 
 The authenticated test is separate and opt-in. It uses the installed, signed-in Codex CLI and

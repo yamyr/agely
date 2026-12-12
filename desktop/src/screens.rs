@@ -7,6 +7,7 @@ use gpui::{AnyElement, Context, SharedString};
 use crate::agent::{Speaker as AgentSpeaker, StatusState};
 use crate::app::{Agely, UiAction};
 use crate::i18n::parse_dollars;
+use crate::live::Phase;
 use crate::model::{
     Action, CompetencySource, MatchResult, NotMatchedReason, Proposal, SessionStatus, Speaker,
     WorkflowStatus, validate_proposal,
@@ -287,18 +288,13 @@ impl Agely {
         agent_name: String,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let conversation = self.live[index].clone();
-        let person = if index == 1 { "Dev" } else { "Margaret" };
-        let pending = conversation.pending.is_some();
-        let can_reply = !pending
-            && !conversation.ended
-            && conversation.error.is_none()
-            && !conversation.lines.is_empty();
+        let conversation = &self.live[index];
+        let person = Self::live_person(index);
         let mut children = vec![muted(
             "live-conversation-label",
             self.t("Live agent (Codex)"),
         )];
-        for (position, turn) in conversation.lines.iter().enumerate() {
+        for (position, turn) in conversation.lines().iter().enumerate() {
             let speaker = if turn.speaker == AgentSpeaker::Agent {
                 agent_name.clone()
             } else {
@@ -312,11 +308,8 @@ impl Agely {
                 ],
             ));
         }
-        if conversation.lines.is_empty()
-            && !pending
-            && conversation.error.is_none()
-            && !conversation.ended
-        {
+        let can_finish = conversation.can_finish();
+        if matches!(conversation.phase(), Phase::Start) {
             children.push(self.button(
                 "start-live-conversation",
                 self.t("Start the conversation"),
@@ -326,26 +319,28 @@ impl Agely {
                 cx,
             ));
         }
-        if pending {
+        if matches!(conversation.phase(), Phase::Pending(_)) {
             children.push(notice(
                 "live-thinking",
                 self.t("The agent is thinking…"),
                 false,
             ));
         }
-        if let Some(error) = &conversation.error {
+        if let Phase::Failed(error) = conversation.phase() {
             children.push(notice(
                 "live-error",
                 self.t("The agent could not reply. Try again, or use the scripted conversation."),
                 true,
             ));
             children.push(copy("live-error-detail", error.clone()));
+        }
+        if matches!(conversation.phase(), Phase::Failed(_) | Phase::Interrupted) {
             children.push(row(vec![
                 self.button(
                     "retry-live-conversation",
                     self.t("Try again"),
                     UiAction::StartLive(index),
-                    !conversation.ended,
+                    true,
                     false,
                     cx,
                 ),
@@ -359,14 +354,14 @@ impl Agely {
                 ),
             ]));
         }
-        if can_reply {
-            if !conversation.options.is_empty() {
+        let finished = matches!(conversation.phase(), Phase::Finished);
+        if let Phase::Reply(options) = conversation.phase() {
+            if !options.is_empty() {
                 children.push(copy(
                     "reply-options-label",
                     self.message("{0} can say", &[person.into()]),
                 ));
-                let options = conversation
-                    .options
+                let options = options
                     .iter()
                     .enumerate()
                     .map(|(position, option)| {
@@ -402,7 +397,7 @@ impl Agely {
                 cx,
             ));
         }
-        if conversation.can_finish() {
+        if can_finish {
             children.push(self.button(
                 "finish-live-conversation",
                 self.t("Finish conversation"),
@@ -412,7 +407,7 @@ impl Agely {
                 cx,
             ));
         }
-        if conversation.ended {
+        if finished {
             children.push(notice(
                 "live-conversation-finished",
                 self.t("Conversation finished."),
@@ -423,7 +418,7 @@ impl Agely {
     }
 
     fn scripted_draft(&self, index: usize) -> Option<AnyElement> {
-        (!self.live[index].scripted && !self.live[index].lines.is_empty()).then(|| {
+        (!matches!(self.live[index].phase(), Phase::Scripted) && !self.live[index].lines().is_empty()).then(|| {
             notice("scripted-draft-disclosure", self.t("This is the scripted draft. Drafting it from the live conversation comes later."), false)
         })
     }

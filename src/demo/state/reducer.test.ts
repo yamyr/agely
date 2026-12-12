@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scriptedServices } from "../services/scripted";
 import { CHAPTERS, STEPS } from "./steps";
-import { type DemoAction, type DemoState, canAdvance, createReducer, initialState, stepInfo } from "./reducer";
+import { type DemoAction, type DemoState, blockedReason, canAdvance, createReducer, initialState, stepInfo } from "./reducer";
 
 const NOW = new Date(2026, 10, 11, 15, 0, 0);
 const reduce = createReducer(scriptedServices);
@@ -335,14 +335,18 @@ describe("002: live conversations", () => {
 
   it("gates a live conversation step on the live conversation ending", () => {
     let state = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    expect(blockedReason(state)).toBe("The agent is thinking…");
     const id = state.live.conversations.interview.pending?.requestId ?? -1;
     state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId: id, turn: TURN });
     expect(canAdvance(state)).toBe(false);
+    expect(blockedReason(state)).toBe("Waiting for Margaret to answer");
     state = run(state, { type: "liveReply", conversation: "interview", text: "I ran procurement." });
     expect(state.live.conversations.interview.pending).not.toBeNull();
     const second = state.live.conversations.interview.pending?.requestId ?? -1;
     state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId: second, turn: TURN });
+    expect(blockedReason(state)).toBe("Finish conversation");
     state = run(state, { type: "liveFinish", conversation: "interview" });
+    expect(blockedReason(state)).toBeNull();
     expect(canAdvance(state)).toBe(true);
     expect(stepInfo(run(state, { type: "next" })).id).toBe("profile");
   });
@@ -371,6 +375,73 @@ describe("002: live conversations", () => {
     expect(restarted.live.enabled).toBe(true);
     expect(restarted.live.conversations.interview).toMatchObject({ lines: [], pending: null });
     expect(restarted.live.nextRequestId).toBeGreaterThan(1);
+  });
+
+  it.each(["completed", "fallback", "pending"] as const)("redoes a %s live interview without resetting other conversations", (phase) => {
+    let state = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    const oldId = state.live.conversations.interview.pending!.requestId;
+    if (phase === "completed") state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId: oldId, turn: { ...TURN, done: true } });
+    if (phase === "fallback") state = revealAll(run(state, { type: "liveUseScripted", conversation: "interview" }));
+    state = run(state, { type: "liveRequest", conversation: "brief" }, { type: "liveRequest", conversation: "debrief" });
+    const redone = run(state, { type: "redoInterview" });
+    expect(redone.live.conversations.interview).toEqual({ mode: "live", lines: [], options: [], pending: null, ended: false, error: null });
+    expect(redone.live.conversations.brief).toBe(state.live.conversations.brief);
+    expect(redone.live.conversations.debrief).toBe(state.live.conversations.debrief);
+    expect(redone.live.nextRequestId).toBe(state.live.nextRequestId);
+    expect(redone.conversations.interview.shown).toBe(0);
+    expect(canAdvance(redone)).toBe(false);
+    const reopened = run(redone, { type: "liveRequest", conversation: "interview" });
+    expect(reopened.live.conversations.interview.pending!.requestId).toBeGreaterThan(oldId);
+    expect(run(reopened, { type: "liveTurnReceived", conversation: "interview", requestId: oldId, turn: TURN })).toBe(reopened);
+    expect(run(reopened, { type: "liveTurnFailed", conversation: "interview", requestId: oldId, message: "late failure" })).toBe(reopened);
+  });
+
+  it.each(["back", "disable"] as const)("discards pending replies on %s, preserving the submitted line for retry", (action) => {
+    let state = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    const openingId = state.live.conversations.interview.pending!.requestId;
+    state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId: openingId, turn: TURN }, { type: "liveReply", conversation: "interview", text: "My career" });
+    const requestId = state.live.conversations.interview.pending!.requestId;
+    const changed = run(state, action === "back" ? { type: "back" } : { type: "setLiveEnabled", enabled: false });
+    expect(changed.live.conversations.interview).toMatchObject({ lines: state.live.conversations.interview.lines, pending: null, error: null });
+    expect(run(changed, { type: "liveTurnReceived", conversation: "interview", requestId, turn: TURN })).toBe(changed);
+    expect(run(changed, { type: "liveTurnFailed", conversation: "interview", requestId, message: "late failure" })).toBe(changed);
+    const resumed = run(changed, { type: "setLiveEnabled", enabled: true }, { type: "next" });
+    expect(blockedReason(resumed)).toBe("Try again");
+    expect(run(resumed, { type: "liveReply", conversation: "interview", text: "Duplicate reply" })).toBe(resumed);
+    const retry = run(resumed, { type: "liveRequest", conversation: "interview" });
+    expect(retry.live.conversations.interview.lines).toEqual(state.live.conversations.interview.lines);
+    expect(retry.live.conversations.interview.pending!.requestId).toBeGreaterThan(requestId);
+  });
+
+  it("does not request or reply when live mode is disabled or the conversation is scripted", () => {
+    for (const state of [initialState(NOW), run(onInterview(), { type: "liveUseScripted", conversation: "interview" })]) {
+      expect(run(state, { type: "liveRequest", conversation: "interview" })).toBe(state);
+      expect(run(state, { type: "liveReply", conversation: "interview", text: "Unexpected" })).toBe(state);
+    }
+  });
+
+  it("does not request another agent turn before the person answers the current question", () => {
+    let state = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    const requestId = state.live.conversations.interview.pending!.requestId;
+    state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId, turn: TURN });
+    expect(run(state, { type: "liveRequest", conversation: "interview" })).toBe(state);
+    expect(state.live.nextRequestId).toBe(requestId + 1);
+  });
+
+  it("keeps a completed transcript when navigating back", () => {
+    let state = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    const requestId = state.live.conversations.interview.pending!.requestId;
+    state = run(state, { type: "liveTurnReceived", conversation: "interview", requestId, turn: { ...TURN, done: true } }, { type: "next" });
+    expect(run(state, { type: "back" }).live.conversations.interview).toBe(state.live.conversations.interview);
+  });
+
+  it.each(["restart", "jumpTo", "liveUseScripted"] as const)("ignores late success and failure after %s", (type) => {
+    const pending = run(onInterview(), { type: "liveRequest", conversation: "interview" });
+    const requestId = pending.live.conversations.interview.pending!.requestId;
+    const changed = run(pending, type === "jumpTo" ? { type, chapter: "Debrief" } : type === "liveUseScripted" ? { type, conversation: "interview" } : { type });
+    expect(run(changed, { type: "liveTurnReceived", conversation: "interview", requestId, turn: TURN })).toBe(changed);
+    expect(run(changed, { type: "liveTurnFailed", conversation: "interview", requestId, message: "late failure" })).toBe(changed);
+    expect(changed.live.nextRequestId).toBeGreaterThan(requestId);
   });
 
   it("puts earlier conversations in scripted mode when jumping in live mode", () => {

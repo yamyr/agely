@@ -22,7 +22,8 @@ import { DEBRIEF_TURNS, PROPOSED_WORKFLOW } from "../script/debrief";
 import { BRIEF_TURNS, DEV_BRIEF } from "../script/dev";
 import { OTHER_EXPERTS } from "../script/experts";
 import { INTERVIEW_TURNS, MARGARET_DRAFT, PRICE_REPLIES, PRICE_SUGGESTION, PROFILE_REPLIES } from "../script/margaret";
-import { emptyLive, failTurn, finish, receiveTurn, reply, requestTurn, useScripted } from "../live/state";
+import { BRIEFS } from "../live/briefs";
+import { canFinish, emptyLive, failTurn, finish, isInterrupted, receiveTurn, reply, requestTurn, useScripted } from "../live/state";
 import type { AgentTurn, LiveConversation } from "../live/types";
 import type { DemoServices, MeetingLink, PaymentHold } from "../services/types";
 import { sessionStart } from "./dates";
@@ -225,7 +226,17 @@ const BLOCKED_REASONS: Readonly<Record<StepId, string>> = {
 export function blockedReason(state: DemoState): string | null {
   if (canAdvance(state)) return null;
   const step = STEPS[state.step];
-  return step === undefined ? null : createTranslator(state.locale)(BLOCKED_REASONS[step.id]);
+  if (step === undefined) return null;
+  const t = createTranslator(state.locale);
+  const id = step.conversation;
+  if (id !== undefined && isLiveActive(state, id)) {
+    const conversation = state.live.conversations[id];
+    if (conversation.error !== null || isInterrupted(conversation)) return t("Try again");
+    if (conversation.pending !== null || conversation.lines.length === 0) return t("The agent is thinking…");
+    if (canFinish(conversation)) return t("Finish conversation");
+    return t("Waiting for {0} to answer", BRIEFS[id].replyAs);
+  }
+  return t(BLOCKED_REASONS[step.id]);
 }
 
 export function stepInfo(state: DemoState) {
@@ -267,6 +278,16 @@ function withLive(state: DemoState, id: ConversationId, c: LiveConversation, nex
   return { ...state, live: { ...state.live, nextRequestId, conversations: { ...state.live.conversations, [id]: c } } };
 }
 
+/** FR-016: navigation discards work, while keeping completed turns available on return. */
+function discardPending(state: DemoState): DemoState {
+  let next = state;
+  for (const id of ["interview", "brief", "debrief"] as const) {
+    const c = next.live.conversations[id];
+    if (c.pending !== null) next = withLive(next, id, { ...c, pending: null });
+  }
+  return next;
+}
+
 function error(state: DemoState, text: string): DemoState {
   return { ...state, notice: { kind: "error", text } };
 }
@@ -298,7 +319,7 @@ export function createReducer(services: DemoServices) {
 
       case "back":
         if (state.step === 0) return state;
-        return { ...state, step: state.step - 1, notice: null };
+        return { ...discardPending(state), step: state.step - 1, notice: null };
 
       case "restart":
         return { ...initialState(state.now, state.locale), live: freshLive(state.live.enabled, state.live.nextRequestId) };
@@ -375,6 +396,7 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           step: stepIndexOf("interview"),
+          live: { ...state.live, conversations: { ...state.live.conversations, interview: emptyLive("live") } },
           conversations: { ...state.conversations, interview: fresh.conversations.interview },
           margaret: fresh.margaret,
           exchanges: fresh.exchanges,
@@ -490,6 +512,7 @@ export function createReducer(services: DemoServices) {
       case "setLiveEnabled": {
         if (state.live.enabled === action.enabled) return state;
         let next: DemoState = { ...state, live: { ...state.live, enabled: action.enabled } };
+        if (!action.enabled) next = discardPending(next);
         if (action.enabled) {
           // A conversation the presenter already started from the script stays scripted.
           for (const id of ["interview", "brief", "debrief"] as const) {
@@ -501,8 +524,10 @@ export function createReducer(services: DemoServices) {
       }
 
       case "liveRequest": {
+        if (!isLiveActive(state, action.conversation)) return state;
         const c = state.live.conversations[action.conversation];
-        if (c.pending !== null || c.ended || c.mode !== "live") return state;
+        if (c.pending !== null || c.ended) return state;
+        if (c.lines.length > 0 && c.error === null && !isInterrupted(c)) return state;
         const id = state.live.nextRequestId;
         return withLive(state, action.conversation, requestTurn(c, id), id + 1);
       }
@@ -520,6 +545,7 @@ export function createReducer(services: DemoServices) {
       }
 
       case "liveReply": {
+        if (!isLiveActive(state, action.conversation)) return state;
         const id = state.live.nextRequestId;
         const next = reply(state.live.conversations[action.conversation], action.text, id);
         return next === null ? state : withLive(state, action.conversation, next, id + 1);

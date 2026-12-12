@@ -448,10 +448,71 @@ fn chapter_replay_preserves_scripted_conversations_when_going_back(cx: &mut Test
 }
 
 #[gpui::test]
+fn back_discards_the_pending_opening_even_after_reentry(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 1);
+    app.update_in(cx, |app, window, cx| {
+        app.status = Some(ready());
+        assert!(app.live[0].request(11));
+        app.handle(UiAction::Domain(Action::Back), window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert!(app.live[0].request(12));
+        app.live[0].fail(11, "Stale failure".into());
+        app.live[0].receive(11, live_answer(true));
+        assert!(app.live[0].lines().is_empty());
+        assert!(!app.can_advance());
+        app.live[0].receive(12, live_answer(false));
+        assert_eq!(app.live[0].lines().len(), 1);
+        assert_eq!(app.advance_hint(), "Waiting for Margaret to answer");
+    });
+}
+
+fn live_answer(done: bool) -> crate::agent::AgentTurn {
+    crate::agent::AgentTurn {
+        message: "What did you do?".into(),
+        options: vec!["Procurement".into(), "Sales".into(), "Other".into()],
+        done,
+    }
+}
+
+#[gpui::test]
+fn interrupted_reply_can_be_retried_without_resending_the_line(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 1);
+    app.update_in(cx, |app, window, cx| {
+        app.status = Some(ready());
+        assert!(app.live[0].request(1));
+        app.live[0].receive(1, live_answer(false));
+        assert!(app.live[0].reply("Procurement", 2));
+        app.handle(UiAction::Domain(Action::Back), window, cx);
+        app.live[0].receive(2, live_answer(true));
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.live[0].lines().len(), 2);
+        assert!(!app.can_advance());
+        assert!(app.live[0].can_finish());
+        assert_eq!(app.advance_hint(), "Try again");
+        assert!(!app.live[0].reply("Duplicate", 3));
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("retry-live-conversation").is_some());
+    assert!(cx.debug_bounds("live-scripted-fallback").is_some());
+    assert!(cx.debug_bounds("send-live-reply").is_none());
+    app.update_in(cx, |app, window, cx| {
+        assert!(app.live[0].request(4));
+        app.live[0].receive(4, live_answer(true));
+        assert!(app.can_advance());
+        app.handle(UiAction::Domain(Action::Back), window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.live[0].lines().len(), 3);
+        assert!(app.can_advance());
+    });
+}
+
+#[gpui::test]
 fn finishing_a_failed_live_reply_unblocks_next(cx: &mut TestAppContext) {
     let (app, cx) = setup(cx, 1);
     app.update_in(cx, |app, window, cx| {
         app.status = Some(ready());
+        assert!(app.live[0].request(0));
+        app.live[0].receive(0, live_answer(false));
         assert!(app.live[0].reply("Procurement", 1));
         app.live[0].fail(1, "Unavailable".into());
         assert!(!app.can_advance());
