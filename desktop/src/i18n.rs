@@ -369,22 +369,32 @@ impl I18n {
 }
 
 fn resolve_locale(input: &str) -> &'static str {
+    supported_locale(input).unwrap_or("en")
+}
+
+fn supported_locale(input: &str) -> Option<&'static str> {
     let normalized = input
         .trim()
-        .split('.')
+        .split(['.', '@'])
         .next()
         .unwrap_or_default()
         .replace('_', "-")
         .to_ascii_lowercase();
     let mut parts = normalized.split('-');
-    let language = parts.next().unwrap_or_default();
-    if language == "zh" {
-        if parts.any(|part| matches!(part, "hant" | "tw" | "hk" | "mo")) {
-            return "en";
-        }
-        return "zh-Hans";
-    }
-    match language {
+    Some(match parts.next()? {
+        "en" | "c" | "posix" => "en",
+        // As in site/i18n/core.js, an explicit script wins. Only the first
+        // subtag can be the script or, without a script, the region.
+        "zh" => match parts.next() {
+            Some("hans") => "zh-Hans",
+            Some("tw" | "hk" | "mo") => return None,
+            Some(script)
+                if script.len() == 4 && script.bytes().all(|b| b.is_ascii_alphabetic()) =>
+            {
+                return None;
+            }
+            _ => "zh-Hans",
+        },
         "fr" => "fr",
         "es" => "es",
         "de" => "de",
@@ -397,12 +407,12 @@ fn resolve_locale(input: &str) -> &'static str {
         "ro" => "ro",
         "no" | "nb" => "nb",
         "fi" => "fi",
-        "id" => "id",
+        "in" | "id" => "id",
         "fil" | "tl" => "tl",
         "ta" => "ta",
         "hi" => "hi",
-        _ => "en",
-    }
+        _ => return None,
+    })
 }
 
 fn preference_path() -> Option<PathBuf> {
@@ -411,22 +421,38 @@ fn preference_path() -> Option<PathBuf> {
 }
 
 pub fn load_locale() -> String {
-    if let Ok(locale) = std::env::var("AGELY_LOCALE") {
-        return resolve_locale(&locale).to_owned();
-    }
-    if let Some(path) = preference_path()
-        && let Ok(text) = std::fs::read_to_string(path)
-        && let Ok(Value::Object(values)) = serde_json::from_str::<Value>(&text)
-        && let Some(Value::String(locale)) = values.get("locale")
+    startup_locale(
+        |key| std::env::var(key).ok(),
+        || {
+            let text = std::fs::read_to_string(preference_path()?).ok()?;
+            let saved: Value = serde_json::from_str(&text).ok()?;
+            Some(saved.get("locale")?.as_str()?.to_owned())
+        },
+    )
+    .to_owned()
+}
+
+fn startup_locale(
+    env: impl Fn(&str) -> Option<String>,
+    saved: impl FnOnce() -> Option<String>,
+) -> &'static str {
+    if let Some(locale) = env("AGELY_LOCALE")
+        .as_deref()
+        .and_then(supported_locale)
+        .or_else(|| saved().as_deref().and_then(supported_locale))
     {
-        return resolve_locale(locale).to_owned();
+        return locale;
     }
+    // These variables override one another. An empty setting has no effect,
+    // but an explicit LC_ALL must still win even if its script is unsupported.
     for key in ["LC_ALL", "LC_MESSAGES", "LANG"] {
-        if let Ok(locale) = std::env::var(key) {
-            return resolve_locale(&locale).to_owned();
+        if let Some(locale) = env(key)
+            && !locale.trim().is_empty()
+        {
+            return resolve_locale(&locale);
         }
     }
-    "en".to_owned()
+    "en"
 }
 
 /// Persist only the chosen language. A failed save must not block the current language change.
@@ -622,6 +648,95 @@ mod tests {
         }
         for value in ["", "1,000", "60.0", "-1", "$ 60", "60 dollars"] {
             assert_eq!(parse_dollars(value), None);
+        }
+    }
+
+    #[test]
+    fn chinese_script_takes_precedence_over_region() {
+        for tag in [
+            "zh-Hans-TW",
+            "ZH-hans-hk",
+            " zh_Hans_MO.UTF-8 ",
+            "zh-CN",
+            "zh",
+        ] {
+            assert_eq!(resolve_locale(tag), "zh-Hans", "{tag}");
+        }
+        for tag in [
+            "zh-Hant-CN",
+            "zh_Hant_SG.UTF-8",
+            "zh-Latn",
+            "zh-TW",
+            "zh-HK",
+            "zh-MO",
+            "zh_TW@calendar=gregorian",
+        ] {
+            assert_eq!(resolve_locale(tag), "en", "{tag}");
+        }
+    }
+
+    #[test]
+    fn extension_and_private_use_subtags_do_not_change_the_script() {
+        for tag in [
+            "zh-CN-x-hant",
+            "zh-Hans-CN-x-tw",
+            "zh-x-hk",
+            "zh-Hans-TW-u-nu-latn",
+        ] {
+            assert_eq!(resolve_locale(tag), "zh-Hans", "{tag}");
+        }
+        assert_eq!(resolve_locale("zh-TW-x-hans"), "en");
+    }
+
+    #[test]
+    fn startup_prefers_supported_choices_and_skips_empty_settings() {
+        let choose = |explicit: &str, saved: &str| {
+            startup_locale(
+                |key| match key {
+                    "AGELY_LOCALE" => Some(explicit.into()),
+                    "LC_ALL" => Some(String::new()),
+                    "LC_MESSAGES" => Some("ta_IN.UTF-8".into()),
+                    "LANG" => Some("fr_CA.UTF-8".into()),
+                    _ => None,
+                },
+                || Some(saved.into()),
+            )
+        };
+        assert_eq!(choose("en-GB", "ja"), "en");
+        assert_eq!(choose("zh-Hans-HK", "ja"), "zh-Hans");
+        assert_eq!(choose("  ", "ja"), "ja");
+        assert_eq!(choose("zh-Hant-TW", "ja"), "ja");
+        assert_eq!(choose("", "en"), "en");
+        assert_eq!(choose("", "xx"), "ta");
+        assert_eq!(choose("", "  "), "ta");
+    }
+
+    #[test]
+    fn system_language_uses_the_first_nonempty_setting() {
+        for (all, expected) in [("C.UTF-8", "en"), ("zh-Hant", "en"), ("  ", "fr")] {
+            let env = |key: &str| match key {
+                "LC_ALL" => Some(all.into()),
+                "LANG" => Some("fr_CA.UTF-8".into()),
+                _ => None,
+            };
+            assert_eq!(startup_locale(env, || None), expected);
+        }
+        assert_eq!(startup_locale(|_| None, || None), "en");
+    }
+
+    #[test]
+    fn regional_aliases_reach_the_ui_and_conversation_in_the_same_language() {
+        let ui = I18n::new("in_ID.UTF-8").unwrap();
+        assert_eq!(ui.agent_locale(), Locale::Indonesian);
+        for (tag, expected) in [
+            ("in-ID", Locale::Indonesian),
+            ("no_NO.UTF-8", Locale::NorwegianBokmal),
+            ("fil-PH", Locale::Tagalog),
+            ("zh_Hans_TW.UTF-8", Locale::SimplifiedChinese),
+        ] {
+            let localized = ui.with_locale(tag);
+            assert_eq!(localized.locale(), expected.id());
+            assert_eq!(localized.live_brief("interview").unwrap().locale, expected);
         }
     }
 
