@@ -25,8 +25,27 @@ export function localMinuteToInstant(value: string): string | null {
   return localAsUtc.toJSON() === `${value}:00.000Z` ? date.toISOString() : null;
 }
 
+export interface SessionInterval {
+  readonly startMs: number;
+  readonly endMs: number;
+}
+
+// A saved instant must have a zone. Never interpret it in the next viewer's local time.
+const INSTANT = /^((?:\d{4}|[+-]\d{6})-\d{2}-\d{2})T(?:[01]\d|2[0-3]):\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+/** Validate both endpoints before a hold. Each unit is 15 elapsed minutes, including across DST. */
+export function sessionInterval(startsAt: string, units: number): SessionInterval | null {
+  if (typeof startsAt !== "string" || !Number.isSafeInteger(units) || units < 1) return null;
+  const day = INSTANT.exec(startsAt)?.[1];
+  // Date can normalize February 30 into March. Check the supplied day before applying its offset.
+  if (!day || new Date(day).toJSON()?.split("T")[0] !== day) return null;
+  const startMs = Date.parse(startsAt);
+  const endMs = new Date(startMs + units * 15 * 60_000).getTime();
+  return Number.isFinite(endMs) ? { startMs, endMs } : null;
+}
+
 /** "Thursday 19 November at 10:00 EST": the viewer's own time zone, named so nobody has to guess. */
-export function formatWhen(instant: string, locale: Locale = "en"): string {
+export function formatWhen(instant: string | number, locale: Locale = "en"): string {
   return formatDate(new Date(instant), locale, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 }
 

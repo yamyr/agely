@@ -163,15 +163,19 @@ test("a pasted price must have an exact total before the buyer can send it", asy
   expect(errors).toEqual([]);
 });
 
+// Simulate a proposal saved by an older build without changing the current user's account.
+async function changeSavedTerms(page: Page, change: { pricePerUnit: number } | { startsAt: string }): Promise<void> {
+  await page.evaluate((change) => {
+    const key = "agely.product.v1";
+    const saved = JSON.parse(localStorage.getItem(key)!) as { proposal: Record<string, object> };
+    for (const proposal of Object.values(saved.proposal)) Object.assign(proposal, change);
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, change);
+}
+
 test("an unrepresentable saved total can be withdrawn or declined but never accepted", async ({ page }) => {
   await propose(page);
-  // Simulate a proposal left by an older browser build. No external services are involved.
-  await page.evaluate(() => {
-    const key = "agely.product.v1";
-    const saved = JSON.parse(localStorage.getItem(key)!) as { proposal: Record<string, { pricePerUnit: number }> };
-    for (const proposal of Object.values(saved.proposal)) proposal.pricePerUnit = Number.MAX_SAFE_INTEGER;
-    localStorage.setItem(key, JSON.stringify(saved));
-  });
+  await changeSavedTerms(page, { pricePerUnit: Number.MAX_SAFE_INTEGER });
   await page.reload();
   await expect(page.getByText("This proposal could not be accepted.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Withdraw my proposal" })).toBeEnabled();
@@ -185,6 +189,33 @@ test("an unrepresentable saved total can be withdrawn or declined but never acce
   expect(await savedCount(page, "session")).toBe(0);
   expect(await paymentCount(page)).toBe(0);
 });
+
+for (const side of ["buyer", "expert"] as const) {
+  test(`a saved proposal with an invalid time still lets the ${side} ${side === "buyer" ? "withdraw" : "decline"} it`, async ({ page }) => {
+    await propose(page);
+    await changeSavedTerms(page, { startsAt: "not-a-date" });
+    if (side === "expert") {
+      await productSignOut(page);
+      await productSignIn(page, "seed-ruth@example.com");
+      await page.getByRole("link", { name: "Open my inbox" }).click();
+    } else {
+      await page.reload();
+    }
+
+    await expect(page.getByText("This proposal could not be accepted.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(0);
+    await productAudit(page, `invalid proposal time for ${side}`);
+    if (side === "expert") {
+      await page.getByRole("button", { name: "Decline" }).press("Enter");
+      await expect(page.getByText("You have no proposals waiting.")).toBeVisible();
+    } else {
+      await page.getByRole("button", { name: "Withdraw my proposal" }).press("Enter");
+      await expect(page.getByRole("button", { name: "Send my proposal" })).toBeVisible();
+    }
+    expect(await savedCount(page, "session")).toBe(0);
+    expect(await paymentCount(page)).toBe(0);
+  });
+}
 
 test("a buyer can replace a custom time with a suggested time", async ({ page }) => {
   await page.getByRole("link", { name: "Propose a session" }).click();

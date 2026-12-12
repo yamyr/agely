@@ -117,7 +117,7 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     return (
       <div>
         <h2 ref={heading} tabIndex={-1}>{t("Waiting for {0} to answer", expertName)}</h2>
-        {last.totalCents === null ? (
+        {last.totalCents === null || last.startMs === null ? (
           <p className="notice notice--error" role="alert">{t("This proposal could not be accepted.")}</p>
         ) : (
           <p className="lead">
@@ -125,7 +125,7 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
               lengthText(last.proposal.units, locale),
               formatUsd(last.proposal.pricePerUnit, locale),
               formatCents(last.totalCents, locale),
-              formatWhen(last.proposal.startsAt, locale))}
+              formatWhen(last.startMs, locale))}
           </p>
         )}
         <p className="notice notice--info">{t("Nothing is booked or charged until {0} accepts. They will see your proposal the next time they open Agely; nothing is sent to them.", expertName)}</p>

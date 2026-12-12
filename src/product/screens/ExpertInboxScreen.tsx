@@ -98,17 +98,17 @@ export function ExpertInboxScreen({ ctx, account, go }: ScreenProps) {
             {waiting.map((view) => (
               <div className="card" key={view.proposal.id}>
                 <h3>{view.buyerName ?? t("Deleted account")}</h3>
-                {view.totalCents === null ? (
+                {view.totalCents === null || view.startMs === null ? (
                   <p className="notice notice--error">{t("This proposal could not be accepted.")}</p>
                 ) : (
                   <p>
                     {t("{0} at {1} per 15 minutes, {2} in total.", lengthText(view.proposal.units, locale), formatUsd(view.proposal.pricePerUnit, locale), formatCents(view.totalCents, locale))}
                   </p>
                 )}
-                <p>{formatWhen(view.proposal.startsAt, locale)}</p>
+                {view.startMs !== null && <p>{formatWhen(view.startMs, locale)}</p>}
                 <p className="muted">{t("Their problem: {0}", view.problem)}</p>
                 <div className="actions">
-                  {view.totalCents !== null && (
+                  {view.totalCents !== null && view.startMs !== null && (
                     <button type="button" className="primary" aria-disabled={pending} aria-busy={pending} onClick={() => void onAccept(view.proposal.id)}>
                       {t("Accept")}
                     </button>

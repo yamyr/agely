@@ -90,6 +90,20 @@ describe("proposing a session", () => {
     expect(await world.ctx.ports.store.list("proposal")).toEqual([]);
   });
 
+  it("validates both session times before saving a proposal or changing the buyer's name", async () => {
+    const world = testWorld();
+    await ruth(world);
+    const briefId = await samMatched(world);
+    const put = vi.spyOn(world.ctx.ports.store, "put");
+    const input = { units: 2, pricePerUnit: 75, buyerName: "Sam" };
+    for (const startsAt of ["2027-02-30T10:00:00Z", "+275760-09-13T00:00:00.000Z"]) {
+      expect(await sendProposal(world.ctx, briefId, { ...input, startsAt })).toEqual({ ok: false, error: "time-in-past" });
+    }
+    expect(put).not.toHaveBeenCalled();
+    const sent = await sendProposal(world.ctx, briefId, { ...input, startsAt: "2028-03-01T00:15:00+08:00" });
+    expect(sent).toMatchObject({ ok: true, value: { startsAt: "2028-02-29T16:15:00.000Z" } });
+  });
+
   it("checks the cent total before saving the buyer name or proposal", async () => {
     const world = testWorld();
     const ruthId = await ruth(world);
@@ -128,6 +142,45 @@ describe("proposing a session", () => {
 });
 
 describe("answering a proposal", () => {
+  it.each(["not-a-date", "2027-02-30T10:00:00Z", "+275760-09-13T00:00:00.000Z"])(
+    "keeps a bad saved time (%s) recoverable without placing a hold",
+    async (startsAt) => {
+      const world = testWorld();
+      const { proposalId } = await proposed(world);
+      const { store, payments, meetings } = world.ctx.ports;
+      const saved = await store.get("proposal", proposalId);
+      if (!saved) throw new Error("missing proposal");
+      await store.put("proposal", { ...saved, startsAt });
+      await asRuth(world);
+      const hold = vi.spyOn(payments, "hold");
+      const createLink = vi.spyOn(meetings, "createLink");
+      expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "time-in-past" });
+      expect(hold).not.toHaveBeenCalled();
+      expect(createLink).not.toHaveBeenCalled();
+      expect(await store.list("session")).toEqual([]);
+      expect(await myProposals(world.ctx)).toMatchObject({ ok: true, value: [{ startMs: null, proposal: { state: "waiting" } }] });
+      expect(await declineProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+    },
+  );
+
+  it("keeps impossible and adjacent proposals separate from the accepted interval", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    const { store } = world.ctx.ports;
+    const saved = await store.get("proposal", proposalId);
+    if (!saved) throw new Error("missing proposal");
+    // February 30 would roll forward to March 2 if parsed without checking the calendar.
+    await store.put("proposal", { ...saved, startsAt: "2027-03-02T11:00:00+01:00" });
+    await store.put("proposal", { ...saved, id: "invalid", startsAt: "2027-02-30T10:00:00Z" });
+    await store.put("proposal", { ...saved, id: "adjacent", startsAt: "2027-03-02T10:30:00Z" });
+    await asRuth(world);
+    expect(await acceptProposal(world.ctx, proposalId)).toMatchObject({
+      ok: true, value: { session: { startsAt: "2027-03-02T10:00:00.000Z", endsAt: "2027-03-02T10:30:00.000Z" } },
+    });
+    expect(await store.get("proposal", "invalid")).toMatchObject({ state: "waiting" });
+    expect(await store.get("proposal", "adjacent")).toMatchObject({ state: "waiting" });
+  });
+
   it.each([
     { units: 2, pricePerUnit: largeRate },
     { units: 2, pricePerUnit: 75.5 },
@@ -262,6 +315,22 @@ describe("answering a proposal", () => {
 });
 
 describe("seeing proposals and sessions", () => {
+  it("orders by the actual instant and keeps unreadable dates last for withdrawal", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    const { store } = world.ctx.ports;
+    const saved = await store.get("proposal", proposalId);
+    if (!saved) throw new Error("missing proposal");
+    await store.put("proposal", { ...saved, startsAt: "not-a-date" });
+    await store.put("proposal", { ...saved, id: "earlier", startsAt: "2027-01-01T20:00:00+08:00" });
+    await store.put("proposal", { ...saved, id: "later", startsAt: "2027-01-01T13:00:00Z" });
+    const views = await myProposals(world.ctx);
+    if (!views.ok) throw new Error(views.error);
+    expect(views.value.map((item) => item.proposal.id)).toEqual(["later", "earlier", proposalId]);
+    expect(views.value[2]?.startMs).toBeNull();
+    expect(await withdrawProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+  });
+
   it("keeps an invalid stored price visible for withdrawal without showing a total", async () => {
     const world = testWorld();
     const { proposalId } = await proposed(world);
@@ -324,6 +393,53 @@ function gate() {
 
 // These overlap actual async boundaries: sequential retries cannot expose double bookings.
 describe("concurrent booking decisions", () => {
+  it("does not save a proposal that started during the open-proposal check", async () => {
+    const world = testWorld();
+    await ruth(world);
+    const briefId = await samMatched(world);
+    const { store } = world.ctx.ports;
+    const list = store.list;
+    vi.spyOn(store, "list").mockImplementation(async (kind, where) => {
+      const result = await list(kind, where);
+      if (kind === "proposal") world.advance(1);
+      return result;
+    });
+    const put = vi.spyOn(store, "put");
+    const input = { units: 2, pricePerUnit: 75, startsAt: at(world, 1), buyerName: "Sam" };
+    expect(await sendProposal(world.ctx, briefId, input)).toEqual({ ok: false, error: "time-in-past" });
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it("does not send a proposal that expired while saving the buyer's name", async () => {
+    const world = testWorld();
+    await ruth(world);
+    const briefId = await samMatched(world);
+    const { store } = world.ctx.ports;
+    const put = store.put;
+    vi.spyOn(store, "put").mockImplementation(async (kind, entity) => {
+      await put(kind, entity);
+      if (kind === "account") world.advance(1);
+    });
+    const input = { units: 2, pricePerUnit: 75, startsAt: at(world, 1), buyerName: "Sam" };
+    expect(await sendProposal(world.ctx, briefId, input)).toEqual({ ok: false, error: "time-in-past" });
+    expect(await store.list("proposal")).toEqual([]);
+  });
+
+  it("does not hold payment if the session began while checking the expert's calendar", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world, 1);
+    await asRuth(world);
+    const { store } = world.ctx.ports;
+    const list = store.list;
+    vi.spyOn(store, "list").mockImplementation(async (kind, where) => {
+      const result = await list(kind, where);
+      if (kind === "session") world.advance(1);
+      return result;
+    });
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "time-in-past" });
+    expect(heldPayments(world)).toBe(0);
+  });
+
   it("sends only one proposal for a brief", async () => {
     const world = testWorld();
     await ruth(world);

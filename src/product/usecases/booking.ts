@@ -1,6 +1,7 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
+import { type SessionInterval, sessionInterval } from "../model/times";
 import type { Account, Payment, Proposal, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
 import type { StorePort } from "../ports";
@@ -51,6 +52,8 @@ export interface ProposalView {
   readonly problem: string;
   /** A saved proposal with invalid terms can still be withdrawn or declined. */
   readonly totalCents: number | null;
+  /** Only display the proposed time if the whole session fits on the calendar. */
+  readonly startMs: number | null;
   /** The session, once the proposal has been accepted. */
   readonly sessionId: string | null;
 }
@@ -67,13 +70,16 @@ export interface SessionView {
   readonly phase: "upcoming" | "awaiting" | "held" | "cancelled";
 }
 
-const endOf = (proposal: Pick<Proposal, "startsAt" | "units">): number => new Date(proposal.startsAt).getTime() + proposal.units * 15 * 60_000;
-const overlaps = (a: Pick<Proposal, "startsAt" | "units">, b: Pick<Proposal, "startsAt" | "units">): boolean => new Date(a.startsAt).getTime() < endOf(b) && new Date(b.startsAt).getTime() < endOf(a);
+const overlaps = (a: SessionInterval, b: SessionInterval): boolean => a.startMs < b.endMs && b.startMs < a.endMs;
 
 const validLength = (units: number): boolean => Number.isInteger(units) && units >= 1 && units <= 8;
 
 function storedTotalCents(proposal: Proposal): number | null {
   return validLength(proposal.units) ? trySessionTotalCents(proposal.units, proposal.pricePerUnit) : null;
+}
+
+function storedInterval(proposal: Proposal): SessionInterval | null {
+  return validLength(proposal.units) ? sessionInterval(proposal.startsAt, proposal.units) : null;
 }
 
 /** The price range the two share right now, or null when they no longer meet. */
@@ -105,13 +111,16 @@ async function send(ctx: Context, briefId: string, input: ProposalInput): Promis
   const shared = await sharedRange(ctx, expertId, brief.budget);
   if (shared === null) return refuse("stale-match");
   if (trySessionTotalCents(input.units, input.pricePerUnit) === null || !contains(shared, input.pricePerUnit)) return refuse("price-outside-range");
-  const starts = new Date(input.startsAt).getTime();
-  if (Number.isNaN(starts) || starts <= ctx.now().getTime()) return refuse("time-in-past");
+  const interval = sessionInterval(input.startsAt, input.units);
+  if (interval === null) return refuse("time-in-past");
   const open = await ctx.ports.store.list("proposal", { briefId });
+  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
   if (open.some((p) => p.state === "waiting" || p.state === "accepted")) return refuse("already-proposed");
 
   await setName(ctx, input.buyerName);
-  const proposal: Proposal = { id: ctx.newId(), briefId, buyerId: brief.buyerId, expertId, units: input.units, pricePerUnit: input.pricePerUnit, startsAt: new Date(starts).toISOString(), state: "waiting" };
+  // Saving the name can take a round trip. The proposed time must still be in the future.
+  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  const proposal: Proposal = { id: ctx.newId(), briefId, buyerId: brief.buyerId, expertId, units: input.units, pricePerUnit: input.pricePerUnit, startsAt: new Date(interval.startMs).toISOString(), state: "waiting" };
   await ctx.ports.store.put("proposal", proposal);
   return ok(proposal);
 }
@@ -168,16 +177,19 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
   const shared = brief === null ? null : await sharedRange(ctx, proposal.expertId, brief.budget);
   const totalCents = storedTotalCents(proposal);
   if (totalCents === null || shared === null || !contains(shared, proposal.pricePerUnit)) return refuse("price-outside-range");
-  if (new Date(proposal.startsAt).getTime() <= ctx.now().getTime()) return refuse("time-in-past");
+  const interval = storedInterval(proposal);
+  if (interval === null) return refuse("time-in-past");
   const booked = await store.list("session", { expertId: proposal.expertId, state: "confirmed" });
-  if (booked.some((s) => new Date(s.startsAt).getTime() < endOf(proposal) && new Date(proposal.startsAt).getTime() < new Date(s.endsAt).getTime())) return refuse("time-taken");
+  if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
+  if (booked.some((s) => overlaps(interval, { startMs: Date.parse(s.startsAt), endMs: Date.parse(s.endsAt) }))) return refuse("time-taken");
 
+  const startsAt = new Date(interval.startMs).toISOString();
+  const endsAt = new Date(interval.endMs).toISOString();
   const held = await ctx.ports.payments.hold(id, totalCents);
   if (!held.ok) return refuse("payment-failed");
 
   const sessionId = ctx.newId();
-  const endsAt = new Date(endOf(proposal)).toISOString();
-  const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt: proposal.startsAt, endsAt, totalCents, meeting: await ctx.ports.meetings.createLink(sessionId, proposal.startsAt, endsAt), state: "confirmed" };
+  const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting: await ctx.ports.meetings.createLink(sessionId, startsAt, endsAt), state: "confirmed" };
   const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn: held.payment.standIn };
 
   await store.transaction(async (tx) => {
@@ -186,7 +198,9 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
     await tx.put("payment", payment);
     // The other buyers who asked for an overlapping time are told it has gone.
     for (const other of await tx.list("proposal", { expertId: proposal.expertId, state: "waiting" })) {
-      if (other.id !== id && overlaps(other, proposal)) await tx.put("proposal", { ...other, state: "unavailable" });
+      if (other.id === id) continue;
+      const otherInterval = storedInterval(other);
+      if (otherInterval !== null && overlaps(interval, otherInterval)) await tx.put("proposal", { ...other, state: "unavailable" });
     }
   });
   return ok({ session, payment });
@@ -207,9 +221,18 @@ export async function myProposals(ctx: Context): Promise<Result<ProposalView[], 
   for (const proposal of all) {
     const brief = await store.get("brief", proposal.briefId);
     const [session] = proposal.state === "accepted" ? await store.list("session", { proposalId: proposal.id }) : [];
-    views.push({ proposal, buyerName: await nameOf(ctx, proposal.buyerId), expertName: await nameOf(ctx, proposal.expertId), problem: brief?.problem ?? "", totalCents: storedTotalCents(proposal), sessionId: session?.id ?? null });
+    views.push({
+      proposal, buyerName: await nameOf(ctx, proposal.buyerId), expertName: await nameOf(ctx, proposal.expertId),
+      problem: brief?.problem ?? "", totalCents: storedTotalCents(proposal),
+      startMs: storedInterval(proposal)?.startMs ?? null, sessionId: session?.id ?? null,
+    });
   }
-  return ok(views.sort((a, b) => b.proposal.startsAt.localeCompare(a.proposal.startsAt)));
+  return ok(views.sort((a, b) => {
+    if (a.startMs === b.startMs) return 0;
+    if (a.startMs === null) return 1;
+    if (b.startMs === null) return -1;
+    return b.startMs - a.startMs;
+  }));
 }
 
 export async function sessionView(ctx: Context, session: Session): Promise<SessionView | null> {
