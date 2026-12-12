@@ -30,6 +30,8 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "当前浏览器不支持语音输入。请选择回复或在下方输入。",
   "What work or expertise would you like buyers to match you on?": "您希望买家根据哪项工作或专长与您匹配？",
   "Which area or skill do you need help with?": "您需要哪方面的领域或技能帮助？",
+  "The Mac app loads translations as needed and handles text editing more reliably.": "Mac 版应用按需加载翻译，文字编辑也更加稳定。",
+  "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "如果没有收到预约回复，Agely 会先检查会话是否已保存，再提示您重试。",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "采用 Rust 和 GPUI 构建的 Apple 芯片原生桌面应用，支持保存语言选择及可选的本地 Codex 对话。",
   "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "在市场原型中提供客观匹配，并允许买家从最多三位候选专家中自主选择。",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "这位专家也符合条件，但排在前面的几位在价格、问题匹配度和空闲时间上更贴合。",

@@ -30,6 +30,8 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "Introducerea vocală nu este disponibilă în acest browser. Alege un răspuns sau scrie mai jos.",
   "What work or expertise would you like buyers to match you on?": "Pentru ce activitate sau experiență vrei să fii potrivit cu cumpărătorii?",
   "Which area or skill do you need help with?": "Cu ce domeniu sau competență ai nevoie de ajutor?",
+  "The Mac app loads translations as needed and handles text editing more reliably.": "Aplicația pentru Mac încarcă traducerile la nevoie, iar editarea textului este acum mai stabilă.",
+  "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Dacă răspunsul la o rezervare se pierde, Agely verifică dacă sesiunea a fost salvată înainte de a-ți cere să încerci din nou.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Aplicație desktop nativă pentru Apple Silicon creată cu Rust și GPUI, cu preferința de limbă salvată și conversații locale opționale prin Codex.",
   "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.": "Potrivire obiectivă și alegere pentru cumpărător între cel mult trei experți selectați în prototipul pieței.",
   "Also fits, though the top matches aligned closer on price, problem fit, and availability.": "Se potrivește și această persoană, însă primele opțiuni s-au potrivit mai bine ca preț, problemă și disponibilitate.",
