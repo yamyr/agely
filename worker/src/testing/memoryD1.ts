@@ -241,8 +241,9 @@ export function makeMemoryD1(): D1Database {
       const row = db.paymentIntents.get(String(params[0]));
       return { rows: row ? ([{ ...row }] as T[]) : [], changes: 0 };
     }
-    if (sql === "INSERT OR REPLACE INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)") {
+    if (sql === "INSERT INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING") {
       const [key, stripe_intent_id, amount_cents, state, buyer_id, updated_at] = params;
+      if (db.paymentIntents.has(String(key))) return { rows: [], changes: 0 };
       db.paymentIntents.set(String(key), {
         key: String(key),
         stripe_intent_id: String(stripe_intent_id),
@@ -253,17 +254,12 @@ export function makeMemoryD1(): D1Database {
       });
       return { rows: [], changes: 1 };
     }
-    if (sql === "UPDATE payment_intents SET state = ?, updated_at = ? WHERE stripe_intent_id = ?") {
-      let changes = 0;
-      const target = String(params[2]);
-      for (const row of db.paymentIntents.values()) {
-        if (row.stripe_intent_id === target) {
-          row.state = String(params[0]);
-          row.updated_at = String(params[1]);
-          changes += 1;
-        }
-      }
-      return { rows: [], changes };
+    if (sql === "UPDATE payment_intents SET state = ?, updated_at = ? WHERE key = ? AND stripe_intent_id = ? AND state = 'held'") {
+      const row = db.paymentIntents.get(String(params[2]));
+      if (!row || row.stripe_intent_id !== params[3] || row.state !== "held") return { rows: [], changes: 0 };
+      row.state = String(params[0]);
+      row.updated_at = String(params[1]);
+      return { rows: [], changes: 1 };
     }
 
     if (sql === "SELECT stripe_customer_id, stripe_payment_method_id FROM buyer_payment_methods WHERE account_id = ?") {

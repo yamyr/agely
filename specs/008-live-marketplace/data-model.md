@@ -39,8 +39,10 @@
   - `stripe_intent_id TEXT NOT NULL`
   - `amount_cents INTEGER NOT NULL`
   - `state TEXT NOT NULL` (`held` | `released` | `lifted`)
-  - `buyer_id TEXT`
+  - `buyer_id TEXT` (proposal buyer for all new holds)
   - `updated_at TEXT NOT NULL`
+  - A stored intent with a missing or inconsistent buyer requires manual review.
+    The Worker refuses to reuse it or change its owner.
 - **`buyer_payment_methods`**:
   - `account_id TEXT PRIMARY KEY`
   - `stripe_customer_id TEXT NOT NULL`

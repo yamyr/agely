@@ -21,10 +21,21 @@
     Adjacent sessions are allowed. Cancel the existing session before adding its replacement in the same batch.
 - **Payments (`PaymentsPort`)**:
   - `POST /api/payments/hold` `{ key, amountCents }` → `HoldResult` (idempotent by `key`, calls Stripe `capture_method=manual`)
+  - The key identifies a proposal. Only its expert can request a hold for the exact total.
+    The Worker reads the buyer and saved method from storage. A new hold requires a waiting
+    proposal with a valid future start. An accepted proposal can only return an existing receipt.
+    Neither party can change the buyer, expert, brief, price, duration or start on a sent proposal.
   - `POST /api/payments/release` `{ key }` → `SettleResult` (calls Stripe `capture`)
   - `POST /api/payments/lift` `{ key }` → `SettleResult` (calls Stripe `cancel`)
-  - `POST /api/payments/setup` → creates Stripe SetupIntent / attaches default method for buyer
-  - `POST /api/webhooks/stripe` → verifies `Stripe-Signature` (`t=...,v1=...`) via HMAC-SHA256 + `timingSafeEqual`
+  - The Worker checks that the payment belongs to the proposal buyer and matches the total.
+    Only the expert can request release. Either participant can request cancellation.
+  - A hold needs a matching USD manual authorization for the full amount, customer, payment
+    method and proposal. A capture or cancellation needs the same intent and the expected
+    final amount. A missing, partial or pending reply cannot confirm a payment.
+  - `POST /api/payments/setup` creates a SetupIntent. The current flow still needs a way to
+    save the buyer’s completed payment method. A hold without a saved method returns `unavailable`.
+  - `POST /api/webhooks/stripe` checks the signature and applies the same receipt rules to
+    settlement events. Once settled, a payment cannot be reopened or reversed by a late reply.
 - **Meetings (`MeetingsPort`)**:
   - `POST /api/meetings` `{ sessionId, startsAt, endsAt }` → `{ url, provider: "Jitsi Meet", standIn: false }`
   - The existing `sessionId` field carries an opaque room key. For new bookings the client derives

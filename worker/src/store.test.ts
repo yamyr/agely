@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Session } from "../../src/product/model/types";
+import type { Proposal, Session } from "../../src/product/model/types";
 import { applyStoreOps, getEntity, listEntities, type StoreOp } from "./store";
 import { makeMemoryD1 } from "./testing/memoryD1";
 
@@ -110,5 +110,25 @@ describe("Worker session calendar", () => {
     const error = new Error("D1_ERROR: database unavailable");
     env.DB.batch = async () => { throw error; };
     await expect(save(put(first))).rejects.toBe(error);
+  });
+});
+
+describe("Sent proposal terms", () => {
+  const sent: Proposal = {
+    id: "proposal", briefId: "brief", buyerId: "sam", expertId: "ruth", units: 2, pricePerUnit: 75,
+    startsAt: first.startsAt, state: "waiting",
+  };
+  const save = (entity: Proposal): StoreOp => ({ op: "put", kind: "proposal", entity });
+
+  it.each([
+    { buyerId: "dev" }, { expertId: "dev" }, { briefId: "other" }, { units: 3 },
+    { pricePerUnit: 100 }, { startsAt: first.endsAt },
+  ])("preserves the buyer's original offer when a decision changes %j", async (change) => {
+    const env = { DB: makeMemoryD1() };
+    expect(await applyStoreOps(env, [save(sent)], sent.buyerId, true)).toEqual({ ok: true });
+    const altered = { ...sent, ...change, state: "accepted" as const };
+    expect(await applyStoreOps(env, [save(altered)], sent.expertId, true)).toMatchObject({ ok: false, status: 403 });
+    expect(await getEntity(env, "proposal", sent.id, sent.buyerId, true)).toEqual({ status: 200, entity: sent });
+    expect(await applyStoreOps(env, [save({ ...sent, state: "accepted" })], sent.expertId, true)).toEqual({ ok: true });
   });
 });

@@ -109,10 +109,13 @@ async function canWrite(
     }
     case "proposal": {
       const existing = await getRaw(env, "proposal", id);
-      if (existing !== null) {
-        return existing.buyerId === actorId || existing.expertId === actorId;
-      }
-      return entity !== null && entity.buyerId === actorId;
+      if (!existing) return entity !== null && entity.buyerId === actorId;
+      if (existing.buyerId !== actorId && existing.expertId !== actorId) return false;
+      if (entity === null) return true;
+      // The payment route relies on the terms the buyer sent. A decision changes only the state.
+      return entity.buyerId === existing.buyerId && entity.expertId === existing.expertId
+        && entity.briefId === existing.briefId && entity.startsAt === existing.startsAt
+        && entity.units === existing.units && entity.pricePerUnit === existing.pricePerUnit;
     }
     case "session": {
       const existing = await getRaw(env, "session", id);
@@ -149,13 +152,13 @@ async function getRaw<K extends Kind>(env: WorkerEnv, kind: K, id: string): Prom
   return row === null ? null : (JSON.parse(row.data) as EntityMap[K]);
 }
 
-export async function getEntity(
+export async function getEntity<K extends Kind>(
   env: WorkerEnv,
-  kind: Kind,
+  kind: K,
   id: string,
   actorId: string,
   enforceOwnership: boolean,
-): Promise<{ readonly status: 200; readonly entity: EntityMap[Kind] | null } | { readonly status: 403 }> {
+): Promise<{ readonly status: 200; readonly entity: EntityMap[K] | null } | { readonly status: 403 }> {
   const raw = await getRaw(env, kind, id);
   if (raw === null) return { status: 200, entity: null };
   if (!enforceOwnership) return { status: 200, entity: raw };

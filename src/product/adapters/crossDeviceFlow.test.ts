@@ -23,6 +23,16 @@ describe("cross-device live marketplace booking flow", () => {
     const db = makeMemoryD1();
     const codes = new Map<string, string>();
     const stripeOps: string[] = [];
+    let hold = new URLSearchParams();
+    const intent = () => ({
+      id: "pi_flow_1",
+      amount: 15_000,
+      currency: "usd",
+      capture_method: "manual",
+      metadata: { agely_key: hold.get("metadata[agely_key]") },
+      customer: hold.get("customer"),
+      payment_method: hold.get("payment_method"),
+    });
     let time = Date.parse("2026-12-07T12:00:00.000Z");
     let seq = 0;
 
@@ -35,12 +45,13 @@ describe("cross-device live marketplace booking flow", () => {
       fetchImpl: async (input, init) => {
         const url = String(input);
         if (url === "https://api.stripe.com/v1/payment_intents") {
-          stripeOps.push(`hold:${String(init?.body ?? "")}`);
-          return Response.json({ id: "pi_flow_1", status: "requires_capture", amount: 15_000 });
+          hold = new URLSearchParams(String(init?.body ?? ""));
+          stripeOps.push(`hold:${hold}`);
+          return Response.json({ ...intent(), status: "requires_capture", amount_capturable: 15_000, amount_received: 0 });
         }
         if (url === "https://api.stripe.com/v1/payment_intents/pi_flow_1/capture") {
           stripeOps.push("capture:pi_flow_1");
-          return Response.json({ id: "pi_flow_1", status: "succeeded" });
+          return Response.json({ ...intent(), status: "succeeded", amount_capturable: 0, amount_received: 15_000 });
         }
         return new Response("Not found", { status: 404 });
       },
@@ -119,6 +130,13 @@ describe("cross-device live marketplace booking flow", () => {
     });
     if (!sent.ok) throw new Error(sent.error);
 
+    // Both accounts have saved methods. Ruth accepts, but only Sam should pay.
+    for (const [accountId, name] of [[sent.value.buyerId, "sam"], [sent.value.expertId, "ruth"]]) {
+      await db.prepare(
+        "INSERT OR REPLACE INTO buyer_payment_methods (account_id, stripe_customer_id, stripe_payment_method_id, updated_at) VALUES (?, ?, ?, ?)",
+      ).bind(accountId, `cus_${name}`, `pm_${name}`, new Date(time).toISOString()).run();
+    }
+
     // The Worker may have prepared a room even when the client receives an error.
     if (failFirstRoom) {
       await expect(acceptProposal(ruthCtx, sent.value.id)).rejects.toThrow("Meeting link unavailable");
@@ -134,6 +152,14 @@ describe("cross-device live marketplace booking flow", () => {
     expect(new Set(rooms)).toEqual(new Set([accepted.value.session.meeting.url]));
     expect(stripeOps).toHaveLength(1);
     expect(stripeOps[0]).toContain("capture_method=manual");
+    const stored = await db.prepare(
+      "SELECT stripe_intent_id, amount_cents, state, buyer_id FROM payment_intents WHERE key = ?",
+    ).bind(sent.value.id).first<{ buyer_id: string | null }>();
+    expect({
+      buyerId: stored?.buyer_id,
+      customer: hold.get("customer"),
+      paymentMethod: hold.get("payment_method"),
+    }).toEqual({ buyerId: sent.value.buyerId, customer: "cus_sam", paymentMethod: "pm_sam" });
 
     // Device B sees confirmed session with Jitsi room.
     const samSessions = await mySessions(samCtx);
