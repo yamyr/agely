@@ -13,15 +13,23 @@ export function compactCatalogModule(catalogs) {
 
   return `// Generated from site/i18n/catalogs.
 const messages = ${JSON.stringify(messages)};
-const translations = ${JSON.stringify(translations)};
-
-export const catalogs = Object.fromEntries(translations.map(([locale, values]) => {
-  const entries = [];
-  for (const [index, source] of messages.entries()) {
-    const value = values[index];
-    if (value !== null) entries.push([source, value]);
-  }
-  return [locale, Object.fromEntries(entries)];
-}));
+export const catalogs = {};
+for (const [locale, values] of ${JSON.stringify(translations)}) {
+  // Listing languages is cheap. First use replaces the getter with the finished map.
+  Object.defineProperty(catalogs, locale, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const entries = [];
+      for (const [index, source] of messages.entries()) {
+        const value = values[index];
+        if (value !== null) entries.push([source, value]);
+      }
+      const catalog = Object.fromEntries(entries);
+      Object.defineProperty(catalogs, locale, { value: catalog, writable: true });
+      return catalog;
+    },
+  });
+}
 `;
 }

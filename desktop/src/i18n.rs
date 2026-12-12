@@ -3,12 +3,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::{Context, Result};
 use regex::{Captures, Regex};
 use serde::{Deserialize, de::DeserializeOwned};
-use serde_json::Value;
+use serde_json::{Value, value::RawValue};
 use time::OffsetDateTime;
 use unicode_normalization::UnicodeNormalization;
 
@@ -59,9 +59,22 @@ struct DatePart {
     value: String,
 }
 
+type Messages = BTreeMap<String, String>;
+
+// Borrow each locale's JSON from the embedded file. Clones and language switches
+// share the decoded maps, without allocating every translated string at startup.
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Catalog<'a> {
+    #[serde(borrow)]
+    raw: &'a RawValue,
+    #[serde(skip)]
+    messages: OnceLock<serde_json::Result<Messages>>,
+}
+
 struct Assets {
     languages: Vec<Language>,
-    catalogs: BTreeMap<String, BTreeMap<String, String>>,
+    catalogs: BTreeMap<String, Catalog<'static>>,
     content: Value,
     live_briefs: BTreeMap<String, AgentBrief>,
     slots: Regex,
@@ -93,7 +106,9 @@ impl I18n {
             .find(|language| language.id == id)
             .context("The bundled language registry has no English fallback")?
             .clone();
-        Ok(Self { assets, language })
+        let i18n = Self { assets, language };
+        i18n.catalog()?;
+        Ok(i18n)
     }
 
     pub fn locale(&self) -> &str {
@@ -120,12 +135,21 @@ impl I18n {
         }
     }
 
-    pub fn t(&self, source: &str, values: &[String]) -> String {
-        let candidate = self
+    fn catalog(&self) -> Result<&Messages> {
+        let catalog = self
             .assets
             .catalogs
             .get(self.locale())
-            .and_then(|catalog| catalog.get(source));
+            .context("Missing bundled translations")?;
+        catalog
+            .messages
+            .get_or_init(|| serde_json::from_str(catalog.raw.get()))
+            .as_ref()
+            .map_err(|error| anyhow::anyhow!("Could not read the bundled translations: {error}"))
+    }
+
+    pub fn t(&self, source: &str, values: &[String]) -> String {
+        let candidate = self.catalog().ok().and_then(|catalog| catalog.get(source));
         let message = match candidate {
             Some(candidate)
                 if !candidate.trim().is_empty() && self.slots(candidate) == self.slots(source) =>
@@ -289,6 +313,8 @@ impl I18n {
     }
 
     pub fn localized_seed<T: DeserializeOwned>(&self) -> Result<T> {
+        // A failed language change must leave the current walkthrough intact.
+        self.catalog()?;
         let mut seed = self.assets.content.clone();
         self.translate_seed(&mut seed, "", "");
         serde_json::from_value(seed)
@@ -454,6 +480,45 @@ mod tests {
     use time::{Date, Month};
 
     #[test]
+    fn language_switches_share_only_the_catalogs_used_so_far() {
+        let english = I18n::new("en").unwrap();
+        let loaded = || {
+            english
+                .assets
+                .catalogs
+                .iter()
+                .filter(|(_, catalog)| catalog.messages.get().is_some())
+                .map(|(id, _)| id.as_str())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(loaded(), ["en"]);
+        let french = english.with_locale("fr-FR");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        assert_eq!(loaded(), ["en", "fr"]);
+        let again = french.with_locale("en").with_locale("fr");
+        assert!(std::ptr::eq(
+            french.catalog().unwrap(),
+            again.catalog().unwrap()
+        ));
+        assert_eq!(loaded(), ["en", "fr"]);
+    }
+
+    #[test]
+    fn a_bad_translation_map_only_blocks_starting_that_language() {
+        let mut english = I18n::new("en").unwrap();
+        Arc::get_mut(&mut english.assets).unwrap().catalogs =
+            serde_json::from_str(r#"{"en":{},"fr":{"Language":"Langue"},"de":{"Language":false}}"#)
+                .unwrap();
+        let french = english.with_locale("fr-FR");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        let german = french.with_locale("de");
+        assert!(german.localized_seed::<Value>().is_err());
+        assert_eq!(german.t("Language", &[]), "Language");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        assert_eq!(english.t("Language", &[]), "Language");
+    }
+
+    #[test]
     fn translation_keeps_slots_and_falls_back_to_english() {
         let mut fr = I18n::new("fr-FR").unwrap();
         assert_eq!(fr.t("Language", &[]), "Langue");
@@ -468,12 +533,8 @@ mod tests {
             ),
             "Étape 1 sur 13"
         );
-        Arc::get_mut(&mut fr.assets)
-            .unwrap()
-            .catalogs
-            .get_mut("fr")
-            .unwrap()
-            .insert("Amount: {0}".into(), "Montant inconnu".into());
+        Arc::get_mut(&mut fr.assets).unwrap().catalogs =
+            serde_json::from_str(r#"{"fr":{"Amount: {0}":"Montant inconnu"}}"#).unwrap();
         assert_eq!(fr.t("Amount: {0}", &["$150".into()]), "Amount: $150");
     }
 
