@@ -2,14 +2,24 @@ import type { Payment, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
 import { type SessionView, sessionView } from "./booking";
 import { type AccessError, type Context, actingAccount, owned } from "./context";
+import { matchesReceipt, sessionPayment } from "./payment";
 
 async function sessionFor(ctx: Context, id: string, who: (s: Session) => readonly string[]): Promise<Result<{ session: Session; payment: Payment }, AccessError>> {
   const acting = await actingAccount(ctx);
   if (!acting.ok) return acting;
   const mine = owned(await ctx.ports.store.get("session", id), acting.value, who);
   if (!mine.ok) return mine;
-  const payment = await ctx.ports.store.get("payment", mine.value.proposalId);
+  const payment = await sessionPayment(ctx, mine.value);
   return payment === null ? refuse("not-yours") : ok({ session: mine.value, payment });
+}
+
+async function settle(ctx: Context, payment: Payment, state: "lifted" | "released"): Promise<boolean> {
+  const { payments } = ctx.ports;
+  // A real payment must never be settled through a stand-in, or vice versa.
+  const usingStandIn = !payments.status.connected;
+  if (payment.standIn !== usingStandIn) return false;
+  const result = state === "lifted" ? await payments.lift(payment.id) : await payments.release(payment.id);
+  return matchesReceipt(result, { key: payment.id, amountCents: payment.amountCents, state, standIn: payment.standIn });
 }
 
 async function saved(ctx: Context, session: Session, payment: Payment): Promise<Result<SessionView, never>> {
@@ -32,8 +42,7 @@ export async function cancelSession(ctx: Context, id: string): Promise<Result<Se
   const { session, payment } = found.value;
   if (session.state !== "confirmed") return refuse("not-confirmed");
   if (ctx.now().getTime() >= new Date(session.startsAt).getTime()) return refuse("already-started");
-  const lifted = await ctx.ports.payments.lift(payment.id);
-  if (!lifted.ok) return refuse("not-confirmed");
+  if (!await settle(ctx, payment, "lifted")) return refuse("not-confirmed");
   return saved(ctx, { ...session, state: "cancelled" }, { ...payment, state: "lifted" });
 }
 
@@ -51,8 +60,7 @@ export async function markSessionHeld(ctx: Context, id: string): Promise<Result<
   }
   if (session.state !== "confirmed") return refuse("not-confirmed");
   if (ctx.now().getTime() < new Date(session.endsAt).getTime()) return refuse("not-finished");
-  const released = await ctx.ports.payments.release(payment.id);
-  if (!released.ok) return refuse("not-confirmed");
+  if (!await settle(ctx, payment, "released")) return refuse("not-confirmed");
   return saved(ctx, { ...session, state: "held" }, { ...payment, state: "released" });
 }
 

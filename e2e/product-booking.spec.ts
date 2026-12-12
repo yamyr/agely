@@ -22,24 +22,24 @@ test.beforeEach(async ({ page }) => {
   await buyerMatchedWithRuth(page, "sam@example.com");
 });
 
-// Keep the real booking/store path, but hold its first proposal write at the adapter boundary.
+// Keep the real booking/store path, but hold its next write at the adapter boundary.
 // This makes fast-click and retry regressions deterministic without shipping a test hook.
-async function holdProposalWrite(page: Page): Promise<() => void> {
+async function holdFirstWrite(page: Page, kind: "proposal" | "session"): Promise<() => void> {
   let release = () => {};
   const held = new Promise<void>((resolve) => { release = resolve; });
   let first = true;
-  await page.exposeFunction("holdFirstProposalWrite", async () => {
+  await page.exposeFunction("interruptFirstWrite", async () => {
     if (!first) return;
     first = false;
     await held;
-    throw new Error("The test interrupted the first proposal write");
+    throw new Error("The test interrupted the first write");
   });
   await page.route("**/src/product/standins/store.ts", async (route) => {
     const response = await route.fetch();
     const source = await response.text();
     const put = "async put(kind, entity) {";
     expect(source).toContain(put);
-    await route.fulfill({ response, body: source.replace(put, `${put}\nif (kind === "proposal") await window.holdFirstProposalWrite();`) });
+    await route.fulfill({ response, body: source.replace(put, `${put}\nif (kind === "${kind}") await window.interruptFirstWrite();`) });
   });
   await page.reload();
   return release;
@@ -60,7 +60,7 @@ async function savedCount(page: Page, kind: "proposal" | "session"): Promise<num
 for (const action of ["send", "withdraw"] as const) {
   test(`buyer ${action} ignores rapid activation while pending and allows keyboard retry after a failed write`, async ({ page }) => {
     if (action === "withdraw") await propose(page);
-    const release = await holdProposalWrite(page);
+    const release = await holdFirstWrite(page, "proposal");
     if (action === "send") {
       await page.getByRole("link", { name: "Propose a session" }).click();
       await page.getByLabel(/^Your name/).fill("Sam Ortiz");
@@ -97,7 +97,7 @@ for (const action of ["Accept", "Decline"] as const) {
     await productSignOut(page);
     await productSignIn(page, "seed-ruth@example.com");
     await page.getByRole("link", { name: "Open my inbox" }).click();
-    const release = await holdProposalWrite(page);
+    const release = await holdFirstWrite(page, "proposal");
     const button = page.getByRole("button", { name: action, exact: true });
     const other = page.getByRole("button", { name: action === "Accept" ? "Decline" : "Accept", exact: true });
     const errors: string[] = [];
@@ -398,6 +398,70 @@ async function booked(page: Page): Promise<string> {
   await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeVisible();
   return page.url();
 }
+
+for (const action of ["cancel", "mark held"] as const) {
+  test(`session ${action} settles once while pending and allows keyboard retry after a failed save`, async ({ page }) => {
+    await booked(page);
+    const cancelling = action === "cancel";
+    if (!cancelling) await page.clock.setFixedTime(new Date(Date.now() + 5 * 86_400_000));
+    // Count calls as well as stored payments. An idempotent stand-in would hide a duplicate request.
+    let calls = 0;
+    await page.exposeFunction("recordSettlement", () => { calls += 1; });
+    await page.route("**/src/product/standins/payments.ts", async (route) => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const method = `async ${cancelling ? "lift" : "release"}(key) {`;
+      expect(source).toContain(method);
+      await route.fulfill({ response, body: source.replace(method, `${method}\nawait window.recordSettlement();`) });
+    });
+    const release = await holdFirstWrite(page, "session");
+    if (cancelling) await page.getByRole("button", { name: "Cancel this session" }).click();
+    const button = page.getByRole("button", { name: cancelling ? "Yes, cancel it" : "The session took place" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await button.focus();
+    await button.evaluate((element) => {
+      if (!(element instanceof HTMLButtonElement)) throw new Error("Expected a session button");
+      element.click();
+      element.click();
+      element.parentElement?.querySelector<HTMLButtonElement>("button.secondary")?.click();
+    });
+    try {
+      await expect.poll(() => calls).toBe(1);
+      await expect(button).toHaveAttribute("aria-disabled", "true");
+      await expect(button).toHaveAttribute("aria-busy", "true");
+      if (cancelling) await expect(page.getByRole("button", { name: "Keep the session" })).toHaveAttribute("aria-disabled", "true");
+      await expect(button).toBeFocused();
+    } finally {
+      release();
+    }
+    await expect(page.getByRole("alert")).toHaveText(cancelling ? "Your changes could not be saved. Please try again." : "This session could not be marked as held.");
+    await expect(button).toBeEnabled();
+    await expect(button).toBeFocused();
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+    expect(calls).toBe(1);
+    await productAudit(page, `session ${action} retry`);
+    await button.press("Enter");
+    await expect(page.getByRole("heading", { name: cancelling ? "Session cancelled" : "Session held" })).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(calls).toBe(2);
+    expect(await paymentCount(page)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("session cancellation distinguishes a refused payment from a session that has started", async ({ page }) => {
+  await booked(page);
+  await page.getByRole("button", { name: "Cancel this session" }).click();
+  await page.evaluate(() => localStorage.removeItem("agely.product.payments.v1"));
+  const confirm = page.getByRole("button", { name: "Yes, cancel it" });
+  await confirm.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("Your changes could not be saved. Please try again.");
+  await page.clock.setFixedTime(new Date(Date.now() + 5 * 86_400_000));
+  await confirm.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("This session can no longer be cancelled because it has started.");
+});
 
 test("either person can cancel before the session starts, and the hold is lifted", async ({ page }) => {
   const sessionUrl = await booked(page);

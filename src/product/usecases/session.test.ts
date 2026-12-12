@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { tryOutClock } from "../standins/clock";
 import { memory } from "../standins/kv";
 import { PAYMENTS_KEY } from "../standins/payments";
@@ -117,6 +117,66 @@ describe("cancelling a session", () => {
     await cancelSession(world.ctx, first);
     const second = await booked(world, "ana@example.com");
     expect(second).not.toBe(first);
+  });
+});
+
+describe.each([
+  { method: "lift", settle: cancelSession, target: "lifted", phase: "cancelled" },
+  { method: "release", settle: markSessionHeld, target: "released", phase: "held" },
+] as const)("$method a session payment", ({ method, settle, target, phase }) => {
+  async function ready() {
+    const world = testWorld();
+    const id = await booked(world);
+    if (method === "release") world.advance(DAY + 31);
+    const { store, payments } = world.ctx.ports;
+    const [session] = await store.list("session");
+    const [payment] = await store.list("payment");
+    return { world, store, payments, session, payment, run: () => settle(world.ctx, id) };
+  }
+
+  it.each([
+    { sessionId: "another-session" },
+    { amountCents: 1 },
+    { owedCents: 1 },
+    { standIn: false },
+    { state: "released" as const },
+    { state: "lifted" as const },
+  ])("refuses an inconsistent saved payment before contacting the provider (%j)", async (change) => {
+    const { world, store, payments, session, payment, run } = await ready();
+    const inconsistent = { ...payment, ...change };
+    await store.put("payment", inconsistent);
+    const request = vi.spyOn(payments, method);
+    expect(await run()).toMatchObject({ ok: false });
+    expect(request).not.toHaveBeenCalled();
+    expect(standInState(world)).toEqual(["held"]);
+    expect(await store.get("session", session.id)).toEqual(session);
+    expect(await store.get("payment", payment.id)).toEqual(inconsistent);
+  });
+
+  it.each([
+    { key: "another-proposal" },
+    { amountCents: 1 },
+    { standIn: false },
+    { state: "held" as const },
+  ])("leaves the booking unchanged for a mismatched receipt (%j)", async (change) => {
+    const { store, payments, session, payment, run } = await ready();
+    const receipt = { key: payment.id, amountCents: payment.amountCents, state: target, standIn: true, ...change };
+    vi.spyOn(payments, method).mockResolvedValueOnce({ ok: true, payment: receipt });
+    expect(await run()).toMatchObject({ ok: false });
+    expect(await store.get("session", session.id)).toEqual(session);
+    expect(await store.get("payment", payment.id)).toEqual(payment);
+    expect(await run()).toMatchObject({ ok: true, value: { phase, payment: { state: target } } });
+  });
+
+  it("recovers when the provider succeeded but the local save failed", async () => {
+    const { world, store, session, payment, run } = await ready();
+    vi.spyOn(store, "transaction").mockRejectedValueOnce(new Error("save failed"));
+    await expect(run()).rejects.toThrow("save failed");
+    expect(standInState(world)).toEqual([target]);
+    expect(await store.get("session", session.id)).toEqual(session);
+    expect(await store.get("payment", payment.id)).toEqual(payment);
+    expect(await run()).toMatchObject({ ok: true, value: { phase, payment: { state: target } } });
+    expect(standInState(world)).toEqual([target]);
   });
 });
 

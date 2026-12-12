@@ -9,6 +9,7 @@ import { setName } from "./account";
 import { myBrief } from "./brief";
 import { type AccessError, type Context, actingAccount, owned } from "./context";
 import { isMatchable, myMatch, selectedCandidate } from "./match";
+import { matchesReceipt, sessionPayment } from "./payment";
 
 // One marketplace runtime shares one StorePort. This queue protects booking reads and writes
 // within that runtime; real adapters must enforce these invariants across clients themselves.
@@ -147,7 +148,7 @@ export const withdrawProposal = (ctx: Context, id: string): Promise<Result<Propo
 /** Explicit, by the expert the proposal was sent to. Nothing is held (FR-014). */
 export const declineProposal = (ctx: Context, id: string): Promise<Result<Proposal, AccessError | "not-waiting">> => bookingOperation(ctx, (actorContext) => settle(actorContext, id, (p) => [p.expertId], "declined"));
 
-type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "payment-failed";
+type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "payment-failed" | "payment-unverified";
 
 /**
  * Explicit, by the expert the proposal was sent to. Holds the buyer's payment first, keyed by
@@ -166,12 +167,16 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
   const { store } = ctx.ports;
 
   if (proposal.state === "accepted") {
-    const [session] = await store.list("session", { proposalId: id });
-    const payment = await store.get("payment", id);
-    if (session !== undefined && payment !== null) return ok({ session, payment });
-  } else if (proposal.state !== "waiting") {
-    return refuse("not-waiting");
+    // Only a waiting proposal can initiate a hold. A damaged booking needs reconciliation.
+    const sessions = await store.list("session", { proposalId: id });
+    if (sessions.length !== 1) return refuse("payment-unverified");
+    const [session] = sessions;
+    if (session.buyerId !== proposal.buyerId || session.expertId !== proposal.expertId
+      || session.totalCents !== storedTotalCents(proposal)) return refuse("payment-unverified");
+    const payment = await sessionPayment(ctx, session);
+    return payment === null ? refuse("payment-unverified") : ok({ session, payment });
   }
+  if (proposal.state !== "waiting") return refuse("not-waiting");
 
   const brief = await store.get("brief", proposal.briefId);
   const shared = brief === null ? null : await sharedRange(ctx, proposal.expertId, brief.budget);
@@ -185,12 +190,14 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
 
   const startsAt = new Date(interval.startMs).toISOString();
   const endsAt = new Date(interval.endMs).toISOString();
+  const standIn = !ctx.ports.payments.status.connected;
   const held = await ctx.ports.payments.hold(id, totalCents);
-  if (!held.ok) return refuse("payment-failed");
+  if (held?.ok === false && held.error === "declined") return refuse("payment-failed");
+  if (!matchesReceipt(held, { key: id, amountCents: totalCents, state: "held", standIn })) return refuse("payment-unverified");
 
   const sessionId = ctx.newId();
   const session: Session = { id: sessionId, proposalId: id, buyerId: proposal.buyerId, expertId: proposal.expertId, startsAt, endsAt, totalCents, meeting: await ctx.ports.meetings.createLink(sessionId, startsAt, endsAt), state: "confirmed" };
-  const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn: held.payment.standIn };
+  const payment: Payment = { id, sessionId, amountCents: totalCents, feeCents: feeCents(totalCents), owedCents: owedCents(totalCents), state: "held", standIn };
 
   await store.transaction(async (tx) => {
     await tx.put("proposal", { ...proposal, state: "accepted" });
@@ -237,7 +244,7 @@ export async function myProposals(ctx: Context): Promise<Result<ProposalView[], 
 
 export async function sessionView(ctx: Context, session: Session): Promise<SessionView | null> {
   const { store } = ctx.ports;
-  const payment = await store.get("payment", session.proposalId);
+  const payment = await sessionPayment(ctx, session);
   const proposal = await store.get("proposal", session.proposalId);
   if (payment === null || proposal === null) return null;
   const brief = await store.get("brief", proposal.briefId);

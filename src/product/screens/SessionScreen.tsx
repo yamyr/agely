@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatUsd } from "../../demo/domain/money";
 import { useI18n } from "../../i18n";
 import { sessionIcs } from "../calendar/ics";
@@ -13,11 +13,19 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
   const { locale, t } = useI18n();
   const [view, setView] = useState<SessionView | null | undefined>(undefined);
   const [cancelling, setCancelling] = useState(false);
-  const [error, setError] = useState<"cancel" | "mark-held" | null>(null);
+  const [error, setError] = useState<"cancel" | "mark-held" | "already-started" | null>(null);
+  const submitting = useRef(false);
+  const notice = useRef<HTMLParagraphElement>(null);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     void mySession(ctx, params.id ?? "").then((result) => setView(result.ok ? result.value : null));
   }, [ctx, params.id]);
+
+  // Keep the feedback beside the focused retry button, including in a short window.
+  useLayoutEffect(() => {
+    notice.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [error]);
 
   if (view === undefined) return <p className="lead">{t("Opening your session…")}</p>;
   if (view === null) {
@@ -51,26 +59,36 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
     url: session.meeting.url,
   });
 
-  const act = async (run: () => Promise<{ ok: true; value: SessionView } | { ok: false; error: string }>, failed: NonNullable<typeof error>) => {
-    const result = await run();
-    if (result.ok) {
-      setView(result.value);
-      setError(null);
-    } else {
-      setError(failed);
+  async function act(action: "cancel" | "mark-held") {
+    // A second activation can arrive before React renders the busy state.
+    if (submitting.current) return;
+    submitting.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      const run = action === "cancel" ? cancelSession : markSessionHeld;
+      const result = await run(ctx, session.id);
+      if (result.ok) {
+        setView(result.value);
+        setCancelling(false);
+      } else if (result.error === "already-started") {
+        setError("already-started");
+        setCancelling(false);
+      } else {
+        setError(action);
+      }
+    } catch {
+      setError(action);
+    } finally {
+      submitting.current = false;
+      setPending(false);
     }
-    setCancelling(false);
-  };
+  }
 
   return (
     <div>
       <h2 tabIndex={-1}>{headings[phase]}</h2>
       <p className="lead">{t("With {0}", other)}</p>
-      {error !== null && (
-        <p className="notice notice--error" role="alert">
-          {t(error === "cancel" ? "This session can no longer be cancelled because it has started." : "This session could not be marked as held.")}
-        </p>
-      )}
       <dl className="facts-list">
         <div>
           <dt>{t("When, in your time zone")}</dt>
@@ -113,7 +131,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
             </a>
           </div>
           {isExpert && <p className="muted">{t("You can mark the session as held after it ends.")}</p>}
-          {!cancelling ? (
+          {error === "already-started" ? null : !cancelling ? (
             <div className="actions">
               <button type="button" className="quiet" onClick={() => setCancelling(true)}>
                 {t("Cancel this session")}
@@ -123,10 +141,14 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
             <div className="card">
               <p>{t("Cancelling lifts the hold on the payment, and the buyer is not charged. It cannot be undone.")}</p>
               <div className="actions">
-                <button type="button" className="danger" onClick={() => void act(() => cancelSession(ctx, session.id), "cancel")}>
+                <button type="button" className="danger" aria-disabled={pending} aria-busy={pending} onClick={() => void act("cancel")}>
                   {t("Yes, cancel it")}
                 </button>
-                <button type="button" className="secondary" onClick={() => setCancelling(false)}>
+                <button type="button" className="secondary" aria-disabled={pending} onClick={() => {
+                  if (submitting.current) return;
+                  setCancelling(false);
+                  setError(null);
+                }}>
                   {t("Keep the session")}
                 </button>
               </div>
@@ -138,13 +160,22 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
       {phase === "awaiting" &&
         (isExpert ? (
           <div className="actions">
-            <button type="button" className="primary" onClick={() => void act(() => markSessionHeld(ctx, session.id), "mark-held")}>
+            <button type="button" className="primary" aria-disabled={pending} aria-busy={pending} onClick={() => void act("mark-held")}>
               {t("The session took place")}
             </button>
           </div>
         ) : (
           <p className="notice notice--info">{t("{0} confirms that the session took place. The payment stays held until then.", expert)}</p>
         ))}
+      {error !== null && (
+        <p ref={notice} className="notice notice--error" role="alert">
+          {error === "already-started"
+            ? t("This session can no longer be cancelled because it has started.")
+            : error === "cancel"
+              ? t("Your changes could not be saved. Please try again.")
+              : t("This session could not be marked as held.")}
+        </p>
+      )}
     </div>
   );
 }

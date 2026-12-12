@@ -240,6 +240,98 @@ describe("answering a proposal", () => {
     expect(heldPayments(world)).toBe(1);
   });
 
+  it.each(["lift", "release"] as const)("cannot confirm a waiting proposal after %s already settled its key", async (method) => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const { payments, store } = world.ctx.ports;
+    await payments.hold(proposalId, 15_000);
+    const settled = await payments[method](proposalId);
+    expect(settled.ok).toBe(true);
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "payment-unverified" });
+    expect(await payments.hold(proposalId, 15_000)).toEqual(settled);
+    expect(await store.get("proposal", proposalId)).toMatchObject({ state: "waiting" });
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.list("payment")).toEqual([]);
+  });
+
+  it.each([{ key: "another-proposal" }, { amountCents: 1 }, { standIn: false }])(
+    "refuses a different hold receipt (%j) and allows a valid retry",
+    async (change) => {
+      const world = testWorld();
+      const { proposalId } = await proposed(world);
+      await asRuth(world);
+      const { store, payments } = world.ctx.ports;
+      vi.spyOn(payments, "hold").mockResolvedValueOnce({
+        ok: true, payment: { key: proposalId, amountCents: 15_000, state: "held", standIn: true, ...change },
+      });
+      expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "payment-unverified" });
+      expect(await store.list("session")).toEqual([]);
+      expect(await store.list("payment")).toEqual([]);
+      expect(await acceptProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+      expect(heldPayments(world)).toBe(1);
+    },
+  );
+
+  it.each(["null", '{"ok":true}', '{"ok":true,"payment":null}'])("refuses an incomplete payment reply (%s)", async (body) => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    // The remote adapter deserializes JSON. A typed response can still be missing its receipt.
+    vi.spyOn(world.ctx.ports.payments, "hold").mockResolvedValueOnce(JSON.parse(body));
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "payment-unverified" });
+    expect(await world.ctx.ports.store.list("session")).toEqual([]);
+    expect(await world.ctx.ports.store.list("payment")).toEqual([]);
+  });
+
+  async function savedBooking() {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    const accepted = await acceptProposal(world.ctx, proposalId);
+    if (!accepted.ok) throw new Error(accepted.error);
+    const { store, payments } = world.ctx.ports;
+    const hold = vi.spyOn(payments, "hold");
+    async function expectRefusedReplay() {
+      expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "payment-unverified" });
+      expect(hold).not.toHaveBeenCalled();
+    }
+    return { world, store, ...accepted.value, expectRefusedReplay };
+  }
+
+  it.each(["session", "payment"] as const)("does not request a second hold for a missing %s", async (kind) => {
+    const { store, session, payment, expectRefusedReplay } = await savedBooking();
+    await store.remove(kind, kind === "session" ? session.id : payment.id);
+    await expectRefusedReplay();
+  });
+
+  it("refuses to choose between two sessions for one accepted proposal", async () => {
+    const { store, session, expectRefusedReplay } = await savedBooking();
+    await store.put("session", { ...session, id: "duplicate" });
+    await expectRefusedReplay();
+  });
+
+  it.each([
+    { sessionId: "other" },
+    { feeCents: -1, owedCents: 15_001 },
+    { feeCents: 1, owedCents: 14_999 },
+  ])("does not show or replay an inconsistent payment (%j)", async (change) => {
+    const { world, store, payment, session, expectRefusedReplay } = await savedBooking();
+    await store.put("payment", { ...payment, ...change });
+    await expectRefusedReplay();
+    expect(await mySessions(world.ctx)).toEqual({ ok: true, value: [] });
+    expect((await mySession(world.ctx, session.id)).ok).toBe(false);
+  });
+
+  it("distinguishes an unavailable service from a declined payment", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    await asRuth(world);
+    vi.spyOn(world.ctx.ports.payments, "hold").mockResolvedValueOnce({ ok: false, error: "unavailable" });
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "payment-unverified" });
+    expect(await world.ctx.ports.store.list("session")).toEqual([]);
+  });
+
   it("confirms nothing when the payment cannot be held, and can be tried again", async () => {
     const world = testWorld();
     const { proposalId } = await proposed(world);
