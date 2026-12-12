@@ -1,8 +1,11 @@
-//! Spawn the Codex CLI safely (research R2, R6). Thin wrapper; verified manually per quickstart.
+//! Run the local Codex CLI with a deadline and bounded reads (research R2, R6).
 
 use std::fs;
+use std::io::{self, Read, Seek, SeekFrom};
+#[cfg(unix)]
+use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -11,13 +14,10 @@ pub const TURN_TIMEOUT: Duration = Duration::from_secs(60);
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(45);
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(20);
 
-pub struct RunOutput {
-    pub exit_ok: bool,
-    /// stdout and stderr together, for classification and error messages.
-    pub log: String,
-    /// Contents of `-o <file>` when Codex wrote one.
-    pub last_message: Option<String>,
-}
+// Even a turn with every allowed character escaped as a JSON surrogate pair
+// fits comfortably. Check bytes before decoding, trimming or parsing the answer.
+const MAX_ANSWER_BYTES: u64 = 64 * 1024;
+const MAX_LOG_BYTES: u64 = 64 * 1024;
 
 pub enum RunError {
     Timeout,
@@ -40,7 +40,11 @@ impl Scratch {
             nanos,
             COUNTER.fetch_add(1, Ordering::Relaxed)
         ));
-        fs::create_dir_all(&dir)?;
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        builder.mode(0o700);
+        // Never adopt an existing directory that we would later remove on drop.
+        builder.create(&dir)?;
         Ok(Self(dir))
     }
 
@@ -87,61 +91,89 @@ pub fn exec_args(workdir: &Path, model: &str, effort: &str) -> Vec<String> {
     args
 }
 
-/// Runs `bin args…` with stdin closed (codex waits on an open stdin), output captured to files
-/// in `scratch`, killed after `timeout`.
+pub enum Diagnostics {
+    Capture,
+    Discard,
+}
+
+/// Close stdin so the CLI cannot wait on input. Only readiness checks need
+/// diagnostics. Conversation turns read the answer file and discard both streams.
 pub fn run(
     bin: &Path,
     args: &[String],
     scratch: &Scratch,
-    last_message_file: Option<&Path>,
     timeout: Duration,
-) -> Result<RunOutput, RunError> {
-    let log_path = scratch.path().join("log.txt");
-    let log_file = fs::File::create(&log_path).map_err(|e| RunError::Spawn(e.to_string()))?;
-    let log_err = log_file
-        .try_clone()
-        .map_err(|e| RunError::Spawn(e.to_string()))?;
-
+    diagnostics: Diagnostics,
+) -> Result<ExitStatus, RunError> {
+    let (stdout, stderr) = match diagnostics {
+        Diagnostics::Capture => {
+            let file = fs::File::create(scratch.path().join("log.txt"))
+                .map_err(|e| RunError::Spawn(e.to_string()))?;
+            let other = file
+                .try_clone()
+                .map_err(|e| RunError::Spawn(e.to_string()))?;
+            (Stdio::from(file), Stdio::from(other))
+        }
+        Diagnostics::Discard => (Stdio::null(), Stdio::null()),
+    };
     let mut child = Command::new(bin)
         .args(args)
         .current_dir(scratch.path())
         .stdin(Stdio::null())
-        .stdout(Stdio::from(log_file))
-        .stderr(Stdio::from(log_err))
+        .stdout(stdout)
+        .stderr(stderr)
         .spawn()
         .map_err(|e| RunError::Spawn(e.to_string()))?;
 
     let started = Instant::now();
-    let status = loop {
+    let error = loop {
         match child.try_wait() {
-            Ok(Some(status)) => break status,
-            Ok(None) if started.elapsed() >= timeout => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(RunError::Timeout);
-            }
-            Ok(None) => thread::sleep(Duration::from_millis(100)),
-            Err(e) => return Err(RunError::Spawn(e.to_string())),
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) => {}
+            Err(error) => break RunError::Spawn(error.to_string()),
         }
+        let remaining = timeout.saturating_sub(started.elapsed());
+        if remaining.is_zero() {
+            break RunError::Timeout;
+        }
+        thread::sleep(Duration::from_millis(100).min(remaining));
     };
-
-    Ok(RunOutput {
-        exit_ok: status.success(),
-        log: fs::read_to_string(&log_path).unwrap_or_default(),
-        last_message: last_message_file
-            .and_then(|p| fs::read_to_string(p).ok())
-            .filter(|s| !s.trim().is_empty()),
-    })
+    // Reap the child before the caller drops its temporary folder.
+    let _ = child.kill();
+    let _ = child.wait();
+    Err(error)
 }
 
-/// Last non-empty line mentioning an error, for a short plain message.
-pub fn error_line(log: &str) -> String {
-    log.lines()
-        .rev()
-        .find(|l| l.contains("ERROR") || l.contains("error"))
-        .or_else(|| log.lines().rev().find(|l| !l.trim().is_empty()))
-        .unwrap_or("no output")
-        .chars()
-        .take(240)
-        .collect()
+/// A CLI answer must be complete. Never parse a truncated prefix, even if it looks valid.
+pub fn read_answer(path: &Path) -> Result<String, &'static str> {
+    let file = fs::File::open(path).map_err(|_| "missing answer")?;
+    let mut bytes = Vec::new();
+    file.take(MAX_ANSWER_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "unreadable answer")?;
+    if bytes.len() as u64 > MAX_ANSWER_BYTES {
+        return Err("answer too large");
+    }
+    let answer = String::from_utf8(bytes).map_err(|_| "invalid text")?;
+    if answer.trim().is_empty() {
+        return Err("empty answer");
+    }
+    Ok(answer)
+}
+
+/// Read diagnostics for classification only. Login status is usually near the
+/// start and a model rejection near the end. Neither belongs in the UI.
+pub fn read_log(scratch: &Scratch) -> io::Result<String> {
+    let mut file = fs::File::open(scratch.path().join("log.txt"))?;
+    let size = file.metadata()?.len();
+    let mut bytes = Vec::new();
+    if size > MAX_LOG_BYTES {
+        let half = MAX_LOG_BYTES / 2;
+        file.by_ref().take(half - 1).read_to_end(&mut bytes)?;
+        bytes.push(b'\n');
+        file.seek(SeekFrom::Start(size - half))?;
+    }
+    file.take(MAX_LOG_BYTES - bytes.len() as u64)
+        .read_to_end(&mut bytes)?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }

@@ -67,7 +67,7 @@ AGELY_CODEX_BIN=/path/to/codex bun run desktop
 
 - Agely sends the conversation so far, fictional persona background and language instructions
   through the Codex CLI signed in on your computer.
-- Each turn runs `codex exec` in an **empty temporary folder** that is deleted afterwards. It runs
+- Each turn runs `codex exec` in a **private temporary folder** that is deleted afterwards. It runs
   with:
   - a read-only sandbox;
   - your personal Codex config and rules ignored during execution, with only the model
@@ -94,6 +94,11 @@ before the app shows it as ready. **Check again** replaces the previous result, 
 the model Agely uses for new conversations.
 
 Each model probe has a 45-second timeout and each conversation turn has a 60-second timeout.
+Agely rejects an empty response, invalid text or a response over 64 KiB before processing
+the answer. It reads at most 64 KiB of the command log to check sign-in or model availability.
+For long logs it checks the beginning and end. Conversation turns discard standard output
+and error messages from the CLI. Only the answer file is processed.
+
 After a failed turn, choose **Try again** or **Use the scripted conversation**. After replying,
 you can also choose **Finish conversation** when no turn is pending.
 

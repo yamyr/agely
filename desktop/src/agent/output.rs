@@ -35,7 +35,7 @@ struct RawTurn {
     done: bool,
 }
 
-fn malformed(why: &str) -> AgentError {
+pub(super) fn malformed(why: &str) -> AgentError {
     AgentError::new(
         ErrorCode::Malformed,
         format!("The agent's answer was not usable ({why})."),

@@ -83,18 +83,24 @@ fn locate_codex() -> Option<PathBuf> {
 fn check(bin: Option<PathBuf>) -> Readiness {
     let bin = bin.ok_or_else(status::not_installed)?;
     let scratch = scratch_for_check()?;
-    match run::run(
+    let exit = run::run(
         &bin,
         &["login".into(), "status".into()],
         &scratch,
-        None,
         run::LOGIN_TIMEOUT,
-    ) {
-        Ok(out) if status::is_signed_in(out.exit_ok, &out.log) => {}
-        Ok(out) if status::reports_signed_out(&out.log) => return Err(status::not_signed_in()),
-        Ok(_) => return Err(status::login_status_failed()),
-        Err(run::RunError::Timeout) => return Err(status::error("Codex did not answer")),
-        Err(run::RunError::Spawn(e)) => return Err(status::error(&e)),
+        run::Diagnostics::Capture,
+    )
+    .map_err(|error| match error {
+        run::RunError::Timeout => status::error("Codex did not answer"),
+        run::RunError::Spawn(e) => status::error(&e),
+    })?;
+    let log = run::read_log(&scratch).map_err(|_| status::login_status_failed())?;
+    if !status::is_signed_in(exit.success(), &log) {
+        return Err(if status::reports_signed_out(&log) {
+            status::not_signed_in()
+        } else {
+            status::login_status_failed()
+        });
     }
 
     let candidates = status::candidate_models(
@@ -119,17 +125,32 @@ fn probe_models(bin: PathBuf, candidates: &[String]) -> Readiness {
             out_file.display().to_string(),
             "Reply with the single word OK.".into(),
         ]);
-        match run::run(&bin, &args, &scratch, Some(&out_file), run::PROBE_TIMEOUT) {
-            Ok(out) if out.exit_ok && out.last_message.is_some() => {
-                return Ok(Ready {
-                    bin,
-                    model: model.clone(),
-                });
+        let exit = run::run(
+            &bin,
+            &args,
+            &scratch,
+            run::PROBE_TIMEOUT,
+            run::Diagnostics::Capture,
+        )
+        .map_err(|error| match error {
+            run::RunError::Timeout => status::error("Codex timed out"),
+            run::RunError::Spawn(e) => status::error(&e),
+        })?;
+        let failure = if exit.success() {
+            match run::read_answer(&out_file) {
+                Ok(_) => {
+                    return Ok(Ready {
+                        bin,
+                        model: model.clone(),
+                    });
+                }
+                Err(reason) => reason,
             }
-            Ok(out) if status::is_model_rejected(&out.log) => continue,
-            Ok(out) => return Err(status::error(&run::error_line(&out.log))),
-            Err(run::RunError::Timeout) => return Err(status::error("Codex timed out")),
-            Err(run::RunError::Spawn(e)) => return Err(status::error(&e)),
+        } else {
+            "Codex could not check this model"
+        };
+        if !status::is_model_rejected(&run::read_log(&scratch).unwrap_or_default()) {
+            return Err(status::error(failure));
         }
     }
     Err(status::model_unavailable(candidates))
@@ -192,18 +213,22 @@ fn run_turn(bin: PathBuf, model: String, request: TurnRequest) -> Result<AgentTu
         prompt::build_prompt(&request.brief, &request.transcript),
     ]);
 
-    match run::run(&bin, &args, &scratch, Some(&out_file), run::TURN_TIMEOUT) {
-        Ok(out) => match (out.exit_ok, out.last_message) {
-            (true, Some(raw)) => output::parse_turn(&raw, agent_turns, request.brief.max_turns),
-            _ => Err(failed(format!(
-                "Codex could not answer: {}",
-                run::error_line(&out.log)
-            ))),
-        },
-        Err(run::RunError::Timeout) => Err(AgentError::new(
-            ErrorCode::Timeout,
-            "The agent took longer than 60 seconds.",
-        )),
-        Err(run::RunError::Spawn(e)) => Err(failed(e)),
+    let exit = run::run(
+        &bin,
+        &args,
+        &scratch,
+        run::TURN_TIMEOUT,
+        run::Diagnostics::Discard,
+    )
+    .map_err(|error| match error {
+        run::RunError::Timeout => {
+            AgentError::new(ErrorCode::Timeout, "The agent took longer than 60 seconds.")
+        }
+        run::RunError::Spawn(e) => failed(e),
+    })?;
+    if !exit.success() {
+        return Err(failed("Codex ended the request without answering.".into()));
     }
+    let raw = run::read_answer(&out_file).map_err(output::malformed)?;
+    output::parse_turn(&raw, agent_turns, request.brief.max_turns)
 }

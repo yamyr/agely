@@ -1,3 +1,6 @@
+#[cfg(unix)]
+mod runner;
+
 use std::path::{Path, PathBuf};
 
 use super::locate::find_codex;
