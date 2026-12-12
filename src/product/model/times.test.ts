@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWhen, lengthText, sessionInterval, suggestedTimes } from "./times";
+import { compareStartTimes, formatWhen, lengthText, recordedInterval, sessionInterval, suggestedTimes } from "./times";
 
 describe("session intervals", () => {
   it.each([
@@ -23,8 +23,31 @@ describe("session intervals", () => {
     }
   });
 
+  it("checks both saved endpoints and the actual elapsed time between them", () => {
+    const start = "2027-03-14T01:45:00-05:00";
+    const end = "2027-03-14T03:15:00-04:00";
+    expect(recordedInterval(start, end)).toEqual(sessionInterval(start, 2));
+    expect(recordedInterval(start, end)).not.toBeNull();
+    expect(recordedInterval(end, start)).toBeNull();
+    expect(recordedInterval(start, start)).toBeNull();
+    expect(recordedInterval(start, "2027-03-14T03:15:01-04:00")).toBeNull();
+    expect(recordedInterval(start, "2027-03-14T05:00:00-04:00")).toBeNull();
+    expect(recordedInterval("2027-02-30T10:00Z", "2027-03-02T10:30Z")).toBeNull();
+    expect(recordedInterval("2027-03-02T10:00Z", "2027-02-30T10:30Z")).toBeNull();
+  });
+
+  it("sorts actual instants in either direction with unavailable dates last and stable", () => {
+    const early = Date.parse("2027-01-01T20:00:00+08:00");
+    const late = Date.parse("2027-01-01T13:00:00Z");
+    const times = [null, late, null, early];
+    expect([...times].sort((a, b) => compareStartTimes(a, b, "earliest"))).toEqual([early, late, null, null]);
+    expect([...times].sort((a, b) => compareStartTimes(a, b, "latest"))).toEqual([late, early, null, null]);
+    expect(compareStartTimes(null, null, "latest")).toBe(0);
+    expect(compareStartTimes(early, early, "earliest")).toBe(0);
+  });
+
   it("rejects an invalid duration or an end outside the representable time range", () => {
-    for (const units of [0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
+    for (const units of [0, -1, 0.5, 9, NaN, Infinity, Number.MAX_SAFE_INTEGER]) {
       expect(sessionInterval("2027-03-01T10:00:00.000Z", units)).toBeNull();
     }
     const lastSlot = "+275760-09-12T23:45:00.000Z";

@@ -37,7 +37,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
     );
   }
 
-  const { session, payment, phase } = view;
+  const { session, payment, phase, interval } = view;
   const isExpert = session.expertId === account.id;
   const buyer = view.buyerName ?? t("Deleted account");
   const expert = view.expertName ?? t("Deleted account");
@@ -46,10 +46,11 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
   const headings: Record<typeof phase, string> = {
     upcoming: t("Session confirmed"),
     awaiting: t("Waiting to be marked as held"),
+    unverified: t("Session"),
     held: t("Session held"),
     cancelled: t("Session cancelled"),
   };
-  const ics = sessionIcs({
+  const ics = phase === "upcoming" && interval !== null ? sessionIcs({
     uid: session.id,
     startsAt: session.startsAt,
     endsAt: session.endsAt,
@@ -57,7 +58,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
     summary: t("Agely session: {0} and {1}", buyer, expert),
     description: `${view.problem}\n${t("Meeting link: {0}", session.meeting.url)}`,
     url: session.meeting.url,
-  });
+  }) : null;
 
   async function act(action: "cancel" | "mark-held") {
     // A second activation can arrive before React renders the busy state.
@@ -92,7 +93,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
       <dl className="facts-list">
         <div>
           <dt>{t("When, in your time zone")}</dt>
-          <dd>{formatWhen(session.startsAt, locale)}</dd>
+          <dd>{interval === null ? t("Session time unavailable") : formatWhen(interval.startMs, locale)}</dd>
         </div>
         <div>
           <dt>{t("Length and price")}</dt>
@@ -117,7 +118,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
         </p>
       </StandIn>
 
-      {phase === "upcoming" && (
+      {ics !== null && (
         <>
           <h3>{t("Where to meet")}</h3>
           <StandIn ctx={ctx} service="meetings">
@@ -157,7 +158,7 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
         </>
       )}
 
-      {phase === "awaiting" &&
+      {phase === "awaiting" && interval !== null &&
         (isExpert ? (
           <div className="actions">
             <button type="button" className="primary" aria-disabled={pending} aria-busy={pending} onClick={() => void act("mark-held")}>

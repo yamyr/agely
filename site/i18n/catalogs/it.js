@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "Sessione confermata",
   "Session held": "Sessione svolta",
   "Session length": "Durata della sessione",
+  "Session time unavailable": "Orario della sessione non disponibile",
   "Session with {0} on {1}": "Sessione con {0} su {1}",
   "Sessions an expert can take per week": "Sessioni disponibili per esperto a settimana",
   "Sessions completed": "Sessioni completate",

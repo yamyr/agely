@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "Sesi dikonfirmasi",
   "Session held": "Sesi telah berlangsung",
   "Session length": "Durasi sesi",
+  "Session time unavailable": "Waktu sesi tidak tersedia",
   "Session with {0} on {1}": "Sesi dengan {0} pada {1}",
   "Sessions an expert can take per week": "Sesi yang dapat diambil pakar per minggu",
   "Sessions completed": "Sesi selesai",

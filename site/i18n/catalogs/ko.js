@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "상담 확정",
   "Session held": "세션 진행 완료",
   "Session length": "상담 길이",
+  "Session time unavailable": "상담 시간을 확인할 수 없습니다",
   "Session with {0} on {1}": "{1} 에서 {0} 과의 세션",
   "Sessions an expert can take per week": "전문가가 매주 맡을 수 있는 상담 수",
   "Sessions completed": "완료한 상담",

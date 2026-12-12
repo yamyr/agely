@@ -378,6 +378,7 @@ export default {
   "Session booked": "Keskustelu varattu",
   "Session cancelled": "Istunto peruutettu",
   "Session held": "Istunto pidetty",
+  "Session time unavailable": "Istunnon ajankohta ei ole tiedossa",
   "Session with {0} on {1}": "Istunto {0} kanssa {1}",
   "Sessions an expert can take per week": "Asiantuntijan mahdolliset keskustelut viikossa",
   "Sessions since 11 November 2026 on one computer. Work done on other machines or in other tools is not included. AI is counted as the cost of its tokens at public list prices, whatever plan the work ran under.": "Istunnot yhdellä tietokoneella 11. marraskuuta 2026 alkaen. Työ muilla koneilla tai työkaluilla ei sisälly. Tekoälyn kustannus lasketaan tokenien julkisilla listahinnoilla käytetystä paketista riippumatta.",

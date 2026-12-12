@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "咨询已确认",
   "Session held": "会谈已举行",
   "Session length": "咨询时长",
+  "Session time unavailable": "无法确认咨询时间",
   "Session with {0} on {1}": "与 {0} 在 {1} 的会议",
   "Sessions an expert can take per week": "专家每周可接的咨询次数",
   "Sessions completed": "已完成咨询",

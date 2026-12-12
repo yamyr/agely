@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "Samtale bekræftet",
   "Session held": "Session gennemført",
   "Session length": "Samtalens længde",
+  "Session time unavailable": "Tidspunktet for sessionen kan ikke vises",
   "Session with {0} on {1}": "Session med {0} på {1}",
   "Sessions an expert can take per week": "Samtaler, en ekspert kan tage om ugen",
   "Sessions completed": "Afsluttede samtaler",

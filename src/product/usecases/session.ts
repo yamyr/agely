@@ -1,35 +1,28 @@
+import { compareStartTimes } from "../model/times";
 import type { Payment, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
-import { type SessionView, sessionView } from "./booking";
-import { type AccessError, type Context, actingAccount, owned } from "./context";
-import { matchesReceipt, sessionPayment } from "./payment";
+import { type SessionView, mySession, sessionView } from "./booking";
+import { type AccessError, type Context, actingAccount } from "./context";
+import { matchesReceipt } from "./payment";
 
-async function sessionFor(ctx: Context, id: string, who: (s: Session) => readonly string[]): Promise<Result<{ session: Session; payment: Payment }, AccessError>> {
-  const acting = await actingAccount(ctx);
-  if (!acting.ok) return acting;
-  const mine = owned(await ctx.ports.store.get("session", id), acting.value, who);
-  if (!mine.ok) return mine;
-  const payment = await sessionPayment(ctx, mine.value);
-  return payment === null ? refuse("not-yours") : ok({ session: mine.value, payment });
-}
-
-async function settle(ctx: Context, payment: Payment, state: "lifted" | "released"): Promise<boolean> {
-  const { payments } = ctx.ports;
-  // A real payment must never be settled through a stand-in, or vice versa.
+/** Persist the verified decision together. A retry can reuse the provider receipt after a failed save. */
+async function settle(ctx: Context, view: SessionView, state: "cancelled" | "held"): Promise<Result<SessionView, "not-confirmed">> {
+  const { payments, store } = ctx.ports;
+  const { payment } = view;
   const usingStandIn = !payments.status.connected;
-  if (payment.standIn !== usingStandIn) return false;
-  const result = state === "lifted" ? await payments.lift(payment.id) : await payments.release(payment.id);
-  return matchesReceipt(result, { key: payment.id, amountCents: payment.amountCents, state, standIn: payment.standIn });
-}
-
-async function saved(ctx: Context, session: Session, payment: Payment): Promise<Result<SessionView, never>> {
-  await ctx.ports.store.transaction(async (tx) => {
+  if (payment.standIn !== usingStandIn) return refuse("not-confirmed");
+  const target = state === "cancelled" ? "lifted" : "released";
+  const result = target === "lifted" ? await payments.lift(payment.id) : await payments.release(payment.id);
+  if (!matchesReceipt(result, { key: payment.id, amountCents: payment.amountCents, state: target, standIn: payment.standIn })) {
+    return refuse("not-confirmed");
+  }
+  const session: Session = { ...view.session, state };
+  const settled: Payment = { ...payment, state: target };
+  await store.transaction(async (tx) => {
     await tx.put("session", session);
-    await tx.put("payment", payment);
+    await tx.put("payment", settled);
   });
-  const view = await sessionView(ctx, session);
-  if (view === null) throw new Error(`session ${session.id} lost its proposal or payment`);
-  return ok(view);
+  return ok({ ...view, session, payment: settled, phase: state });
 }
 
 /**
@@ -37,13 +30,12 @@ async function saved(ctx: Context, session: Session, payment: Payment): Promise<
  * not charged (FR-018). Afterwards the expert's time is free again.
  */
 export async function cancelSession(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "already-started">> {
-  const found = await sessionFor(ctx, id, (s) => [s.buyerId, s.expertId]);
+  const found = await mySession(ctx, id);
   if (!found.ok) return found;
-  const { session, payment } = found.value;
-  if (session.state !== "confirmed") return refuse("not-confirmed");
-  if (ctx.now().getTime() >= new Date(session.startsAt).getTime()) return refuse("already-started");
-  if (!await settle(ctx, payment, "lifted")) return refuse("not-confirmed");
-  return saved(ctx, { ...session, state: "cancelled" }, { ...payment, state: "lifted" });
+  const { session, interval } = found.value;
+  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
+  if (ctx.now().getTime() >= interval.startMs) return refuse("already-started");
+  return settle(ctx, found.value, "cancelled");
 }
 
 /**
@@ -51,17 +43,13 @@ export async function cancelSession(ctx: Context, id: string): Promise<Result<Se
  * expert is owed after Agely's fee is recorded (FR-018, FR-019). Saying it again changes nothing.
  */
 export async function markSessionHeld(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "not-finished">> {
-  const found = await sessionFor(ctx, id, (s) => [s.expertId]);
+  const found = await mySession(ctx, id, "expert");
   if (!found.ok) return found;
-  const { session, payment } = found.value;
-  if (session.state === "held") {
-    const view = await sessionView(ctx, session);
-    if (view !== null) return ok(view);
-  }
-  if (session.state !== "confirmed") return refuse("not-confirmed");
-  if (ctx.now().getTime() < new Date(session.endsAt).getTime()) return refuse("not-finished");
-  if (!await settle(ctx, payment, "released")) return refuse("not-confirmed");
-  return saved(ctx, { ...session, state: "held" }, { ...payment, state: "released" });
+  const { session, interval } = found.value;
+  if (session.state === "held") return found;
+  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
+  if (ctx.now().getTime() < interval.endMs) return refuse("not-finished");
+  return settle(ctx, found.value, "held");
 }
 
 export interface Earnings {
@@ -88,7 +76,7 @@ export async function myEarnings(ctx: Context): Promise<Result<Earnings, "not-si
     if (view.payment.state === "released") released.push(view);
     else if (view.payment.state === "held") pendingCents += view.payment.amountCents;
   }
-  released.sort((a, b) => b.session.startsAt.localeCompare(a.session.startsAt));
+  released.sort((a, b) => compareStartTimes(a.interval?.startMs ?? null, b.interval?.startMs ?? null, "latest"));
   const sum = (pick: (p: Payment) => number): number => released.reduce((n, v) => n + pick(v.payment), 0);
   return ok({ released, paidCents: sum((p) => p.amountCents), feeCents: sum((p) => p.feeCents), owedCents: sum((p) => p.owedCents), pendingCents });
 }

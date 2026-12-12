@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "Gespräch bestätigt",
   "Session held": "Gespräch durchgeführt",
   "Session length": "Gesprächsdauer",
+  "Session time unavailable": "Die Uhrzeit der Sitzung ist nicht verfügbar",
   "Session with {0} on {1}": "Sitzung mit {0} am {1}",
   "Sessions an expert can take per week": "Mögliche Gespräche pro Fachperson und Woche",
   "Sessions completed": "Durchgeführte Gespräche",

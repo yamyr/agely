@@ -378,6 +378,7 @@ export default {
   "Session booked": "Samtalen er bestilt",
   "Session cancelled": "Økt avbrutt",
   "Session held": "Økten er gjennomført",
+  "Session time unavailable": "Tidspunktet for samtalen er ikke tilgjengelig",
   "Session with {0} on {1}": "Økt med {0} på {1}",
   "Sessions an expert can take per week": "Samtaler en ekspert kan ta per uke",
   "Sessions since 11 November 2026 on one computer. Work done on other machines or in other tools is not included. AI is counted as the cost of its tokens at public list prices, whatever plan the work ran under.": "Økter siden 11. november 2026 på én datamaskin. Arbeid på andre maskiner eller i andre verktøy er ikke med. KI beregnes som tokenkostnaden til offentlige listepriser, uansett abonnement.",

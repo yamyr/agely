@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "相談が確定しました",
   "Session held": "セッション実施済み",
   "Session length": "相談の長さ",
+  "Session time unavailable": "相談の日時を確認できません",
   "Session with {0} on {1}": "{0} と {1} のセッション",
   "Sessions an expert can take per week": "専門家が1週間に対応できる相談数",
   "Sessions completed": "完了した相談",

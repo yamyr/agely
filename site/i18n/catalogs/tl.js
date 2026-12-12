@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "Nakumpirma ang sesyon",
   "Session held": "Naganap ang sesyon",
   "Session length": "Haba ng sesyon",
+  "Session time unavailable": "Hindi matukoy ang oras ng sesyon",
   "Session with {0} on {1}": "Session na may {0} sa {1}",
   "Sessions an expert can take per week": "Mga sesyong kayang tanggapin ng eksperto bawat linggo",
   "Sessions completed": "Natapos na mga sesyon",

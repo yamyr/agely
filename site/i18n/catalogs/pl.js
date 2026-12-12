@@ -378,6 +378,7 @@ export default {
   "Session booked": "Sesja zarezerwowana",
   "Session cancelled": "Sesja została odwołana",
   "Session held": "Sesja się odbyła",
+  "Session time unavailable": "Termin sesji jest niedostępny",
   "Session with {0} on {1}": "Sesja z {0} na {1}",
   "Sessions an expert can take per week": "Sesje, które ekspert może przyjąć w tygodniu",
   "Sessions since 11 November 2026 on one computer. Work done on other machines or in other tools is not included. AI is counted as the cost of its tokens at public list prices, whatever plan the work ran under.": "Sesje na jednym komputerze od 11 listopada 2026 r. Nie obejmuje pracy na innych komputerach ani w innych narzędziach. Koszt AI to koszt tokenów według publicznego cennika, niezależnie od używanego planu.",

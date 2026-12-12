@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "सत्र की पुष्टि हो गई",
   "Session held": "सत्र हो चुका है",
   "Session length": "सत्र की अवधि",
+  "Session time unavailable": "सत्र का समय उपलब्ध नहीं है",
   "Session with {0} on {1}": "{1} पर {0} के साथ सत्र",
   "Sessions an expert can take per week": "एक विशेषज्ञ हर सप्ताह कितने सत्र ले सकता है",
   "Sessions completed": "पूरे हुए सत्र",

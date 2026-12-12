@@ -599,6 +599,7 @@ export default {
   "Session confirmed": "அமர்வு உறுதிப்படுத்தப்பட்டது",
   "Session held": "அமர்வு நடைபெற்றது",
   "Session length": "அமர்வு நேரம்",
+  "Session time unavailable": "அமர்வு நேரத்தைக் காட்ட முடியவில்லை",
   "Session with {0} on {1}": "{0} உடன் {1} அமர்வு",
   "Sessions an expert can take per week": "ஒரு நிபுணர் வாரத்தில் ஏற்கக்கூடிய அமர்வுகள்",
   "Sessions completed": "முடிந்த அமர்வுகள்",

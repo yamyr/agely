@@ -1,7 +1,7 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
-import { type SessionInterval, sessionInterval } from "../model/times";
+import { type SessionInterval, compareStartTimes, recordedInterval, sessionInterval, validSessionLength } from "../model/times";
 import type { Account, Payment, Proposal, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
 import type { StorePort } from "../ports";
@@ -67,20 +67,44 @@ export interface SessionView {
   readonly problem: string;
   readonly units: number;
   readonly pricePerUnit: number;
+  /** Null when the confirmed times cannot be verified against the accepted proposal. */
+  readonly interval: SessionInterval | null;
   /** Where the session stands now. "awaiting" is a confirmed session whose end has passed. */
-  readonly phase: "upcoming" | "awaiting" | "held" | "cancelled";
+  readonly phase: "upcoming" | "awaiting" | "unverified" | "held" | "cancelled";
 }
 
 const overlaps = (a: SessionInterval, b: SessionInterval): boolean => a.startMs < b.endMs && b.startMs < a.endMs;
 
-const validLength = (units: number): boolean => Number.isInteger(units) && units >= 1 && units <= 8;
-
 function storedTotalCents(proposal: Proposal): number | null {
-  return validLength(proposal.units) ? trySessionTotalCents(proposal.units, proposal.pricePerUnit) : null;
+  return validSessionLength(proposal.units) ? trySessionTotalCents(proposal.units, proposal.pricePerUnit) : null;
 }
 
-function storedInterval(proposal: Proposal): SessionInterval | null {
-  return validLength(proposal.units) ? sessionInterval(proposal.startsAt, proposal.units) : null;
+function matchesProposal(session: Session, proposal: Proposal): boolean {
+  return proposal.state === "accepted" && proposal.id === session.proposalId
+    && proposal.buyerId === session.buyerId && proposal.expertId === session.expertId
+    && storedTotalCents(proposal) === session.totalCents;
+}
+
+function verifiedInterval(session: Session, proposal: Proposal): SessionInterval | null {
+  const booked = recordedInterval(session.startsAt, session.endsAt);
+  const agreed = sessionInterval(proposal.startsAt, proposal.units);
+  return booked && agreed && booked.startMs === agreed.startMs && booked.endMs === agreed.endMs ? booked : null;
+}
+
+/** Protect both candidate slots when saved times disagree. A single list avoids a request per session. */
+async function calendarConflict(store: StorePort, expertId: string, requested: SessionInterval): Promise<"time-taken" | "calendar-unverified" | null> {
+  const booked = await store.list("session", { expertId, state: "confirmed" });
+  if (booked.length === 0) return null;
+  const accepted = await store.list("proposal", { expertId, state: "accepted" });
+  const byId = new Map(accepted.map((proposal) => [proposal.id, proposal]));
+  for (const session of booked) {
+    const proposal = byId.get(session.proposalId);
+    const recorded = recordedInterval(session.startsAt, session.endsAt);
+    const agreed = proposal && matchesProposal(session, proposal) ? sessionInterval(proposal.startsAt, proposal.units) : null;
+    if (!recorded && !agreed) return "calendar-unverified";
+    if ((recorded && overlaps(recorded, requested)) || (agreed && overlaps(agreed, requested))) return "time-taken";
+  }
+  return null;
 }
 
 /** The price range the two share right now, or null when they no longer meet. */
@@ -108,7 +132,7 @@ async function send(ctx: Context, briefId: string, input: ProposalInput): Promis
   const expertId = chosen.expert.id;
 
   if (input.buyerName.trim() === "") return refuse("empty-name");
-  if (!validLength(input.units)) return refuse("invalid-length");
+  if (!validSessionLength(input.units)) return refuse("invalid-length");
   const shared = await sharedRange(ctx, expertId, brief.budget);
   if (shared === null) return refuse("stale-match");
   if (trySessionTotalCents(input.units, input.pricePerUnit) === null || !contains(shared, input.pricePerUnit)) return refuse("price-outside-range");
@@ -148,7 +172,7 @@ export const withdrawProposal = (ctx: Context, id: string): Promise<Result<Propo
 /** Explicit, by the expert the proposal was sent to. Nothing is held (FR-014). */
 export const declineProposal = (ctx: Context, id: string): Promise<Result<Proposal, AccessError | "not-waiting">> => bookingOperation(ctx, (actorContext) => settle(actorContext, id, (p) => [p.expertId], "declined"));
 
-type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "payment-failed" | "payment-unverified";
+type AcceptError = AccessError | "not-waiting" | "price-outside-range" | "time-in-past" | "time-taken" | "calendar-unverified" | "payment-failed" | "payment-unverified";
 
 /**
  * Explicit, by the expert the proposal was sent to. Holds the buyer's payment first, keyed by
@@ -171,8 +195,8 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
     const sessions = await store.list("session", { proposalId: id });
     if (sessions.length !== 1) return refuse("payment-unverified");
     const [session] = sessions;
-    if (session.buyerId !== proposal.buyerId || session.expertId !== proposal.expertId
-      || session.totalCents !== storedTotalCents(proposal)) return refuse("payment-unverified");
+    if (!matchesProposal(session, proposal)) return refuse("payment-unverified");
+    if (!verifiedInterval(session, proposal)) return refuse("calendar-unverified");
     const payment = await sessionPayment(ctx, session);
     return payment === null ? refuse("payment-unverified") : ok({ session, payment });
   }
@@ -182,11 +206,11 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
   const shared = brief === null ? null : await sharedRange(ctx, proposal.expertId, brief.budget);
   const totalCents = storedTotalCents(proposal);
   if (totalCents === null || shared === null || !contains(shared, proposal.pricePerUnit)) return refuse("price-outside-range");
-  const interval = storedInterval(proposal);
+  const interval = sessionInterval(proposal.startsAt, proposal.units);
   if (interval === null) return refuse("time-in-past");
-  const booked = await store.list("session", { expertId: proposal.expertId, state: "confirmed" });
+  const conflict = await calendarConflict(store, proposal.expertId, interval);
   if (interval.startMs <= ctx.now().getTime()) return refuse("time-in-past");
-  if (booked.some((s) => overlaps(interval, { startMs: Date.parse(s.startsAt), endMs: Date.parse(s.endsAt) }))) return refuse("time-taken");
+  if (conflict) return refuse(conflict);
 
   const startsAt = new Date(interval.startMs).toISOString();
   const endsAt = new Date(interval.endMs).toISOString();
@@ -206,7 +230,7 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
     // The other buyers who asked for an overlapping time are told it has gone.
     for (const other of await tx.list("proposal", { expertId: proposal.expertId, state: "waiting" })) {
       if (other.id === id) continue;
-      const otherInterval = storedInterval(other);
+      const otherInterval = sessionInterval(other.startsAt, other.units);
       if (otherInterval !== null && overlaps(interval, otherInterval)) await tx.put("proposal", { ...other, state: "unavailable" });
     }
   });
@@ -231,33 +255,37 @@ export async function myProposals(ctx: Context): Promise<Result<ProposalView[], 
     views.push({
       proposal, buyerName: await nameOf(ctx, proposal.buyerId), expertName: await nameOf(ctx, proposal.expertId),
       problem: brief?.problem ?? "", totalCents: storedTotalCents(proposal),
-      startMs: storedInterval(proposal)?.startMs ?? null, sessionId: session?.id ?? null,
+      startMs: sessionInterval(proposal.startsAt, proposal.units)?.startMs ?? null, sessionId: session?.id ?? null,
     });
   }
-  return ok(views.sort((a, b) => {
-    if (a.startMs === b.startMs) return 0;
-    if (a.startMs === null) return 1;
-    if (b.startMs === null) return -1;
-    return b.startMs - a.startMs;
-  }));
+  return ok(views.sort((a, b) => compareStartTimes(a.startMs, b.startMs, "latest")));
 }
 
 export async function sessionView(ctx: Context, session: Session): Promise<SessionView | null> {
   const { store } = ctx.ports;
-  const payment = await sessionPayment(ctx, session);
-  const proposal = await store.get("proposal", session.proposalId);
-  if (payment === null || proposal === null) return null;
-  const brief = await store.get("brief", proposal.briefId);
-  const phase = session.state === "held" ? "held" : session.state === "cancelled" ? "cancelled" : ctx.now().getTime() >= new Date(session.endsAt).getTime() ? "awaiting" : "upcoming";
-  return { session, payment, buyerName: await nameOf(ctx, session.buyerId), expertName: await nameOf(ctx, session.expertId), problem: brief?.problem ?? "", units: proposal.units, pricePerUnit: proposal.pricePerUnit, phase };
+  const [payment, proposal] = await Promise.all([sessionPayment(ctx, session), store.get("proposal", session.proposalId)]);
+  if (!payment || !proposal || !matchesProposal(session, proposal)) return null;
+  const [brief, buyerName, expertName] = await Promise.all([
+    store.get("brief", proposal.briefId), nameOf(ctx, session.buyerId), nameOf(ctx, session.expertId),
+  ]);
+  const interval = verifiedInterval(session, proposal);
+  const phase = session.state !== "confirmed" ? session.state
+    : interval === null ? "unverified"
+    : ctx.now().getTime() >= interval.endMs ? "awaiting" : "upcoming";
+  return {
+    session, payment, buyerName, expertName, interval, phase,
+    problem: brief?.buyerId === session.buyerId ? brief.problem : "",
+    units: proposal.units, pricePerUnit: proposal.pricePerUnit,
+  };
 }
 
-/** One session, for its buyer or its expert only (FR-004). */
-export async function mySession(ctx: Context, id: string): Promise<Result<SessionView, AccessError>> {
+/** A session belongs to both participants. Only its expert can confirm completion (FR-004, FR-018). */
+export async function mySession(ctx: Context, id: string, access: "participant" | "expert" = "participant"): Promise<Result<SessionView, AccessError>> {
   const acting = await actingAccount(ctx);
   if (!acting.ok) return acting;
-  const mine = owned(await ctx.ports.store.get("session", id), acting.value, (s) => [s.buyerId, s.expertId]);
+  const mine = owned(await ctx.ports.store.get("session", id), acting.value, (s) => access === "expert" ? [s.expertId] : [s.buyerId, s.expertId]);
   if (!mine.ok) return mine;
+  if (mine.value.id !== id) return refuse("not-yours");
   const view = await sessionView(ctx, mine.value);
   return view === null ? refuse("not-yours") : ok(view);
 }
@@ -272,5 +300,5 @@ export async function mySessions(ctx: Context): Promise<Result<SessionView[], "n
     const view = await sessionView(ctx, session);
     if (view !== null) views.push(view);
   }
-  return ok(views.sort((a, b) => a.session.startsAt.localeCompare(b.session.startsAt)));
+  return ok(views.sort((a, b) => compareStartTimes(a.interval?.startMs ?? null, b.interval?.startMs ?? null, "earliest")));
 }

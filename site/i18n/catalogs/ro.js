@@ -378,6 +378,7 @@ export default {
   "Session booked": "Sesiune rezervată",
   "Session cancelled": "Sesiunea a fost anulată",
   "Session held": "Sesiune desfășurată",
+  "Session time unavailable": "Ora sesiunii nu este disponibilă",
   "Session with {0} on {1}": "Sesiunea cu {0} pe {1}",
   "Sessions an expert can take per week": "Sesiuni pe care un expert le poate avea pe săptămână",
   "Sessions since 11 November 2026 on one computer. Work done on other machines or in other tools is not included. AI is counted as the cost of its tokens at public list prices, whatever plan the work ran under.": "Sesiuni de la 11 noiembrie 2026 pe un singur computer. Munca pe alte computere sau în alte instrumente nu este inclusă. AI este calculată la costul tokenurilor după prețurile publice de listă, indiferent de planul folosit.",

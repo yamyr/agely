@@ -134,6 +134,54 @@ describe.each([
     return { world, store, payments, session, payment, run: () => settle(world.ctx, id) };
   }
 
+  async function expectNoSettlement({ world, store, payments, session, payment, run }: Awaited<ReturnType<typeof ready>>) {
+    const before = await store.get("session", session.id);
+    const request = vi.spyOn(payments, method);
+    expect(await run()).toMatchObject({ ok: false });
+    expect(request).not.toHaveBeenCalled();
+    expect(standInState(world)).toEqual(["held"]);
+    expect(await store.get("session", session.id)).toEqual(before);
+    expect(await store.get("payment", payment.id)).toEqual(payment);
+  }
+
+  it.each([
+    { startsAt: "not-a-date" },
+    { endsAt: "not-a-date" },
+    { endsAt: "2026-11-15T12:15:00Z" },
+    { startsAt: "2026-11-15T11:00:00Z", endsAt: "2026-11-15T11:30:00Z" },
+  ])("requires the original proposal's entire interval (%j)", async (change) => {
+    const fixture = await ready();
+    const { store, session, world } = fixture;
+    await store.put("session", { ...session, ...change });
+    // A broken deadline must never allow a late cancellation or an early release.
+    if (method === "lift" && change.startsAt === "not-a-date") world.advance(DAY + 1);
+    if (method === "release" && change.endsAt === "not-a-date") world.advance(-DAY);
+    await expectNoSettlement(fixture);
+    expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { phase: "unverified", interval: null } });
+  });
+
+  it.each([
+    null,
+    { buyerId: "other-buyer" },
+    { expertId: "other-expert" },
+    { pricePerUnit: 90 },
+    { state: "waiting" as const },
+    { units: 3, pricePerUnit: 50 }, // Same total, different duration.
+  ])("refuses settlement without a matching accepted proposal (%j)", async (change) => {
+    const fixture = await ready();
+    const { store } = fixture;
+    const [proposal] = await store.list("proposal");
+    if (change === null) await store.remove("proposal", proposal.id);
+    else await store.put("proposal", { ...proposal, ...change });
+    await expectNoSettlement(fixture);
+  });
+
+  it("recognises the same booked instants in an explicit offset", async () => {
+    const { store, session, run } = await ready();
+    await store.put("session", { ...session, startsAt: "2026-11-15T17:30:00+05:30", endsAt: "2026-11-15T18:00:00+05:30" });
+    expect(await run()).toMatchObject({ ok: true, value: { phase, payment: { state: target } } });
+  });
+
   it.each([
     { sessionId: "another-session" },
     { amountCents: 1 },
@@ -181,6 +229,19 @@ describe.each([
 });
 
 describe("an expert's earnings", () => {
+  it("keeps verified earnings when a completed session's time is unreadable", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    world.advance(DAY + 31);
+    const held = await markSessionHeld(world.ctx, id);
+    if (!held.ok) throw new Error(held.error);
+    await world.ctx.ports.store.put("session", { ...held.value.session, startsAt: "not-a-date" });
+    expect(await myEarnings(world.ctx)).toMatchObject({
+      ok: true,
+      value: { released: [{ phase: "held", interval: null }], paidCents: 15_000, feeCents: 1_500, owedCents: 13_500, pendingCents: 0 },
+    });
+  });
+
   it("lists released sessions with price, fee and amount owed shown separately", async () => {
     const world = testWorld();
     const id = await booked(world);

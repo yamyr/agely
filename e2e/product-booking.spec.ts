@@ -399,6 +399,69 @@ async function booked(page: Page): Promise<string> {
   return page.url();
 }
 
+async function damageSessionTime(page: Page, field: "startsAt" | "endsAt"): Promise<void> {
+  await page.evaluate((field) => {
+    const key = "agely.product.v1";
+    const saved = JSON.parse(localStorage.getItem(key)!) as { session: Record<string, { startsAt: string; endsAt: string }> };
+    Object.values(saved.session)[0][field] = "not-a-date";
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, field);
+}
+
+for (const field of ["startsAt", "endsAt"] as const) {
+  test(`an unreadable session ${field} keeps the booking visible without time-dependent actions`, async ({ page }) => {
+    const url = await booked(page);
+    await damageSessionTime(page, field);
+    if (field === "startsAt") {
+      // An expired session must not offer completion either.
+      await page.clock.setFixedTime(new Date(Date.now() + 5 * 86_400_000));
+      await page.getByRole("link", { name: "Home", exact: true }).press("Enter");
+      const link = page.getByRole("link", { name: /Session time unavailable/ });
+      await expect(link).toContainText("Sam Ortiz");
+      await productAudit(page, "unreadable session time on home");
+      await link.press("Enter");
+      await expect(page).toHaveURL(url);
+    } else {
+      await page.reload();
+    }
+    await expect(page.getByText("Session time unavailable", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Session", exact: true })).toBeFocused();
+    await expect(page.getByText("With Sam Ortiz")).toBeVisible();
+    await expect(page.getByText("$150 is held until the session has taken place.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Add to my calendar|Open the meeting link/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Cancel this session|The session took place/ })).toHaveCount(0);
+    await productAudit(page, `unreadable session ${field}`);
+    if (field === "endsAt") {
+      await productSignOut(page);
+      await productSignIn(page, "sam@example.com");
+      await page.getByRole("link", { name: /Ruth Adeyemi.*Session time unavailable/ }).press("Enter");
+      await expect(page.getByText("With Ruth Adeyemi")).toBeVisible();
+      await expect(page.getByText("Session time unavailable", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Cancel this session" })).toHaveCount(0);
+    }
+    expect(await paymentCount(page)).toBe(1);
+  });
+}
+
+test("an unreadable session date preserves released earnings and the completed booking", async ({ page }) => {
+  const url = await booked(page);
+  await page.clock.setFixedTime(new Date(Date.now() + 5 * 86_400_000));
+  await page.reload();
+  await page.getByRole("button", { name: "The session took place" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Session held" })).toBeVisible();
+  await damageSessionTime(page, "startsAt");
+  await page.getByRole("link", { name: "Earnings", exact: true }).press("Enter");
+  const row = page.getByRole("row").filter({ hasText: "Sam Ortiz" });
+  await expect(row).toContainText("Session time unavailable");
+  await expect(row).toContainText("$135");
+  await expect(page.getByText("You are owed $135.")).toBeVisible();
+  await productAudit(page, "earnings with an unreadable session time");
+  await page.goto(url);
+  await expect(page.getByRole("heading", { name: "Session held" })).toBeVisible();
+  await expect(page.getByText("Session time unavailable", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Ruth Adeyemi is owed .*135/)).toBeVisible();
+});
+
 for (const action of ["cancel", "mark held"] as const) {
   test(`session ${action} settles once while pending and allows keyboard retry after a failed save`, async ({ page }) => {
     await booked(page);

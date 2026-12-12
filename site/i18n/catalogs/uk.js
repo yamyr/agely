@@ -378,6 +378,7 @@ export default {
   "Session booked": "Сеанс заброньовано",
   "Session cancelled": "Сеанс скасовано",
   "Session held": "Сеанс відбувся",
+  "Session time unavailable": "Час сеансу недоступний",
   "Session with {0} on {1}": "Сеанс з {0} на {1}",
   "Sessions an expert can take per week": "Сеансів, які експерт може провести на тиждень",
   "Sessions since 11 November 2026 on one computer. Work done on other machines or in other tools is not included. AI is counted as the cost of its tokens at public list prices, whatever plan the work ran under.": "Сеанси на одному комп’ютері з 11 листопада 2026 року. Роботу на інших комп’ютерах або в інших інструментах не враховано. Вартість ШІ — ціна токенів за відкритим прейскурантом незалежно від тарифу.",

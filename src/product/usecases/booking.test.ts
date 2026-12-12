@@ -323,6 +323,74 @@ describe("answering a proposal", () => {
     expect((await mySession(world.ctx, session.id)).ok).toBe(false);
   });
 
+  it.each([
+    { startsAt: "not-a-date" },
+    { endsAt: "not-a-date" },
+    { startsAt: "2026-11-15T13:00:00Z", endsAt: "2026-11-15T13:30:00Z" },
+  ])("protects the original slot when the saved session changed (%j) but allows the next slot", async (change) => {
+    const { world, store, session } = await savedBooking();
+    await store.put("session", { ...session, ...change });
+    const [original] = await store.list("proposal");
+    const other = { ...original, state: "waiting" as const, buyerId: "another" };
+    await store.put("proposal", { ...other, id: "overlapping", startsAt: at(world, 24 * HOUR + 15) });
+    await store.put("proposal", { ...other, id: "next", startsAt: session.endsAt });
+    expect(await acceptProposal(world.ctx, "overlapping")).toEqual({ ok: false, error: "time-taken" });
+    expect(heldPayments(world)).toBe(1);
+    expect(await acceptProposal(world.ctx, "next")).toMatchObject({ ok: true });
+    const views = await mySessions(world.ctx);
+    expect(views).toMatchObject({ ok: true, value: [
+      { session: { proposalId: "next" }, phase: "upcoming" },
+      { session: { id: session.id }, interval: null, phase: "unverified" },
+    ] });
+  });
+
+  it("protects a conflicting recorded slot and refuses replay until the times agree", async () => {
+    const { store, session, world } = await savedBooking();
+    const [original] = await store.list("proposal");
+    const startsAt = at(world, 26 * HOUR);
+    await store.put("session", { ...session, startsAt, endsAt: at(world, 26 * HOUR + 30) });
+    await store.put("proposal", { ...original, id: "other", buyerId: "other", state: "waiting", startsAt });
+    expect(await acceptProposal(world.ctx, original.id)).toEqual({ ok: false, error: "calendar-unverified" });
+    expect(await acceptProposal(world.ctx, "other")).toEqual({ ok: false, error: "time-taken" });
+    expect(heldPayments(world)).toBe(1);
+  });
+
+  it("leaves a different buyer's brief out of the session view", async () => {
+    const { store, session, world } = await savedBooking();
+    const [brief] = await store.list("brief");
+    await store.put("brief", { ...brief, buyerId: "another", problem: "A different buyer's brief" });
+    expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { problem: "" } });
+  });
+
+  it("refuses a hold if neither record can establish the occupied slot", async () => {
+    const { world, store, session } = await savedBooking();
+    const [original] = await store.list("proposal");
+    await store.put("session", { ...session, endsAt: "broken" });
+    await store.put("proposal", { ...original, startsAt: "broken" });
+    await store.put("proposal", { ...original, id: "overlap", buyerId: "other", state: "waiting" });
+    expect(await acceptProposal(world.ctx, "overlap")).toEqual({ ok: false, error: "calendar-unverified" });
+    expect(heldPayments(world)).toBe(1);
+  });
+
+  it("still reserves a valid session when the proposal date is unreadable", async () => {
+    const { world, store, session } = await savedBooking();
+    const [original] = await store.list("proposal");
+    await store.put("proposal", { ...original, startsAt: "invalid" });
+    await store.put("proposal", { ...original, id: "overlap", buyerId: "other", state: "waiting" });
+    expect(await acceptProposal(world.ctx, "overlap")).toEqual({ ok: false, error: "time-taken" });
+    expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { interval: null } });
+    expect(heldPayments(world)).toBe(1);
+  });
+
+  it("refuses a mismatched replay and never uses the wrong proposal's details", async () => {
+    const { world, store, session, expectRefusedReplay } = await savedBooking();
+    const [original] = await store.list("proposal");
+    await store.put("proposal", { ...original, buyerId: "unrelated" });
+    await expectRefusedReplay();
+    expect(await mySession(world.ctx, session.id)).toEqual({ ok: false, error: "not-yours" });
+    expect(await mySessions(world.ctx)).toEqual({ ok: true, value: [] });
+  });
+
   it("distinguishes an unavailable service from a declined payment", async () => {
     const world = testWorld();
     const { proposalId } = await proposed(world);
