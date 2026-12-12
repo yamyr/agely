@@ -36,7 +36,7 @@ async function stripeRequest(
 }
 
 export function holdPayment(env: WorkerEnv, key: string, amountCents: number, buyerId: string): Promise<HoldResult> {
-  if (!Number.isInteger(amountCents) || amountCents < 1) {
+  if (!Number.isSafeInteger(amountCents) || amountCents < 1) {
     return Promise.resolve({ ok: false, error: "invalid-amount" });
   }
   const map = holdMapFor(env.DB);

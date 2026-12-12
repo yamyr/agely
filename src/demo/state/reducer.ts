@@ -463,7 +463,7 @@ export function createReducer(services: DemoServices) {
       case "sendProposal": {
         const match = currentMatch(state);
         if (match.kind !== "match") return error(state, t("There is no match to send a proposal to."));
-        const check = validateProposal(state.proposal.pricePerUnit, match.overlap, state.locale);
+        const check = validateProposal(state.proposal, match.overlap, state.locale);
         if (!check.ok) return error(state, check.message);
         return { ...state, proposal: { ...state.proposal, sent: true }, notice: null };
       }
@@ -472,6 +472,7 @@ export function createReducer(services: DemoServices) {
         if (!state.proposal.sent || state.session !== null) return state;
         const { units, pricePerUnit } = state.proposal;
         const total = proposalTotal(units, pricePerUnit);
+        if (total === null) return error(state, t("Please enter a whole-dollar price of at least $1."));
         const id = "s1";
         return {
           ...state,

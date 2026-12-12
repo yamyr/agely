@@ -432,6 +432,7 @@ export default {
   "Tell {0} what to call you.": "Kerro {0}:lle, miksi sinua kutsutaan.",
   "That code has already been used. Ask for a new one.": "Tämä koodi on jo käytetty, pyydä uusi koodi.",
   "That code has expired. Ask for a new one.": "Tämä koodi on vanhentunut, pyydä uusi.",
+  "That amount is too large. Enter a smaller amount.": "Summa on liian suuri. Anna pienempi summa.",
   "That code isn't right. Check the six digits and try again.": "Koodi ei ole oikein, tarkista kuusi numeroa ja yritä uudelleen.",
   "That doesn't look like an email address. Check it and try again.": "Tarkista sähköpostiosoite ja yritä uudelleen.",
   "That's my name": "Se on nimeni",

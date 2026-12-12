@@ -10,7 +10,7 @@ export type RangeCheck =
 export function validateRange(range: PriceRange, locale: Locale = "en"): RangeCheck {
   const t = createTranslator(locale);
   const { min, max } = range;
-  if (!Number.isInteger(min) || !Number.isInteger(max)) {
+  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
     return { ok: false, message: t("Please use whole dollar amounts, like 60 or 90.") };
   }
   if (min < 1 || max < 1) {

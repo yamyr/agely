@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "Nakasulat ang pamantayan sa pagtanggap, walang pagtaas ng presyo nang walang abiso, at malilipat ang mga kagamitan kapag umalis.",
   "That code has already been used. Ask for a new one.": "Ang code na iyon ay nagamit na. Humingi ng bagong isa.",
   "That code has expired. Ask for a new one.": "Ang code na iyon ay expired na. Humingi ng bagong isa.",
+  "That amount is too large. Enter a smaller amount.": "Masyadong malaki ang halagang ito. Maglagay ng mas maliit na halaga.",
   "That code isn't right. Check the six digits and try again.": "Hindi tama ang code na iyon. Tingnan ang anim na digit at subukan muli.",
   "That doesn't look like an email address. Check it and try again.": "Hindi ito mukhang isang email address. Tingnan ito at subukan muli.",
   "That looks right.": "Mukhang tama na.",

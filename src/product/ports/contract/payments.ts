@@ -34,7 +34,7 @@ export function paymentsContract(name: string, make: () => PaymentsHarness): voi
 
     it("refuses amounts that are not positive whole cents", async () => {
       const { payments } = make();
-      for (const amount of [0, -100, 10.5, Number.NaN]) {
+      for (const amount of [0, -100, 10.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
         expect(await payments.hold(`bad-${amount}`, amount)).toEqual({ ok: false, error: "invalid-amount" });
       }
     });

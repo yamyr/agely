@@ -47,6 +47,26 @@ test.describe("US1 — Margaret onboards and prices", () => {
 });
 
 test.describe("US2 — Dev's brief and match", () => {
+  test("an oversized budget stays unconfirmed and reopens without numeric error text", async ({ page }) => {
+    await jumpTo(page, "Dev's brief");
+    await revealConversation(page);
+    await next(page);
+    const lowest = page.getByLabel(/Budget from/);
+    const highest = page.getByLabel(/Budget up to/);
+    await highest.fill("9007199254740993");
+    await page.getByRole("button", { name: "Confirm my brief" }).click();
+    await expect(page.getByRole("alert")).toContainText("whole dollar amounts");
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await next(page);
+    await expect(lowest).toHaveValue("50");
+    await expect(highest).toHaveValue("");
+    await highest.fill("１００");
+    await page.getByRole("button", { name: "Confirm my brief" }).click();
+    await expect(page.getByText("Budget: $50–$100 per 15 minutes")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeEnabled();
+  });
+
   test("confirms a brief and sees why Margaret is the match", async ({ page }) => {
     await jumpTo(page, "Dev's brief");
     await expect(page.getByText("Now: Dev, the buyer")).toBeVisible();
@@ -70,6 +90,27 @@ test.describe("US2 — Dev's brief and match", () => {
 });
 
 test.describe("US3 — book, pay, debrief, engine", () => {
+  test("an oversized proposal stays unsent and can be corrected after going back", async ({ page }) => {
+    await jumpTo(page, "Book & pay");
+    const price = page.getByLabel(/Price per 15 minutes/);
+    const send = page.getByRole("button", { name: "Send proposal to Margaret" });
+    await price.fill("9".repeat(308));
+    await send.press("Enter");
+    await expect(page.getByRole("alert")).toContainText("whole-dollar price");
+    await expect(page.getByText("Total: — for 30 minutes")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await next(page);
+    await expect(price).toHaveValue("");
+    await price.fill("७५");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByText("Total: $150 for 30 minutes")).toBeVisible();
+    await send.press("Enter");
+    await next(page);
+    await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeVisible();
+  });
+
   test("books inside the overlap, releases payment, and grows the engine", async ({ page }) => {
     await jumpTo(page, "Book & pay");
     await expect(page.getByText("Now: Dev, the buyer")).toBeVisible();

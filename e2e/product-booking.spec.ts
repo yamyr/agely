@@ -130,6 +130,62 @@ for (const action of ["Accept", "Decline"] as const) {
   });
 }
 
+test("a pasted price must have an exact total before the buyer can send it", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.getByRole("link", { name: "Propose a session" }).click();
+  await page.getByLabel(/^Your name/).fill("Sam Ortiz");
+  const time = page.getByRole("radio").first();
+  await time.check();
+  const price = page.getByLabel("Price per 15 minutes");
+  const send = page.getByRole("button", { name: "Send my proposal" });
+  // The first rate is a safe integer, but multiplying by two units and 100 cents overflows.
+  for (const text of ["45035996273705", "9007199254740993", "9".repeat(308)]) {
+    await price.fill(text);
+    await expect(page.getByText(/comes to/)).toHaveCount(0);
+    await send.press("Enter");
+    await expect(price).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toHaveText("That amount is too large. Enter a smaller amount.");
+    await expect(price).toHaveValue(text);
+    await expect(time).toBeChecked();
+    expect(await savedCount(page, "proposal")).toBe(0);
+    expect(await paymentCount(page)).toBe(0);
+  }
+  await page.locator("#language").selectOption("fr");
+  await expect(page.getByRole("alert")).toContainText("montant");
+  await page.locator("#language").selectOption("en");
+  await price.fill("७५");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("30 minutes at $75 per 15 minutes comes to $150.")).toBeVisible();
+  await send.press("Enter");
+  await expect(page.getByText("Waiting for Ruth Adeyemi to answer")).toBeVisible();
+  expect(await savedCount(page, "proposal")).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("an unrepresentable saved total can be withdrawn or declined but never accepted", async ({ page }) => {
+  await propose(page);
+  // Simulate a proposal left by an older browser build. No external services are involved.
+  await page.evaluate(() => {
+    const key = "agely.product.v1";
+    const saved = JSON.parse(localStorage.getItem(key)!) as { proposal: Record<string, { pricePerUnit: number }> };
+    for (const proposal of Object.values(saved.proposal)) proposal.pricePerUnit = Number.MAX_SAFE_INTEGER;
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload();
+  await expect(page.getByText("This proposal could not be accepted.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Withdraw my proposal" })).toBeEnabled();
+  await productSignOut(page);
+  await productSignIn(page, "seed-ruth@example.com");
+  await page.getByRole("link", { name: "Open my inbox" }).click();
+  await expect(page.getByText("This proposal could not be accepted.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Decline" }).press("Enter");
+  await expect(page.getByText("You have no proposals waiting.")).toBeVisible();
+  expect(await savedCount(page, "session")).toBe(0);
+  expect(await paymentCount(page)).toBe(0);
+});
+
 test("a buyer can replace a custom time with a suggested time", async ({ page }) => {
   await page.getByRole("link", { name: "Propose a session" }).click();
   await page.getByLabel(/^Your name/).fill("Sam Ortiz");

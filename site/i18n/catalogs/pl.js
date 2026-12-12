@@ -432,6 +432,7 @@ export default {
   "Tell {0} what to call you.": "Powiedz {0} jak Cię nazwać.",
   "That code has already been used. Ask for a new one.": "Ten kod został już użyty. Poproś o nowy.",
   "That code has expired. Ask for a new one.": "Ten kod wygasł. Poproś o nowy.",
+  "That amount is too large. Enter a smaller amount.": "Ta kwota jest zbyt wysoka. Wpisz mniejszą kwotę.",
   "That code isn't right. Check the six digits and try again.": "Ten kod jest nieprawidłowy. Sprawdź sześć cyfr i spróbuj ponownie.",
   "That doesn't look like an email address. Check it and try again.": "To nie wygląda jak adres e-mail. Sprawdź i spróbuj ponownie.",
   "That's my name": "To jest moje imię",

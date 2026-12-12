@@ -27,6 +27,8 @@ describe("validateRange", () => {
     [{ min: 10.5, max: 50 }],
     [{ min: Number.NaN, max: 50 }],
     [{ min: 10, max: Number.POSITIVE_INFINITY }],
+    [{ min: 1, max: Number.MAX_SAFE_INTEGER + 1 }],
+    [{ min: Number.MAX_SAFE_INTEGER + 1, max: Number.MAX_SAFE_INTEGER + 1 }],
   ])("rejects amounts that are not whole dollars: %o", (range) => {
     const result = validateRange(range);
     expect(result.ok).toBe(false);

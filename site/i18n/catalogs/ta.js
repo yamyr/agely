@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "ஏற்கும் நிபந்தனைகள் எழுதப்பட்டிருக்க வேண்டும்; முன் அறிவிப்பின்றி விலை உயரக்கூடாது; வெளியேறினால் கருவிகள் மாற்றப்பட வேண்டும்.",
   "That code has already been used. Ask for a new one.": "அந்த குறியீடு ஏற்கனவே பயன்படுத்தப்பட்டுள்ளது. புதிய ஒன்றை கேட்கவும்.",
   "That code has expired. Ask for a new one.": "அந்த குறியீடு காலாவதியாகிவிட்டது. புதிய ஒன்றை கேட்கவும்.",
+  "That amount is too large. Enter a smaller amount.": "இந்தத் தொகை மிக அதிகம். குறைந்த தொகையை உள்ளிடவும்.",
   "That code isn't right. Check the six digits and try again.": "அந்த குறியீடு சரியில்லை. ஆறு இலக்கங்களை சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   "That doesn't look like an email address. Check it and try again.": "இது மின்னஞ்சல் முகவரி போல தெரியவில்லை. சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   "That looks right.": "அது சரியாக உள்ளது.",

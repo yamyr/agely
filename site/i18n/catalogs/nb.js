@@ -432,6 +432,7 @@ export default {
   "Tell {0} what to call you.": "Fortell {0} hva de skal kalle deg.",
   "That code has already been used. Ask for a new one.": "Denne koden er allerede brukt. Be om en ny.",
   "That code has expired. Ask for a new one.": "Koden er utløpt, be om en ny.",
+  "That amount is too large. Enter a smaller amount.": "Beløpet er for høyt. Skriv inn et lavere beløp.",
   "That code isn't right. Check the six digits and try again.": "Koden er ikke riktig. Kontroller de seks sifrene og prøv igjen.",
   "That doesn't look like an email address. Check it and try again.": "Det ser ikke ut som en e-postadresse. Sjekk det og prøv igjen.",
   "That's my name": "Det er navnet mitt",

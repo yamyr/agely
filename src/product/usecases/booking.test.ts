@@ -52,6 +52,18 @@ const asSam = async (world: TestWorld): Promise<void> => {
 };
 const heldPayments = (world: TestWorld): number => Object.keys(JSON.parse((world.kv.getItem(PAYMENTS_KEY) ?? "{}") as string) as object).length;
 
+// This price fits in cents for one unit, but two units exceed the safe integer limit.
+const largeRate = 50_000_000_000_000;
+async function allowLargeRate(world: TestWorld, ruthId: string, briefId: string) {
+  const { store } = world.ctx.ports;
+  const profile = await store.get("profile", ruthId);
+  const brief = await store.get("brief", briefId);
+  if (!profile || !brief) throw new Error("missing match");
+  const range = { min: 60, max: largeRate };
+  await store.put("profile", { ...profile, priceRange: range });
+  await store.put("brief", { ...brief, budget: range });
+}
+
 describe("proposing a session", () => {
   it("creates a waiting proposal and books or charges nothing", async () => {
     const world = testWorld();
@@ -76,6 +88,18 @@ describe("proposing a session", () => {
     expect(await sendProposal(world.ctx, briefId, { ...good, startsAt: "not a date" })).toEqual({ ok: false, error: "time-in-past" });
     expect(await sendProposal(world.ctx, briefId, { ...good, buyerName: "  " })).toEqual({ ok: false, error: "empty-name" });
     expect(await world.ctx.ports.store.list("proposal")).toEqual([]);
+  });
+
+  it("checks the cent total before saving the buyer name or proposal", async () => {
+    const world = testWorld();
+    const ruthId = await ruth(world);
+    const briefId = await samMatched(world);
+    await allowLargeRate(world, ruthId, briefId);
+    const put = vi.spyOn(world.ctx.ports.store, "put");
+    const input = { units: 2, pricePerUnit: largeRate, startsAt: at(world, 24 * HOUR), buyerName: "Sam" };
+    expect(await sendProposal(world.ctx, briefId, input)).toEqual({ ok: false, error: "price-outside-range" });
+    expect(put).not.toHaveBeenCalled();
+    expect(await sendProposal(world.ctx, briefId, { ...input, units: 1 })).toMatchObject({ ok: true });
   });
 
   it("needs a match that still holds", async () => {
@@ -104,6 +128,27 @@ describe("proposing a session", () => {
 });
 
 describe("answering a proposal", () => {
+  it.each([
+    { units: 2, pricePerUnit: largeRate },
+    { units: 2, pricePerUnit: 75.5 },
+    { units: 9, pricePerUnit: 75 },
+  ])("refuses a stored proposal with invalid terms ($units × $pricePerUnit) before a hold", async (terms) => {
+    const world = testWorld();
+    const { ruthId, briefId, proposalId } = await proposed(world);
+    await allowLargeRate(world, ruthId, briefId);
+    const { store, payments } = world.ctx.ports;
+    const original = await store.get("proposal", proposalId);
+    if (!original) throw new Error("missing proposal");
+    await store.put("proposal", { ...original, ...terms });
+    await asRuth(world);
+    const hold = vi.spyOn(payments, "hold");
+    expect(await acceptProposal(world.ctx, proposalId)).toEqual({ ok: false, error: "price-outside-range" });
+    expect(hold).not.toHaveBeenCalled();
+    expect(await store.list("session")).toEqual([]);
+    expect(await myProposals(world.ctx)).toMatchObject({ ok: true, value: [{ proposal: { id: proposalId }, totalCents: null }] });
+    expect(await declineProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+  });
+
   it("on acceptance holds the payment once, confirms the session and gives it a meeting link", async () => {
     const world = testWorld();
     const { ruthId, proposalId } = await proposed(world);
@@ -217,6 +262,17 @@ describe("answering a proposal", () => {
 });
 
 describe("seeing proposals and sessions", () => {
+  it("keeps an invalid stored price visible for withdrawal without showing a total", async () => {
+    const world = testWorld();
+    const { proposalId } = await proposed(world);
+    const { store } = world.ctx.ports;
+    const original = await store.get("proposal", proposalId);
+    if (!original) throw new Error("missing proposal");
+    await store.put("proposal", { ...original, pricePerUnit: 0 });
+    expect(await myProposals(world.ctx)).toMatchObject({ ok: true, value: [{ proposal: { id: proposalId }, totalCents: null }] });
+    expect(await withdrawProposal(world.ctx, proposalId)).toMatchObject({ ok: true });
+  });
+
   it("shows a proposal to its buyer and its expert, with each other's name and the problem", async () => {
     const world = testWorld();
     const { proposalId } = await proposed(world);

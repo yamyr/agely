@@ -36,7 +36,7 @@ export function makeStandInPayments(kv: KeyValue): StandInPayments {
     },
 
     async hold(key, amountCents) {
-      if (!Number.isInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
+      if (!Number.isSafeInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
       const all = read();
       const existing = all[key];
       if (existing !== undefined) {

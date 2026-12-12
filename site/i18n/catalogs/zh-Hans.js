@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "验收标准必须书面明确，涨价必须提前通知，退出时模具必须转交给客户。",
   "That code has already been used. Ask for a new one.": "该代码已被使用,请申请新代码。",
   "That code has expired. Ask for a new one.": "该代码已过期,请申请新代码。",
+  "That amount is too large. Enter a smaller amount.": "金额过大。请输入较小的金额。",
   "That code isn't right. Check the six digits and try again.": "该代码不正确,请检查六位数字并重试。",
   "That doesn't look like an email address. Check it and try again.": "这看起来不像是电子邮件地址,请检查并重试。",
   "That looks right.": "看起来没问题。",

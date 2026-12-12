@@ -240,6 +240,29 @@ describe("US3: book, pay, debrief, engine", () => {
     expect(tooHigh.notice?.text).toMatch(/\$60–\$90/);
   });
 
+  it("blocks an unsafe total even inside the shared range and allows a shorter proposal", () => {
+    const price = Number.MAX_SAFE_INTEGER;
+    const range = { min: price, max: price };
+    const draft = run(onProposal(),
+      { type: "setPrice", range }, { type: "confirmPrice" },
+      { type: "editBrief", patch: { budget: range } }, { type: "confirmBrief" },
+      { type: "setProposalPrice", pricePerUnit: price }, { type: "sendProposal" },
+    );
+    expect(draft.proposal.sent).toBe(false);
+    expect(draft.notice?.kind).toBe("error");
+    const corrected = run(draft, { type: "setProposalUnits", units: 1 }, { type: "sendProposal" });
+    expect(corrected.proposal.sent).toBe(true);
+    expect(corrected.notice).toBeNull();
+  });
+
+  it("cannot book or hold an unsafe total from an already-sent proposal", () => {
+    const sent = run(onProposal(), { type: "sendProposal" }, { type: "next" });
+    const proposal = { ...sent.proposal, pricePerUnit: Number.MAX_SAFE_INTEGER };
+    const refused = run({ ...sent, proposal }, { type: "acceptProposal" });
+    expect(refused.session).toBeNull();
+    expect(refused.notice?.kind).toBe("error");
+  });
+
   it("books and holds payment only when Margaret accepts", () => {
     const sent = run(onProposal(), { type: "sendProposal" }, { type: "next" });
     expect(stepInfo(sent).id).toBe("accept");

@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "検収基準が明記され、通知なしの値上げができず、取引終了時に金型が移転されることです。",
   "That code has already been used. Ask for a new one.": "そのコードは既に使われています。新しいコードを要求してください。",
   "That code has expired. Ask for a new one.": "そのコードの有効期限が切れました 新しいコードをお願いします",
+  "That amount is too large. Enter a smaller amount.": "金額が大きすぎます。もっと小さい金額を入力してください。",
   "That code isn't right. Check the six digits and try again.": "コードが間違ってる ６桁を確認してもう一度",
   "That doesn't look like an email address. Check it and try again.": "これはメールアドレスに見えません。確認してもう一度試してください。",
   "That looks right.": "これでよいです。",

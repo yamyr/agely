@@ -1,6 +1,6 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
-import { feeCents, owedCents, sessionTotalCents } from "../model/money";
+import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
 import type { Account, Payment, Proposal, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
 import type { StorePort } from "../ports";
@@ -49,7 +49,8 @@ export interface ProposalView {
   readonly buyerName: string | null;
   readonly expertName: string | null;
   readonly problem: string;
-  readonly totalCents: number;
+  /** A saved proposal with invalid terms can still be withdrawn or declined. */
+  readonly totalCents: number | null;
   /** The session, once the proposal has been accepted. */
   readonly sessionId: string | null;
 }
@@ -68,6 +69,12 @@ export interface SessionView {
 
 const endOf = (proposal: Pick<Proposal, "startsAt" | "units">): number => new Date(proposal.startsAt).getTime() + proposal.units * 15 * 60_000;
 const overlaps = (a: Pick<Proposal, "startsAt" | "units">, b: Pick<Proposal, "startsAt" | "units">): boolean => new Date(a.startsAt).getTime() < endOf(b) && new Date(b.startsAt).getTime() < endOf(a);
+
+const validLength = (units: number): boolean => Number.isInteger(units) && units >= 1 && units <= 8;
+
+function storedTotalCents(proposal: Proposal): number | null {
+  return validLength(proposal.units) ? trySessionTotalCents(proposal.units, proposal.pricePerUnit) : null;
+}
 
 /** The price range the two share right now, or null when they no longer meet. */
 async function sharedRange(ctx: Context, expertId: string, budget: PriceRange): Promise<PriceRange | null> {
@@ -94,10 +101,10 @@ async function send(ctx: Context, briefId: string, input: ProposalInput): Promis
   const expertId = chosen.expert.id;
 
   if (input.buyerName.trim() === "") return refuse("empty-name");
-  if (!Number.isInteger(input.units) || input.units < 1 || input.units > 8) return refuse("invalid-length");
+  if (!validLength(input.units)) return refuse("invalid-length");
   const shared = await sharedRange(ctx, expertId, brief.budget);
   if (shared === null) return refuse("stale-match");
-  if (!Number.isInteger(input.pricePerUnit) || !contains(shared, input.pricePerUnit)) return refuse("price-outside-range");
+  if (trySessionTotalCents(input.units, input.pricePerUnit) === null || !contains(shared, input.pricePerUnit)) return refuse("price-outside-range");
   const starts = new Date(input.startsAt).getTime();
   if (Number.isNaN(starts) || starts <= ctx.now().getTime()) return refuse("time-in-past");
   const open = await ctx.ports.store.list("proposal", { briefId });
@@ -159,12 +166,12 @@ async function accept(ctx: Context, id: string): Promise<Result<{ session: Sessi
 
   const brief = await store.get("brief", proposal.briefId);
   const shared = brief === null ? null : await sharedRange(ctx, proposal.expertId, brief.budget);
-  if (shared === null || !contains(shared, proposal.pricePerUnit)) return refuse("price-outside-range");
+  const totalCents = storedTotalCents(proposal);
+  if (totalCents === null || shared === null || !contains(shared, proposal.pricePerUnit)) return refuse("price-outside-range");
   if (new Date(proposal.startsAt).getTime() <= ctx.now().getTime()) return refuse("time-in-past");
   const booked = await store.list("session", { expertId: proposal.expertId, state: "confirmed" });
   if (booked.some((s) => new Date(s.startsAt).getTime() < endOf(proposal) && new Date(proposal.startsAt).getTime() < new Date(s.endsAt).getTime())) return refuse("time-taken");
 
-  const totalCents = sessionTotalCents(proposal.units, proposal.pricePerUnit);
   const held = await ctx.ports.payments.hold(id, totalCents);
   if (!held.ok) return refuse("payment-failed");
 
@@ -200,7 +207,7 @@ export async function myProposals(ctx: Context): Promise<Result<ProposalView[], 
   for (const proposal of all) {
     const brief = await store.get("brief", proposal.briefId);
     const [session] = proposal.state === "accepted" ? await store.list("session", { proposalId: proposal.id }) : [];
-    views.push({ proposal, buyerName: await nameOf(ctx, proposal.buyerId), expertName: await nameOf(ctx, proposal.expertId), problem: brief?.problem ?? "", totalCents: sessionTotalCents(proposal.units, proposal.pricePerUnit), sessionId: session?.id ?? null });
+    views.push({ proposal, buyerName: await nameOf(ctx, proposal.buyerId), expertName: await nameOf(ctx, proposal.expertId), problem: brief?.problem ?? "", totalCents: storedTotalCents(proposal), sessionId: session?.id ?? null });
   }
   return ok(views.sort((a, b) => b.proposal.startsAt.localeCompare(a.proposal.startsAt)));
 }

@@ -432,6 +432,7 @@ export default {
   "Tell {0} what to call you.": "Spune-i lui {0} cum să te numească.",
   "That code has already been used. Ask for a new one.": "Acest cod a fost deja folosit, cereți unul nou.",
   "That code has expired. Ask for a new one.": "Acest cod a expirat, cereți unul nou.",
+  "That amount is too large. Enter a smaller amount.": "Suma este prea mare. Introdu o sumă mai mică.",
   "That code isn't right. Check the six digits and try again.": "Acest cod nu este corect.Verificaţi cele şase cifre şi încercaţi din nou.",
   "That doesn't look like an email address. Check it and try again.": "Aceasta nu pare a fi o adresă de e-mail. Verificați-o și încercați din nou.",
   "That's my name": "Acesta este numele meu",

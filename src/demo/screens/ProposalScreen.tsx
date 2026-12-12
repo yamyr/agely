@@ -1,9 +1,9 @@
-import { parseDollars } from "../../i18n/digits";
+import { dollarInputValue, parseDollars } from "../../i18n/digits";
 import { useI18n } from "../../i18n";
 import { useState } from "react";
 import { formatUsd } from "../domain/money";
 import { formatRange } from "../domain/price";
-import { proposalTotal, validateProposal } from "../domain/proposal";
+import { validateProposal } from "../domain/proposal";
 import { currentMatch } from "../state/reducer";
 import { NoticeLine, type ScreenProps } from "./shared";
 
@@ -15,7 +15,7 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
 
   const { proposal } = state;
   const match = currentMatch(state);
-  const [price, setPrice] = useState(String(proposal.pricePerUnit));
+  const [price, setPrice] = useState(dollarInputValue(proposal.pricePerUnit));
 
   if (match.kind !== "match") {
     return (
@@ -26,8 +26,7 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
     );
   }
 
-  const check = validateProposal(proposal.pricePerUnit, match.overlap, locale);
-  const total = proposalTotal(proposal.units, proposal.pricePerUnit);
+  const check = validateProposal(proposal, match.overlap, locale);
 
   return (
     <div>
@@ -68,9 +67,9 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
           {check.message}
         </p>
       )}
-      <p className="big-price">{t("Total: {0} for {1} minutes", check.ok ? formatUsd(total, locale) : t("—"), proposal.units * 15)}</p>
+      <p className="big-price">{t("Total: {0} for {1} minutes", check.ok ? formatUsd(check.total, locale) : t("—"), proposal.units * 15)}</p>
 
-      <NoticeLine notice={state.notice} />
+      {(check.ok || state.notice?.text !== check.message) && <NoticeLine notice={state.notice} />}
 
       <div className="actions">
         {proposal.sent ? (

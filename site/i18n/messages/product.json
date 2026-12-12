@@ -202,6 +202,7 @@
   "Tell {0} what to call you.",
   "That code has already been used. Ask for a new one.",
   "That code has expired. Ask for a new one.",
+  "That amount is too large. Enter a smaller amount.",
   "That code isn't right. Check the six digits and try again.",
   "That doesn't look like an email address. Check it and try again.",
   "That time doesn't exist in your time zone. Choose another time.",

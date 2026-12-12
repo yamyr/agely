@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "Dass Abnahmekriterien schriftlich vorliegen, Preise nicht ohne Vorlauf steigen und Werkzeuge beim Ausstieg übertragen werden.",
   "That code has already been used. Ask for a new one.": "Dieser Code wurde bereits verwendet, bitten Sie um einen neuen.",
   "That code has expired. Ask for a new one.": "Dieser Code ist abgelaufen. Bitte fordern Sie einen neuen an.",
+  "That amount is too large. Enter a smaller amount.": "Dieser Betrag ist zu hoch. Geben Sie einen niedrigeren Betrag ein.",
   "That code isn't right. Check the six digits and try again.": "Dieser Code stimmt nicht. Überprüfen Sie die sechs Ziffern und versuchen Sie es erneut.",
   "That doesn't look like an email address. Check it and try again.": "Das sieht nicht nach einer E-Mail-Adresse aus. Überprüfen Sie es und versuchen Sie es erneut.",
   "That looks right.": "Das sieht richtig aus.",

@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "At acceptkriterierne er skrevet ned, at priser ikke kan stige uden varsel, og at værktøjet overdrages, hvis du forlader leverandøren.",
   "That code has already been used. Ask for a new one.": "Koden er allerede blevet brugt, så bed om en ny.",
   "That code has expired. Ask for a new one.": "Koden er udløbet, så bed om en ny.",
+  "That amount is too large. Enter a smaller amount.": "Beløbet er for højt. Indtast et lavere beløb.",
   "That code isn't right. Check the six digits and try again.": "Koden er forkert, tjek de seks cifre og prøv igen.",
   "That doesn't look like an email address. Check it and try again.": "Det ser ikke ud til at være en e-mailadresse. Kontrollér det, og prøv igen.",
   "That looks right.": "Det ser rigtigt ud.",

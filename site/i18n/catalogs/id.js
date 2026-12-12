@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "Kriteria penerimaan tertulis, harga tidak naik tanpa pemberitahuan, dan perkakas dialihkan saat kerja sama berakhir.",
   "That code has already been used. Ask for a new one.": "Kode itu sudah digunakan, minta kode baru.",
   "That code has expired. Ask for a new one.": "Kode itu sudah habis, minta kode baru.",
+  "That amount is too large. Enter a smaller amount.": "Jumlah ini terlalu besar. Masukkan jumlah yang lebih kecil.",
   "That code isn't right. Check the six digits and try again.": "Kode itu tidak benar periksa enam digitnya dan coba lagi.",
   "That doesn't look like an email address. Check it and try again.": "Itu tidak terlihat seperti alamat email, periksa dan coba lagi.",
   "That looks right.": "Itu sudah tepat.",

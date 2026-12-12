@@ -14,14 +14,18 @@ export function AcceptScreen({ state, dispatch }: ScreenProps) {
     <div>
       <h2 tabIndex={-1}>{t("Dev would like a session with Margaret")}</h2>
       <div className="card">
-        <p>{t("Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.", proposal.units * 15, formatUsd(proposal.pricePerUnit, locale), formatUsd(total, locale))}</p>
+        {total === null ? (
+          <p className="notice notice--error" role="alert">{t("Please enter a whole-dollar price of at least $1.")}</p>
+        ) : (
+          <p>{t("Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.", proposal.units * 15, formatUsd(proposal.pricePerUnit, locale), formatUsd(total, locale))}</p>
+        )}
         <p className="muted">{t("“{0}”", brief.problem)}</p>
       </div>
       {session === null ? (
         <>
           <p className="notice notice--info">{t("Nothing is booked or charged until Margaret accepts.")}</p>
           <div className="actions">
-            <button type="button" className="primary" onClick={() => dispatch({ type: "acceptProposal" })}>{t("Accept")}</button>
+            {total !== null && <button type="button" className="primary" onClick={() => dispatch({ type: "acceptProposal" })}>{t("Accept")}</button>}
             <button type="button" className="secondary" onClick={() => dispatch({ type: "declineProposal" })}>{t("Decline")}</button>
           </div>
         </>

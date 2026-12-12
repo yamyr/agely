@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "검수 기준이 문서에 있고, 사전 통지 없이 가격을 올릴 수 없으며, 거래 종료 시 금형이 이전되는지 확인해요.",
   "That code has already been used. Ask for a new one.": "이 코드는 이미 사용되었습니다. 새로운 코드를 요청하십시오.",
   "That code has expired. Ask for a new one.": "해당 코드가 만료되었습니다. 새 코드를 요청하십시오.",
+  "That amount is too large. Enter a smaller amount.": "금액이 너무 큽니다. 더 적은 금액을 입력하세요.",
   "That code isn't right. Check the six digits and try again.": "코드가 틀렸습니다. 6자리를 확인하고 다시 시도해 주십시오.",
   "That doesn't look like an email address. Check it and try again.": "이메일 주소처럼 보이지 않습니다. 확인하고 다시 시도하십시오.",
   "That looks right.": "맞는 것 같아요.",

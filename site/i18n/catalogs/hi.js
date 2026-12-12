@@ -672,6 +672,7 @@ export default {
   "That acceptance criteria are written down, that prices can't rise without notice, and that tooling transfers if you leave.": "स्वीकृति के मानदंड लिखे हों, सूचना के बिना कीमत न बढ़े और संबंध समाप्त करने पर औज़ार आपको मिल जाएँ।",
   "That code has already been used. Ask for a new one.": "यह कोड पहले से ही प्रयोग में है. नए के लिए पूछें.",
   "That code has expired. Ask for a new one.": "उस कोड की अवधि समाप्त हो गई है. नए के लिए पूछें.",
+  "That amount is too large. Enter a smaller amount.": "यह राशि बहुत बड़ी है। इससे कम राशि दर्ज करें।",
   "That code isn't right. Check the six digits and try again.": "यह कोड सही नहीं है. छह अंकों को जाँचें और फिर कोशिश करें.",
   "That doesn't look like an email address. Check it and try again.": "यह ईमेल पता की तरह नहीं दिख रहा है. इसे जाँचें और फिर कोशिश करें.",
   "That looks right.": "यह सही लग रहा है।",

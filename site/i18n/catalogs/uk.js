@@ -432,6 +432,7 @@ export default {
   "Tell {0} what to call you.": "Скажіть {0}, як вас називати.",
   "That code has already been used. Ask for a new one.": "Цей код вже використано. Запитайте новий.",
   "That code has expired. Ask for a new one.": "Срок дії цього коду закінчився. Попросіть нового.",
+  "That amount is too large. Enter a smaller amount.": "Сума завелика. Введіть меншу суму.",
   "That code isn't right. Check the six digits and try again.": "Цей код неправильний. Перевірте шість цифр і спробуйте ще раз.",
   "That doesn't look like an email address. Check it and try again.": "Це не схоже на адресу електронної пошти. Перевірте її і спробуйте ще раз.",
   "That's my name": "Це моє ім'я.",
