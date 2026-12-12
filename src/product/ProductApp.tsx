@@ -36,10 +36,15 @@ const SCREENS: Record<Exclude<RouteName, "sign-in">, ComponentType<ScreenProps>>
   session: SessionScreen,
 };
 
-export function ProductApp() {
+interface ProductAddress {
+  readonly hash: string;
+  readonly replaceHash: (next: string) => void;
+}
+
+export function ProductApp(address: ProductAddress) {
   const { t } = useI18n();
   const [ctx] = useState(browserContext);
-  if (ctx !== null) return <ProductRoutes ctx={ctx} />;
+  if (ctx !== null) return <ProductRoutes ctx={ctx} {...address} />;
 
   return (
     <div className="demo product">
@@ -53,11 +58,10 @@ export function ProductApp() {
 }
 
 /** The signed-in product, running on stand-ins: a frame around whichever page the address names. */
-function ProductRoutes({ ctx }: { readonly ctx: Context }) {
+function ProductRoutes({ ctx, hash, replaceHash }: ProductAddress & { readonly ctx: Context }) {
   const { t } = useI18n();
   // undefined while the first read is in flight; null when nobody is signed in.
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
-  const [hash, setHash] = useState(() => window.location.hash);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const refresh = useCallback(async () => {
@@ -67,22 +71,14 @@ function ProductRoutes({ ctx }: { readonly ctx: Context }) {
 
   useEffect(() => {
     void refresh();
-    const onHashChange = () => setHash(window.location.hash);
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
   }, [refresh]);
 
   const page = account === undefined ? null : resolve(hash, account);
-
-  // Only redirect the hash we resolved. A link may have changed it before hashchange arrives.
-  useEffect(() => {
-    if (page !== null && hash === window.location.hash && page.href !== hash) {
-      window.history.replaceState(null, "", page.href);
-      setHash(page.href);
-    }
-  }, [hash, page]);
-
   const routeHref = page?.href;
+  useEffect(() => {
+    if (routeHref !== undefined) replaceHash(routeHref);
+  }, [routeHref, replaceHash]);
+
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (stage === null || routeHref === undefined) return;

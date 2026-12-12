@@ -1,6 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { jumpTo, next } from "./helpers";
 
+test("a direct product link can return to the walkthrough and traverse history offline", async ({ page, context }) => {
+  // Opening the product first used to let its redirect overwrite the walkthrough hash.
+  await page.goto("/?lang=en#/app");
+  const back = page.getByRole("link", { name: "Back to the walkthrough" });
+  await expect(back).toBeVisible();
+  await expect(page.locator(".product .demo-stage h2")).toBeVisible();
+  await context.setOffline(true);
+  await back.click();
+  await expect(page.getByText("Demo — scripted data")).toBeVisible();
+  await expect(page).toHaveURL(/\?lang=en#\/$/);
+  await page.goBack();
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(/\?lang=en#\/app$/);
+  await page.goForward();
+  await expect(page.getByText("Demo — scripted data")).toBeVisible();
+  await expect(page).toHaveURL(/\?lang=en#\/$/);
+});
+
 test("jumps between chapters and restarts in one action (SC-002)", async ({ page }) => {
   await jumpTo(page, "Match");
   await expect(page.getByText("Step 7 of 13 · Match")).toBeVisible();

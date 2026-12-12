@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "./App.css";
 import { DemoApp } from "./demo/DemoApp";
 import { LanguageSelector, useI18n } from "./i18n";
@@ -18,6 +18,14 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
+  // Product redirects must not overwrite a link followed since the last render.
+  // replaceState does not fire hashchange, so update the same state here.
+  const replaceHash = useCallback((next: string) => {
+    if (hash !== window.location.hash || hash === next) return;
+    window.history.replaceState(window.history.state, "", next);
+    setHash(next);
+  }, [hash]);
+
   return (
     <div className="app">
       <header className="app-header">
@@ -28,7 +36,7 @@ export default function App() {
       </header>
       <main className="app-main">
         <LanguageSelector key={product ? "product" : "walkthrough"} restartWalkthrough={!product} />
-        {product ? <ProductApp /> : <DemoApp key={locale} />}
+        {product ? <ProductApp hash={hash} replaceHash={replaceHash} /> : <DemoApp key={locale} />}
       </main>
       <footer className="app-footer">
         {t("Web preview v{0}", info?.version ?? __APP_VERSION__)}
