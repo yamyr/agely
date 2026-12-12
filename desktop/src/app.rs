@@ -11,7 +11,7 @@ use time::{Duration, OffsetDateTime, Time};
 use crate::agent::{AgentState, AgentStatus, StatusState, TurnRequest};
 use crate::i18n::{I18n, parse_dollars, save_locale};
 use crate::input::TextInput;
-use crate::live::Conversation;
+use crate::live::{Conversation, Phase};
 use crate::model::{Action, CHAPTER_NAMES, CHAPTER_STEPS, DemoState, Notice, NoticeArg, Seed};
 use crate::theme::theme;
 use crate::widgets::{ControlFocus, column, copy, heading, muted, notice, row};
@@ -50,7 +50,7 @@ pub struct Agely {
     pub(crate) checking: bool,
     pub(crate) now: OffsetDateTime,
     agent: Arc<AgentState>,
-    generation: u64,
+    // Monotonic for the window lifetime, including restarts and language changes.
     next_request: u64,
     heading_focus: FocusHandle,
     root_focus: FocusHandle,
@@ -84,7 +84,6 @@ impl Agely {
             checking: false,
             now: OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc()),
             agent: Arc::new(AgentState::new()),
-            generation: 1,
             next_request: 1,
             heading_focus: cx.focus_handle(),
             root_focus,
@@ -263,6 +262,10 @@ impl Agely {
             let field = cx.new(|cx| TextInput::new(initial, label.clone(), cx));
             let key = id.to_owned();
             cx.observe(&field, move |this, field, cx| {
+                // An edit can arrive after navigation has retired or replaced its field.
+                if this.fields.get(&key) != Some(&field) {
+                    return;
+                }
                 let value = field.read(cx).value();
                 if value == previous_value {
                     return;
@@ -281,7 +284,7 @@ impl Agely {
                                 .unwrap_or(this.state.brief.budget.max),
                         },
                     });
-                } else if key == "proposal-price" {
+                } else if key == "proposal-price" && this.state.session.is_none() {
                     if let Some(price_per_unit) = this.amount("proposal-price", cx) {
                         this.state
                             .dispatch(Action::SetProposalPrice { price_per_unit });
@@ -328,7 +331,7 @@ impl Agely {
     pub(crate) fn is_live(&self, index: usize) -> bool {
         self.live_on
             && !self.checking
-            && !self.live[index].scripted
+            && !matches!(self.live[index].phase(), Phase::Scripted)
             && self
                 .status
                 .as_ref()
@@ -339,12 +342,13 @@ impl Agely {
         if let Some(index) = self.state.conversation_index()
             && self.is_live(index)
         {
-            let conversation = &self.live[index];
-            return conversation.ended
-                && conversation.pending.is_none()
-                && conversation.error.is_none();
+            return matches!(self.live[index].phase(), Phase::Finished);
         }
         self.state.can_advance()
+    }
+
+    pub(crate) fn live_person(index: usize) -> &'static str {
+        if index == 1 { "Dev" } else { "Margaret" }
     }
 
     fn advance_hint(&self) -> String {
@@ -354,13 +358,18 @@ impl Agely {
         if let Some(index) = self.state.conversation_index()
             && self.is_live(index)
         {
-            let conversation = &self.live[index];
-            return self.t(if conversation.pending.is_some() {
-                "The agent is thinking…"
-            } else if conversation.lines.is_empty() {
-                "Start the conversation"
-            } else {
-                "Finish conversation"
+            return self.t(match self.live[index].phase() {
+                Phase::Pending(_) => "The agent is thinking…",
+                Phase::Start => "Start the conversation",
+                Phase::Interrupted | Phase::Failed(_) => "Try again",
+                Phase::Reply(_) if self.live[index].can_finish() => "Finish conversation",
+                Phase::Reply(_) => {
+                    return self.message(
+                        "Waiting for {0} to answer",
+                        &[Self::live_person(index).into()],
+                    );
+                }
+                Phase::Finished | Phase::Scripted => return String::new(),
             });
         }
         self.state
@@ -371,7 +380,7 @@ impl Agely {
 
     fn remember_scripted(&mut self) {
         for index in 0..3 {
-            if self.state.shown[index] > 0 && self.live[index].lines.is_empty() {
+            if self.state.shown[index] > 0 && self.live[index].lines().is_empty() {
                 self.live[index].fallback();
             }
         }
@@ -425,9 +434,8 @@ impl Agely {
         };
         let request = TurnRequest {
             brief,
-            transcript: self.live[index].lines.clone(),
+            transcript: self.live[index].lines().to_vec(),
         };
-        let generation = self.generation;
         let agent = Arc::clone(&self.agent);
         let task = cx
             .background_executor()
@@ -435,14 +443,15 @@ impl Agely {
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {
-                if this.generation != generation {
-                    return;
-                }
-                match result {
+                let accepted = match result {
                     Ok(turn) => this.live[index].receive(request_id, turn),
                     Err(error) => this.live[index].fail(request_id, error.message),
+                };
+                // A stale response must not change navigation or scroll a newer conversation.
+                if !accepted {
+                    return;
                 }
-                if this.live[index].ended {
+                if matches!(this.live[index].phase(), Phase::Finished) {
                     this.state.shown[index] = this.state.conversation_turns(index).len();
                 }
                 if this.state.conversation_index() == Some(index) {
@@ -455,7 +464,6 @@ impl Agely {
     }
 
     fn new_run(&mut self) {
-        self.generation += 1;
         self.live = std::array::from_fn(|_| Conversation::default());
         self.fields.clear();
         self.now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
@@ -483,6 +491,11 @@ impl Agely {
                 }
                 if matches!(action, Action::ReplyToAgent { .. }) {
                     self.fields.clear();
+                }
+                if matches!(action, Action::Back)
+                    && let Some(index) = self.state.conversation_index()
+                {
+                    self.live[index].interrupt();
                 }
                 if matches!(action, Action::RedoInterview) {
                     self.live[0] = Conversation::default();
@@ -520,6 +533,9 @@ impl Agely {
                 }
             }
             UiAction::SendProposal => {
+                if self.state.session.is_some() {
+                    return;
+                }
                 if let Some(price_per_unit) = self.amount("proposal-price", cx) {
                     self.state
                         .dispatch(Action::SetProposalPrice { price_per_unit });
@@ -537,6 +553,11 @@ impl Agely {
             UiAction::Recheck => self.check_status(true, cx),
             UiAction::ToggleLive => {
                 self.live_on = !self.live_on;
+                if !self.live_on {
+                    for conversation in &mut self.live {
+                        conversation.interrupt();
+                    }
+                }
                 self.remember_scripted();
             }
             UiAction::StartLive(index) => self.start_live(index, None, cx),
@@ -545,7 +566,7 @@ impl Agely {
                 let id = format!("live-reply-{index}");
                 let text = self.field_value(&id, cx);
                 self.start_live(index, Some(text), cx);
-                if self.live[index].pending.is_some()
+                if matches!(self.live[index].phase(), Phase::Pending(_))
                     && let Some(field) = self.fields.get(&id)
                 {
                     field.update(cx, |field, cx| field.set_value("", cx));
@@ -553,7 +574,7 @@ impl Agely {
             }
             UiAction::FinishLive(index) => {
                 self.live[index].finish();
-                if self.live[index].ended {
+                if matches!(self.live[index].phase(), Phase::Finished) {
                     self.state.shown[index] = self.state.conversation_turns(index).len();
                 }
             }

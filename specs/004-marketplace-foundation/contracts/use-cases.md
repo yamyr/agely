@@ -20,8 +20,9 @@ called only from a button the person pressed; no agent output and no effect call
 | `runMatch(briefId)` | the buyer | Computes with `matchBrief` over matchable profiles and stores the result | brief not confirmed |
 | `sendProposal(briefId, units, price, startsAt)` *explicit* | the buyer | Creates a `waiting` proposal | match missing or stale; price outside the shared range; time in the past |
 | `withdrawProposal(id)` *explicit* | the buyer | `waiting → withdrawn` | not waiting |
-| `acceptProposal(id)` *explicit* | the proposal's expert | Holds the payment, then creates the session and its meeting link, then marks overlapping waiting proposals `unavailable`, in one transaction | not waiting; price no longer inside the shared range; hold failed (session is not created) |
+| `acceptProposal(id)` *explicit* | the proposal's expert | Prepares and checks the meeting link, rechecks the proposal and start time, then requests the hold. After the hold, rechecks the offer, time and calendar before saving the booking and marking overlapping waiting proposals `unavailable` together | changed proposal, invalid price or time, unavailable room, failed hold |
 | `declineProposal(id)` *explicit* | the proposal's expert | `waiting → declined` | not waiting |
+| `mySession(id)` | its buyer or its expert | Shows the booking and repairs an interrupted save from a matching receipt | booking unavailable |
 | `cancelSession(id)` *explicit* | its buyer or its expert | `confirmed → cancelled`, lifts the hold | already started |
 | `markSessionHeld(id)` *explicit* | its expert | `confirmed → held`, releases the payment | before the session's end |
 | `listMySessions()`, `earnings()` | the account | Only sessions and payments the account is part of | |
@@ -31,7 +32,20 @@ called only from a button the person pressed; no agent output and no effect call
 
 - An account id that is not signed in gets `not-signed-in`. An account acting on something that
   is not theirs gets `not-yours`, and learns nothing about the thing (not even that it exists).
-- `acceptProposal` called twice produces one session and one payment.
+- `acceptProposal` called twice produces one session and one payment. Before reporting
+  a failure, check whether this offer was accepted while the caller was checking prices,
+  reading the calendar, preparing a room or waiting for a hold or save reply.
+  Return the saved booking only for the original terms and a single matching session
+  and payment. If the payment shows a cancellation or release between reads, confirm
+  that change on the same session. A payment alone cannot establish a booking.
+  A late reply cannot undo a withdrawal, decline or loss of the slot. A payment hold may
+  still exist if the booking failed. Never infer from an interrupted reply that a hold
+  can be reversed. A verified existing booking may still depend on it.
+- Opening a confirmed session or retrying a decision checks the payment ledger. If an earlier
+  cancellation or release succeeded, save the session and payment together without repeating
+  the command. A new cancellation still requires a time before the start. A new release still
+  requires the expert and a time at or after the end. If the receipt is unavailable, the
+  booking stays readable and neither action can start. Lists and earnings use the saved state.
 - No use case that changes `published`, `priceConfirmed`, `confirmed`, a proposal's state or a
   session's state is reachable from `AgentPort` output without a person's action.
 - Errors are values with a code; the sentence shown to the person comes from `copy.ts`.

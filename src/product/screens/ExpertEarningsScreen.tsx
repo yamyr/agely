@@ -39,7 +39,7 @@ export function ExpertEarningsScreen({ ctx }: ScreenProps) {
                   <tr key={view.session.id}>
                     <th scope="row">
                       {view.buyerName ?? t("Deleted account")}
-                      <span className="muted"> {formatWhen(view.session.startsAt, locale)}</span>
+                      <span className="muted"> {view.interval === null ? t("Session time unavailable") : formatWhen(view.interval.startMs, locale)}</span>
                     </th>
                     <td>{formatCents(view.payment.amountCents, locale)}</td>
                     <td>{formatCents(view.payment.feeCents, locale)}</td>

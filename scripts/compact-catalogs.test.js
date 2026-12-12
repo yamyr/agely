@@ -11,6 +11,25 @@ async function loadCatalogs(code) {
 }
 
 describe("production translation catalogs", () => {
+  it("lists available languages without building maps and caches each selected language", async () => {
+    const source = { fr: { Back: "Retour" }, de: { Back: "Zurück" } };
+    const result = await loadCatalogs(compactCatalogModule(source));
+    const descriptor = (locale) => Object.getOwnPropertyDescriptor(result, locale);
+
+    expect(Object.keys(result)).toEqual(["fr", "de"]);
+    expect(result.en).toBeUndefined();
+    expect(descriptor("fr").get).toBeTypeOf("function");
+    expect(descriptor("de").get).toBeTypeOf("function");
+
+    const french = result.fr;
+    expect(french).toEqual(source.fr);
+    expect(descriptor("fr").value).toBe(french);
+    expect(descriptor("de").get).toBeTypeOf("function");
+    expect(result.de).toEqual(source.de);
+    expect(result.fr).toBe(french);
+    expect(Object.keys(result)).toEqual(["fr", "de"]);
+  });
+
   it("loads as one module and preserves every draft without repeated keys", async () => {
     const compact = compactCatalogModule(catalogs);
     await expect(loadCatalogs(compact)).resolves.toEqual(catalogs);

@@ -1,25 +1,35 @@
-import type { Payment, Session } from "../model/types";
+import { canSettleAt } from "../model/booking";
+import { compareStartTimes } from "../model/times";
+import type { Payment } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
-import { type SessionView, sessionView } from "./booking";
-import { type AccessError, type Context, actingAccount, owned } from "./context";
+import { type SessionView, ownedSession, sessionView } from "./booking";
+import { type AccessError, type Context, actingAccount } from "./context";
+import { matchesReceipt, reconcileSettlement, saveSettlement } from "./payment";
 
-async function sessionFor(ctx: Context, id: string, who: (s: Session) => readonly string[]): Promise<Result<{ session: Session; payment: Payment }, AccessError>> {
-  const acting = await actingAccount(ctx);
-  if (!acting.ok) return acting;
-  const mine = owned(await ctx.ports.store.get("session", id), acting.value, who);
-  if (!mine.ok) return mine;
-  const payment = await ctx.ports.store.get("payment", mine.value.proposalId);
-  return payment === null ? refuse("not-yours") : ok({ session: mine.value, payment });
-}
+/** Recover a completed decision first. The deadline only governs starting a new command. */
+async function settle<E extends "already-started" | "not-finished">(
+  ctx: Context, view: SessionView, target: "lifted" | "released", timingError: E,
+): Promise<Result<SessionView, "not-confirmed" | E>> {
+  const { session, payment, interval } = view;
+  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
+  const checked = await reconcileSettlement(ctx, view);
+  if (checked.ok && checked.value.payment.state !== "held") {
+    return checked.value.payment.state === target ? checked : refuse("not-confirmed");
+  }
+  if (!checked.ok && checked.error === "changed") return refuse("not-confirmed");
+  // A missing ledger cannot prove a prior decision. Keep the deadline message once it passes.
+  const now = ctx.now().getTime();
+  if (!Number.isFinite(now)) return refuse("not-confirmed");
+  if (!canSettleAt(target, interval, now)) return refuse(timingError);
+  if (!checked.ok) return refuse("not-confirmed");
 
-async function saved(ctx: Context, session: Session, payment: Payment): Promise<Result<SessionView, never>> {
-  await ctx.ports.store.transaction(async (tx) => {
-    await tx.put("session", session);
-    await tx.put("payment", payment);
-  });
-  const view = await sessionView(ctx, session);
-  if (view === null) throw new Error(`session ${session.id} lost its proposal or payment`);
-  return ok(view);
+  const { payments } = ctx.ports;
+  const result = target === "lifted" ? await payments.lift(payment.id) : await payments.release(payment.id);
+  if (!matchesReceipt(result, { key: payment.id, amountCents: payment.amountCents, state: target, standIn: payment.standIn })) {
+    return refuse("not-confirmed");
+  }
+  const saved = await saveSettlement(ctx, view, target);
+  return saved ? ok(saved) : refuse("not-confirmed");
 }
 
 /**
@@ -27,14 +37,8 @@ async function saved(ctx: Context, session: Session, payment: Payment): Promise<
  * not charged (FR-018). Afterwards the expert's time is free again.
  */
 export async function cancelSession(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "already-started">> {
-  const found = await sessionFor(ctx, id, (s) => [s.buyerId, s.expertId]);
-  if (!found.ok) return found;
-  const { session, payment } = found.value;
-  if (session.state !== "confirmed") return refuse("not-confirmed");
-  if (ctx.now().getTime() >= new Date(session.startsAt).getTime()) return refuse("already-started");
-  const lifted = await ctx.ports.payments.lift(payment.id);
-  if (!lifted.ok) return refuse("not-confirmed");
-  return saved(ctx, { ...session, state: "cancelled" }, { ...payment, state: "lifted" });
+  const found = await ownedSession(ctx, id);
+  return found.ok ? settle(ctx, found.value, "lifted", "already-started") : found;
 }
 
 /**
@@ -42,18 +46,9 @@ export async function cancelSession(ctx: Context, id: string): Promise<Result<Se
  * expert is owed after Agely's fee is recorded (FR-018, FR-019). Saying it again changes nothing.
  */
 export async function markSessionHeld(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "not-finished">> {
-  const found = await sessionFor(ctx, id, (s) => [s.expertId]);
-  if (!found.ok) return found;
-  const { session, payment } = found.value;
-  if (session.state === "held") {
-    const view = await sessionView(ctx, session);
-    if (view !== null) return ok(view);
-  }
-  if (session.state !== "confirmed") return refuse("not-confirmed");
-  if (ctx.now().getTime() < new Date(session.endsAt).getTime()) return refuse("not-finished");
-  const released = await ctx.ports.payments.release(payment.id);
-  if (!released.ok) return refuse("not-confirmed");
-  return saved(ctx, { ...session, state: "held" }, { ...payment, state: "released" });
+  const found = await ownedSession(ctx, id, "expert");
+  if (!found.ok || found.value.session.state === "held") return found;
+  return settle(ctx, found.value, "released", "not-finished");
 }
 
 export interface Earnings {
@@ -80,7 +75,7 @@ export async function myEarnings(ctx: Context): Promise<Result<Earnings, "not-si
     if (view.payment.state === "released") released.push(view);
     else if (view.payment.state === "held") pendingCents += view.payment.amountCents;
   }
-  released.sort((a, b) => b.session.startsAt.localeCompare(a.session.startsAt));
+  released.sort((a, b) => compareStartTimes(a.interval?.startMs ?? null, b.interval?.startMs ?? null, "latest"));
   const sum = (pick: (p: Payment) => number): number => released.reduce((n, v) => n + pick(v.payment), 0);
   return ok({ released, paidCents: sum((p) => p.amountCents), feeCents: sum((p) => p.feeCents), owedCents: sum((p) => p.owedCents), pendingCents });
 }

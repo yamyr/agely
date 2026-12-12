@@ -5,6 +5,8 @@ use serde::Deserialize;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
+pub(crate) const OTHER_EXPERT_NOTICE: &str = "Only Margaret takes bookings in this demo.";
+
 pub const STEP_TITLES: [&str; 13] = [
     "Meet Margaret and Dev",
     "Margaret talks to the onboarding agent",
@@ -70,6 +72,8 @@ pub struct PriceRange {
 
 impl PriceRange {
     pub fn overlap(self, other: Self) -> Option<Self> {
+        self.validate().ok()?;
+        other.validate().ok()?;
         let shared = Self {
             min: self.min.max(other.min),
             max: self.max.min(other.max),
@@ -306,6 +310,7 @@ pub struct MeetingLink {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Session {
     pub id: String,
+    pub problem: String,
     pub units: i64,
     pub price_per_unit: i64,
     pub total: i64,
@@ -434,8 +439,11 @@ impl DemoState {
             2 => self.margaret.published,
             3 => self.price_confirmed,
             5 => self.brief.confirmed,
-            6 => matches!(self.current_match(), MatchResult::Match { .. }),
-            7 => self.proposal.sent,
+            6 => self.match_blocked_reason().is_none(),
+            7 => {
+                self.proposal.sent
+                    && (self.session.is_some() || self.checked_proposal_total().is_ok())
+            }
             8 => self.session.is_some(),
             9 => self
                 .session
@@ -447,6 +455,9 @@ impl DemoState {
     }
 
     pub fn blocked_reason(&self) -> Option<&'static str> {
+        if self.step == 6 {
+            return self.match_blocked_reason();
+        }
         if self.can_advance() {
             return None;
         }
@@ -455,8 +466,9 @@ impl DemoState {
             2 => Some("Margaret needs to publish her profile first."),
             3 => Some("Margaret needs to confirm her price first."),
             5 => Some("Dev needs to confirm his brief first."),
-            6 => Some("There is no match to continue with."),
-            7 => Some("Dev needs to send his proposal first."),
+            7 => self
+                .match_blocked_reason()
+                .or(Some("Dev needs to send his proposal first.")),
             8 => Some("Margaret needs to answer the proposal first."),
             9 => Some("Mark the session as held first."),
             11 => Some("Margaret needs to approve the workflow first."),
@@ -468,6 +480,22 @@ impl DemoState {
     pub fn current_match(&self) -> MatchResult {
         let experts = std::iter::once(&self.margaret).chain(&self.seed.other_experts);
         match_brief(&self.brief, experts)
+    }
+
+    pub(crate) fn is_story_expert(&self, expert: &Expert) -> bool {
+        expert.id == self.margaret.id
+    }
+
+    fn match_blocked_reason(&self) -> Option<&'static str> {
+        match self.current_match() {
+            MatchResult::None { .. } => Some("There is no match to continue with."),
+            MatchResult::Match { expert, .. }
+                if self.session.is_none() && !self.is_story_expert(&expert) =>
+            {
+                Some(OTHER_EXPERT_NOTICE)
+            }
+            MatchResult::Match { .. } => None,
+        }
     }
 
     pub fn derive_engine(&self) -> Engine {
@@ -575,6 +603,7 @@ impl DemoState {
                 self.exchanges = [Vec::new(), Vec::new()];
                 self.price_draft = self.seed.price_suggestion.range;
                 self.price_confirmed = false;
+                self.invalidate_pending_proposal();
                 self.notice = None;
             }
             Action::PublishProfile => {
@@ -593,6 +622,7 @@ impl DemoState {
                     self.price_draft = range;
                     self.price_confirmed = false;
                     self.margaret.price_range = None;
+                    self.invalidate_pending_proposal();
                     self.notice = None;
                 }
                 Err(notice) => self.notice = Some(notice),
@@ -614,9 +644,14 @@ impl DemoState {
                 self.brief.units = units;
                 self.brief.budget = budget;
                 self.brief.confirmed = false;
+                self.invalidate_pending_proposal();
                 self.notice = None;
             }
             Action::ConfirmBrief => self.confirm_brief(),
+            Action::SetProposalUnits { .. }
+            | Action::SetProposalPrice { .. }
+            | Action::SendProposal
+                if self.session.is_some() => {}
             Action::SetProposalUnits { units } => {
                 if (1..=4).contains(&units) {
                     self.proposal.units = units;
@@ -630,17 +665,9 @@ impl DemoState {
                 self.notice = None;
             }
             Action::SendProposal => {
-                let MatchResult::Match { overlap, .. } = self.current_match() else {
-                    self.notice = Some(Notice::error("There is no match to send a proposal to."));
-                    return;
-                };
-                match validate_proposal(&self.proposal, overlap) {
-                    Ok(_) => {
-                        self.proposal.sent = true;
-                        self.notice = None;
-                    }
-                    Err(notice) => self.notice = Some(notice),
-                }
+                let result = self.checked_proposal_total();
+                self.proposal.sent = result.is_ok();
+                self.notice = result.err();
             }
             Action::AcceptProposal => self.accept_proposal(),
             Action::DeclineProposal => {
@@ -681,6 +708,13 @@ impl DemoState {
             )
         });
         self.margaret.published = false;
+        self.invalidate_pending_proposal();
+    }
+
+    fn invalidate_pending_proposal(&mut self) {
+        if self.session.is_none() {
+            self.proposal.sent = false;
+        }
     }
 
     fn reply_to_agent(&mut self, reply_id: &str) {
@@ -746,28 +780,52 @@ impl DemoState {
             return;
         }
         self.brief.confirmed = true;
-        self.proposal.units = self.brief.units;
-        self.proposal.sent = false;
+        if self.session.is_none() {
+            self.proposal.units = self.brief.units;
+            self.proposal.sent = false;
+        }
         self.notice = None;
+    }
+
+    pub(crate) fn checked_proposal_total(&self) -> Result<i64, Notice> {
+        if !self.margaret.published {
+            return Err(Notice::error(
+                "Margaret needs to publish her profile first.",
+            ));
+        }
+        if !self.price_confirmed {
+            return Err(Notice::error("Margaret needs to confirm her price first."));
+        }
+        if !self.brief.confirmed {
+            return Err(Notice::error("Dev needs to confirm his brief first."));
+        }
+        let MatchResult::Match {
+            expert, overlap, ..
+        } = self.current_match()
+        else {
+            return Err(Notice::error("There is no match to send a proposal to."));
+        };
+        if !self.is_story_expert(&expert) {
+            return Err(Notice::error(OTHER_EXPERT_NOTICE));
+        }
+        validate_proposal(&self.proposal, overlap)
     }
 
     fn accept_proposal(&mut self) {
         if !self.proposal.sent || self.session.is_some() {
             return;
         }
-        let MatchResult::Match { overlap, .. } = self.current_match() else {
-            self.notice = Some(Notice::error("There is no match to send a proposal to."));
-            return;
-        };
-        let total = match validate_proposal(&self.proposal, overlap) {
+        let total = match self.checked_proposal_total() {
             Ok(total) => total,
             Err(notice) => {
+                self.proposal.sent = false;
                 self.notice = Some(notice);
                 return;
             }
         };
         self.session = Some(Session {
             id: "s1".into(),
+            problem: self.brief.problem.clone(),
             units: self.proposal.units,
             price_per_unit: self.proposal.price_per_unit,
             total,
@@ -788,7 +846,10 @@ impl DemoState {
 }
 
 pub fn validate_proposal(proposal: &Proposal, shared: PriceRange) -> Result<i64, Notice> {
-    if proposal.price_per_unit < 1 || !(1..=4).contains(&proposal.units) {
+    if !(1..=4).contains(&proposal.units) {
+        return Err(Notice::error("Choose a length between 15 and 60 minutes."));
+    }
+    if proposal.price_per_unit < 1 {
         return Err(Notice::error(
             "Please enter a whole-dollar price of at least $1.",
         ));
@@ -837,7 +898,8 @@ fn price_fit_score(expert_range: PriceRange, budget: PriceRange, shared: PriceRa
     let budget_mid2 = i128::from(budget.min) + i128::from(budget.max);
     let max_span2 = 2 * expert_span.max(budget_span).max(1);
     let mid_dist2 = (expert_mid2 - budget_mid2).abs().min(max_span2);
-    let midpoint_scaled = (1000 - i128::from(round_div(mid_dist2 * 1000, max_span2))).max(0);
+    // Rounding the distance first would turn half-point ties into a lower fit.
+    let midpoint_scaled = i128::from(round_div((max_span2 - mid_dist2) * 1000, max_span2));
     round_div(70 * inside_ratio + 30 * midpoint_scaled, 100)
 }
 
@@ -1433,6 +1495,98 @@ mod tests {
     }
 
     #[test]
+    fn restored_nonpositive_prices_cannot_match_a_valid_range() {
+        let mut state = DemoState::new(seed());
+        state.jump(3);
+        let valid = PriceRange { min: 50, max: 100 };
+        for min in [0, -1] {
+            let invalid = PriceRange { min, max: 90 };
+            for (price, budget) in [(invalid, valid), (valid, invalid)] {
+                state.margaret.price_range = Some(price);
+                state.brief.budget = budget;
+                assert!(
+                    matches!(
+                        state.current_match(),
+                        MatchResult::None {
+                            reason: NotMatchedReason::Price,
+                            ..
+                        }
+                    ),
+                    "{price:?} vs {budget:?}"
+                );
+            }
+        }
+        let highest = PriceRange {
+            min: i64::MAX,
+            max: i64::MAX,
+        };
+        assert_eq!(highest.overlap(highest), Some(highest));
+    }
+
+    #[test]
+    fn price_fit_matches_browser_rounding_even_for_large_ranges() {
+        #[derive(Deserialize)]
+        struct Case {
+            expert: PriceRange,
+            budget: PriceRange,
+            score: i64,
+        }
+        let cases: Vec<Case> =
+            serde_json::from_str(include_str!("../../src/demo/domain/price-fit.cases.json"))
+                .unwrap();
+        assert!(!cases.is_empty());
+        for Case {
+            expert,
+            budget,
+            score,
+        } in cases
+        {
+            let shared = expert.overlap(budget).unwrap();
+            assert_eq!(
+                price_fit_score(expert, budget, shared),
+                score,
+                "{expert:?} vs {budget:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_half_point_in_price_fit_preserves_the_tie_that_selects_lin() {
+        let mut state = scripted_match();
+        for _ in 0..3 {
+            state.dispatch(Action::Back);
+        }
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 74, max: 144 },
+        });
+        state.dispatch(Action::ConfirmPrice);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::EditBrief {
+            problem: "Contract manufacturing".into(),
+            units: 2,
+            budget: PriceRange { min: 95, max: 150 },
+        });
+        state.dispatch(Action::ConfirmBrief);
+        state.dispatch(Action::Next);
+        let MatchResult::Match {
+            expert, candidates, ..
+        } = state.current_match()
+        else {
+            panic!("expected two matching experts");
+        };
+        assert_eq!(candidates.len(), 2);
+        for candidate in candidates {
+            assert_eq!(candidate.score.price_fit, 736);
+            assert_eq!(candidate.score.total, 90_760);
+        }
+        assert_eq!(expert.id, "lin");
+        assert!(!state.can_advance());
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 6);
+    }
+
+    #[test]
     fn objective_matching_caps_experience_prefers_problem_fit_and_breaks_ties_per_brief() {
         let mut state = DemoState::new(seed());
         state.dispatch(Action::PublishProfile);
@@ -1594,6 +1748,296 @@ mod tests {
         assert_eq!(state.derive_engine().earnings, 150);
     }
 
+    fn sent_proposal() -> DemoState {
+        let mut state = DemoState::new(seed());
+        state.jump(4);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+        state
+    }
+
+    fn scripted_match() -> DemoState {
+        let seed = crate::i18n::I18n::new("en")
+            .unwrap()
+            .localized_seed()
+            .unwrap();
+        let mut state = DemoState::new(seed);
+        state.jump(3);
+        state
+    }
+
+    fn revise_budget(state: &mut DemoState, min: i64, max: i64) {
+        state.dispatch(Action::Back);
+        assert_eq!(state.step, 5);
+        state.dispatch(Action::EditBrief {
+            problem: state.brief.problem.clone(),
+            units: state.brief.units,
+            budget: PriceRange { min, max },
+        });
+        state.dispatch(Action::ConfirmBrief);
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 6);
+    }
+
+    #[test]
+    fn an_unsent_proposal_explains_why_the_editor_is_unavailable() {
+        let mut state = scripted_match();
+        for (min, max, reason) in [
+            (120, 160, "Only Margaret takes bookings in this demo."),
+            (1, 10, "There is no match to continue with."),
+            (50, 100, "Dev needs to send his proposal first."),
+        ] {
+            revise_budget(&mut state, min, max);
+            // A restored proposal screen may predate a change to the match.
+            state.step = 7;
+            assert!(!state.can_advance());
+            assert_eq!(state.blocked_reason(), Some(reason));
+            state.dispatch(Action::Back);
+        }
+    }
+
+    #[test]
+    fn a_different_winner_is_visible_but_cannot_continue_margarets_story() {
+        let mut state = scripted_match();
+        assert!(state.can_advance());
+        // Lin can win alone or with Margaret also on the shortlist.
+        for (minimum, expected_count) in [(120, 1), (90, 2)] {
+            revise_budget(&mut state, minimum, 160);
+            let MatchResult::Match {
+                expert, candidates, ..
+            } = state.current_match()
+            else {
+                panic!("expected an eligible expert");
+            };
+            assert_eq!(expert.id, "lin");
+            assert_eq!(candidates.len(), expected_count);
+            assert_eq!(
+                state.blocked_reason(),
+                Some("Only Margaret takes bookings in this demo.")
+            );
+            state.dispatch(Action::Next);
+            assert_eq!(state.step, 6);
+        }
+        revise_budget(&mut state, 50, 100);
+        assert!(state.can_advance());
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+    }
+
+    #[test]
+    fn a_pending_send_cannot_be_reused_or_replaced_for_another_winner() {
+        let mut state = scripted_match();
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+        state.dispatch(Action::Back);
+        revise_budget(&mut state, 120, 160);
+        assert!(!state.proposal.sent);
+        state.dispatch(Action::SetProposalPrice {
+            price_per_unit: 130,
+        });
+        state.dispatch(Action::SendProposal);
+        assert!(!state.proposal.sent);
+        assert_eq!(
+            state.notice,
+            Some(Notice::error("Only Margaret takes bookings in this demo."))
+        );
+    }
+
+    #[test]
+    fn even_a_stale_sent_flag_and_identical_names_cannot_book_the_wrong_expert() {
+        let mut state = scripted_match();
+        revise_budget(&mut state, 120, 160);
+        let lin = state
+            .seed
+            .other_experts
+            .iter_mut()
+            .find(|expert| expert.id == "lin")
+            .unwrap();
+        lin.name = state.margaret.name.clone();
+        state.step = 7;
+        state.proposal.price_per_unit = 130;
+        state.proposal.sent = true;
+        assert!(!state.can_advance());
+        assert_eq!(
+            state.blocked_reason(),
+            Some("Only Margaret takes bookings in this demo.")
+        );
+        state.dispatch(Action::AcceptProposal);
+        assert!(state.session.is_none());
+        assert!(!state.proposal.sent);
+        assert_eq!(
+            state.notice,
+            Some(Notice::error("Only Margaret takes bookings in this demo."))
+        );
+    }
+
+    #[test]
+    fn an_existing_booking_can_be_revisited_after_a_different_match_but_not_a_price_gap() {
+        let mut state = scripted_match();
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::AcceptProposal);
+        let receipt = state.session.clone().unwrap();
+        state.dispatch(Action::Back);
+        state.dispatch(Action::Back);
+        revise_budget(&mut state, 1, 10);
+        assert!(!state.can_advance());
+        assert_eq!(
+            state.blocked_reason(),
+            Some("There is no match to continue with.")
+        );
+        revise_budget(&mut state, 120, 160);
+        assert!(state.can_advance());
+        assert_eq!(state.blocked_reason(), None);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 8);
+        assert_eq!(state.session, Some(receipt));
+    }
+
+    #[test]
+    fn going_back_cannot_replace_an_accepted_or_released_proposal() {
+        for released in [false, true] {
+            let mut state = sent_proposal();
+            state.dispatch(Action::Next);
+            state.dispatch(Action::AcceptProposal);
+            if released {
+                state.dispatch(Action::MarkSessionHeld);
+            }
+            let proposal = state.proposal.clone();
+            let session = state.session.clone().unwrap();
+            state.dispatch(Action::Back);
+            state.dispatch(Action::SetProposalUnits { units: 3 });
+            state.dispatch(Action::SetProposalPrice { price_per_unit: 80 });
+            state.dispatch(Action::SendProposal);
+            assert_eq!(state.proposal, proposal);
+            assert!(state.can_advance());
+            state.dispatch(Action::Next);
+            state.dispatch(Action::AcceptProposal);
+            assert_eq!(state.session.as_ref(), Some(&session));
+            assert_eq!(session.payment.amount, 150);
+            assert_eq!(
+                state.derive_engine().earnings,
+                if released { 150 } else { 0 }
+            );
+        }
+    }
+
+    #[test]
+    fn a_booked_proposal_survives_a_new_brief_and_an_interview_redo() {
+        let mut state = sent_proposal();
+        state.dispatch(Action::AcceptProposal);
+        let proposal = state.proposal.clone();
+        let session = state.session.clone().unwrap();
+        state.dispatch(Action::EditBrief {
+            problem: "A different question".into(),
+            units: 4,
+            budget: state.brief.budget,
+        });
+        state.dispatch(Action::ConfirmBrief);
+        assert!(state.brief.confirmed);
+        assert_eq!(state.brief.units, 4);
+        assert_eq!(session.problem, state.seed.brief.problem);
+        assert_ne!(session.problem, state.brief.problem);
+        assert_eq!(state.proposal, proposal);
+        state.dispatch(Action::ReplyToAgent {
+            reply_id: "higher".into(),
+        });
+        state.dispatch(Action::ReplyToAgent {
+            reply_id: "remove".into(),
+        });
+        state.dispatch(Action::RedoInterview);
+        assert_eq!(state.proposal, proposal);
+        assert_eq!(state.session, Some(session));
+    }
+
+    #[test]
+    fn changing_the_confirmed_price_requires_a_fresh_send() {
+        let mut state = sent_proposal();
+        for _ in 0..4 {
+            state.dispatch(Action::Back);
+        }
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 80, max: 90 },
+        });
+        state.dispatch(Action::ConfirmPrice);
+        for _ in 0..4 {
+            state.dispatch(Action::Next);
+        }
+        assert_eq!(state.step, 7);
+        assert!(!state.proposal.sent);
+        assert!(!state.can_advance());
+        state.dispatch(Action::AcceptProposal);
+        assert!(state.session.is_none());
+        state.dispatch(Action::SetProposalPrice { price_per_unit: 80 });
+        state.dispatch(Action::SendProposal);
+        state.dispatch(Action::AcceptProposal);
+        assert_eq!(state.session.unwrap().total, 160);
+    }
+
+    #[test]
+    fn only_successful_prerequisite_edits_invalidate_a_pending_send() {
+        let mut state = sent_proposal();
+        state.dispatch(Action::Back);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SetPrice {
+            range: PriceRange { min: 90, max: 50 },
+        });
+        state.dispatch(Action::RemoveCompetency {
+            id: "missing".into(),
+        });
+        assert!(state.proposal.sent && state.can_advance());
+        for edit in [
+            Action::EditBrief {
+                problem: "Updated terms".into(),
+                units: 2,
+                budget: state.brief.budget,
+            },
+            Action::EditCompetency {
+                id: "c2".into(),
+                label: "Edited".into(),
+            },
+            Action::ReplyToAgent {
+                reply_id: "remove".into(),
+            },
+            Action::ReplyToAgent {
+                reply_id: "higher".into(),
+            },
+            Action::RedoInterview,
+        ] {
+            let mut edited = state.clone();
+            edited.dispatch(edit);
+            assert!(!edited.proposal.sent);
+            edited.dispatch(Action::AcceptProposal);
+            assert!(edited.session.is_none());
+        }
+    }
+
+    #[test]
+    fn send_and_accept_require_current_decisions_and_terms() {
+        let changes: [fn(&mut DemoState); 5] = [
+            |state| state.brief.confirmed = false,
+            |state| state.price_confirmed = false,
+            |state| state.margaret.published = false,
+            |state| state.brief.budget.min = 80,
+            |state| state.margaret.price_range = None,
+        ];
+        for change in changes {
+            let mut stale = sent_proposal();
+            change(&mut stale);
+            stale.dispatch(Action::AcceptProposal);
+            assert!(stale.session.is_none());
+            assert!(!stale.proposal.sent);
+            let reason = stale.notice.clone().unwrap();
+            stale.dispatch(Action::SendProposal);
+            assert!(!stale.proposal.sent);
+            assert_eq!(stale.notice, Some(reason));
+        }
+    }
+
     #[test]
     fn declining_returns_to_the_proposal_without_creating_a_session() {
         let mut state = DemoState::new(seed());
@@ -1607,6 +2051,21 @@ mod tests {
         state.dispatch(Action::SendProposal);
         state.dispatch(Action::AcceptProposal);
         assert!(state.session.is_some());
+    }
+
+    #[test]
+    fn invalid_proposal_lengths_report_the_length_error() {
+        for units in [0, 5, i64::MAX] {
+            let proposal = Proposal {
+                units,
+                price_per_unit: 75,
+                sent: false,
+            };
+            assert_eq!(
+                validate_proposal(&proposal, PriceRange { min: 60, max: 90 }),
+                Err(Notice::error("Choose a length between 15 and 60 minutes."))
+            );
+        }
     }
 
     #[test]

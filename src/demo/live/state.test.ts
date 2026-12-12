@@ -63,6 +63,30 @@ describe("live conversation state", () => {
     expect(finish(afterReply).ended).toBe(true);
   });
 
+  it("rejects a new reply until the opening, failed or interrupted turn has a response", () => {
+    const opening = emptyLive("live");
+    const afterAgent = receiveTurn(requestTurn(opening, 1), 1, TURN);
+    const sent = reply(afterAgent, "My career", 2)!;
+    expect(reply(opening, "Too early", 3)).toBeNull();
+    expect(reply({ ...sent, pending: null }, "Duplicate", 3)).toBeNull();
+    expect(reply(failTurn(sent, 2, "Timed out"), "Duplicate", 3)).toBeNull();
+    expect(reply(useScripted(afterAgent), "Hidden reply", 3)).toBeNull();
+  });
+
+  it("does not finish a conversation after switching to the script", () => {
+    const afterAgent = receiveTurn(requestTurn(emptyLive("live"), 1), 1, TURN);
+    const afterReply = receiveTurn(reply(afterAgent, "My career", 2)!, 2, TURN);
+    const scripted = useScripted(afterReply);
+    expect(canFinish(scripted)).toBe(false);
+    expect(finish(scripted)).toBe(scripted);
+  });
+
+  it("clears a failed reply when finishing the conversation", () => {
+    const afterAgent = receiveTurn(requestTurn(emptyLive("live"), 1), 1, TURN);
+    const failed = failTurn(reply(afterAgent, "My career", 2)!, 2, "Timed out");
+    expect(finish(failed)).toMatchObject({ ended: true, error: null, options: [] });
+  });
+
   it("switches to the scripted conversation and drops pending work", () => {
     const next = useScripted(failTurn(requestTurn(emptyLive("live"), 1), 1, "boom"));
     expect(next).toMatchObject({ mode: "scripted", pending: null, error: null });

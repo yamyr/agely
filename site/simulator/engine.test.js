@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import priceCases from "../../src/demo/domain/price-fit.cases.json";
 import {
   GOALS,
   OUTCOMES,
@@ -11,6 +12,7 @@ import {
   overlap,
   priceFitScore,
   randomScenario,
+  selectProposals,
   simulate,
   summarise,
 } from "./engine.js";
@@ -115,5 +117,24 @@ describe("simulator engine", () => {
     expect(priceFitScore(tight, budget, overlap(tight, budget))).toBeGreaterThan(
       priceFitScore(bloated, budget, overlap(bloated, budget)),
     );
+  });
+
+  it.each(priceCases)("scores $expert against $budget as $score", ({ expert, budget, score }) => {
+    expect(priceFitScore(expert, budget, overlap(expert, budget))).toBe(score);
+  });
+
+  it("keeps only three proposals in deterministic fit and spread order", () => {
+    const budget = { min: 50, max: 100 };
+    const free = [0, 1, 2, 3, 4].map((id) => ({
+      e: { id, sessions: [2, 0, 1, 0, 4][id], years: 15, price: { min: 50, max: 100 } },
+      shared: budget,
+    }));
+
+    expect(selectProposals(free, budget, false, 0, 0).map(({ e }) => e.id)).toEqual([4, 0, 3]);
+    expect(selectProposals(free, budget, true, 0, 0).map(({ e }) => e.id)).toEqual([3, 1, 2]);
+
+    const lowerFit = { e: { id: 0, sessions: 0, years: 15, price: { min: 50, max: 70 } }, shared: { min: 50, max: 70 } };
+    const higherFit = { e: { id: 1, sessions: 0, years: 15, price: budget }, shared: budget };
+    expect(selectProposals([lowerFit, higherFit], budget, false, 0, 0).map(({ e }) => e.id)).toEqual([1, 0]);
   });
 });

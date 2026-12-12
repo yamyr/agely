@@ -53,8 +53,8 @@ export function validateDesktopFormatting(value: unknown): void {
     }
     if (typeof language.hour_two_digits !== "boolean") fail(locale.id, "hour_two_digits must be a boolean");
     const twelveHour = ["h11", "h12"].includes(language.hour_cycle);
-    if (!stringArray(language.day_periods, 2) || (twelveHour && language.day_periods.some((period) => !period.trim()))) {
-      fail(locale.id, "day_periods must contain two values, nonempty for a 12-hour clock");
+    if (!stringArray(language.day_periods, twelveHour ? 24 : 0) || language.day_periods.some((period) => !period.trim())) {
+      fail(locale.id, "day_periods must contain 24 nonempty hourly values for a 12-hour clock and none for a 24-hour clock");
     }
     if (!Array.isArray(language.date_pattern)) fail(locale.id, "date_pattern must be an array");
     const dateFields = new Set<string>();

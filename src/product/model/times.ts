@@ -1,5 +1,7 @@
 import { createTranslator, formatDate, formatNumber, type Locale } from "../../../site/i18n/core.js";
 
+export { compareStartTimes, recordedInterval, sessionInterval, validSessionLength, type SessionInterval } from "./interval";
+
 /**
  * Times a buyer can pick with one tap (research R16): 10:00 and 14:00 on the next three
  * weekdays, in the buyer's own time zone. Never today, so the expert has time to answer.
@@ -26,7 +28,7 @@ export function localMinuteToInstant(value: string): string | null {
 }
 
 /** "Thursday 19 November at 10:00 EST": the viewer's own time zone, named so nobody has to guess. */
-export function formatWhen(instant: string, locale: Locale = "en"): string {
+export function formatWhen(instant: string | number, locale: Locale = "en"): string {
   return formatDate(new Date(instant), locale, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 }
 

@@ -1,3 +1,5 @@
+import { sameProposalTerms } from "../../../src/product/model/booking";
+import type { Proposal } from "../../../src/product/model/types";
 import type { D1Database, D1PreparedStatement, D1Result } from "../env";
 
 interface EntityRow {
@@ -10,6 +12,8 @@ interface EntityRow {
   state: string | null;
   starts_at: string | null;
   ends_at: string | null;
+  start_ms: number | null;
+  end_ms: number | null;
   data: string;
   updated_at: string;
 }
@@ -94,6 +98,13 @@ export function makeMemoryD1(): D1Database {
     };
   }
 
+  // Migration 0004 runs inside the batch, including for ordinary writes from older clients.
+  function guardProposal(kind: unknown, id: unknown) {
+    if (kind !== "proposal") return;
+    const row = db.entities.get(`proposal:${id}`);
+    if (row && (row.state !== "waiting" || JSON.parse(row.data)?.state !== "waiting")) throw new Error("[agely-not-waiting]");
+  }
+
   function exec<T>(query: string, params: unknown[]): { rows: T[]; changes: number } {
     const sql = query.replace(/\s+/g, " ").trim();
 
@@ -106,15 +117,67 @@ export function makeMemoryD1(): D1Database {
       const rows = [...db.entities.values()].filter((r) => r.kind === kind).map((r) => ({ data: r.data }) as T);
       return { rows, changes: 0 };
     }
-    if (sql === "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed'") {
+    if (sql === "SELECT p.data AS proposal, s.id AS session_id, s.data AS session, r.data AS payment FROM entities AS p JOIN entities AS s ON s.kind = 'session' AND s.proposal_id = p.id JOIN entities AS r ON r.kind = 'payment' AND r.id = p.id WHERE p.kind = 'proposal' AND p.id = ? LIMIT 2") {
+      const key = String(params[0]);
+      const proposal = db.entities.get(`proposal:${key}`);
+      const payment = db.entities.get(`payment:${key}`);
+      if (!proposal || !payment) return { rows: [], changes: 0 };
+      const rows = [...db.entities.values()]
+        .filter((r) => r.kind === "session" && r.proposal_id === key)
+        .slice(0, 2)
+        .map((r) => ({ proposal: proposal.data, session_id: r.id, session: r.data, payment: payment.data }) as T);
+      return { rows, changes: 0 };
+    }
+    if (sql === "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed' AND start_ms IS NULL") {
       const expertId = String(params[0]);
       const rows = [...db.entities.values()]
-        .filter((r) => r.kind === "session" && r.expert_id === expertId && r.state === "confirmed")
+        .filter((r) => r.kind === "session" && r.expert_id === expertId && r.state === "confirmed" && r.start_ms === null)
         .map((r) => ({ id: r.id, starts_at: r.starts_at, ends_at: r.ends_at }) as T);
       return { rows, changes: 0 };
     }
-    if (sql === "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)") {
-      const [kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at] = params;
+    if (sql === "UPDATE entities SET start_ms = ?, end_ms = ? WHERE kind = 'session' AND id = ? AND expert_id = ? AND state = 'confirmed' AND starts_at = ? AND ends_at = ? AND start_ms IS NULL") {
+      const [start, end, id, expert, from, until] = params;
+      const row = db.entities.get(`session:${id}`);
+      if (row && row.expert_id === expert && row.state === "confirmed" && row.starts_at === from && row.ends_at === until && row.start_ms === null) {
+        row.start_ms = Number(start);
+        row.end_ms = Number(end);
+        return { rows: [], changes: 1 };
+      }
+      return { rows: [], changes: 0 };
+    }
+    if (sql === "INSERT INTO proposal_decisions (id, data, updated_at) VALUES (?, ?, ?)") {
+      // Mirror migration 0003 at execution time, inside the rollback boundary.
+      const [id, data, updatedAt] = params;
+      const row = db.entities.get(`proposal:${id}`);
+      const current = row && JSON.parse(row.data) as Proposal;
+      const decision = JSON.parse(String(data)) as Proposal;
+      if (!row || !current || row.state !== "waiting" || current.state !== "waiting" || current.id !== id
+        || !sameProposalTerms(current, decision) || !["accepted", "withdrawn", "declined", "unavailable"].includes(decision.state)) {
+        throw new Error("[agely-not-waiting]");
+      }
+      row.state = decision.state;
+      row.data = JSON.stringify({ ...current, state: decision.state });
+      row.updated_at = String(updatedAt);
+      return { rows: [], changes: 0 };
+    }
+    if (sql === "INSERT OR REPLACE INTO entities (kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start_ms, end_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)") {
+      const [kind, id, buyer_id, expert_id, brief_id, proposal_id, state, starts_at, ends_at, data, updated_at, start, end] = params;
+      guardProposal(kind, id);
+      // Mirror migration 0002 at statement execution so the batch snapshot also
+      // rolls back earlier writes on conflict.
+      if (kind === "session" && state === "confirmed") {
+        if (typeof start !== "number" || !Number.isInteger(start) || typeof end !== "number" || !Number.isInteger(end)
+          || end - start < 900_000 || end - start > 7_200_000 || (end - start) % 900_000 !== 0) {
+          throw new Error("[agely-invalid-session-time]");
+        }
+        let overlap = false;
+        for (const row of db.entities.values()) {
+          if (row.kind !== "session" || row.expert_id !== expert_id || row.state !== "confirmed" || row.id === id) continue;
+          if (row.start_ms === null || row.end_ms === null) throw new Error("[agely-calendar-unverified]");
+          if (row.start_ms < end && start < row.end_ms) overlap = true;
+        }
+        if (overlap) throw new Error("[agely-time-taken]");
+      }
       db.entities.set(`${String(kind)}:${String(id)}`, {
         kind: String(kind),
         id: String(id),
@@ -125,12 +188,15 @@ export function makeMemoryD1(): D1Database {
         state: state == null ? null : String(state),
         starts_at: starts_at == null ? null : String(starts_at),
         ends_at: ends_at == null ? null : String(ends_at),
+        start_ms: start == null ? null : Number(start),
+        end_ms: end == null ? null : Number(end),
         data: String(data),
         updated_at: String(updated_at),
       });
       return { rows: [], changes: 1 };
     }
     if (sql === "DELETE FROM entities WHERE kind = ? AND id = ?") {
+      guardProposal(params[0], params[1]);
       const existed = db.entities.delete(`${String(params[0])}:${String(params[1])}`);
       return { rows: [], changes: existed ? 1 : 0 };
     }
@@ -212,8 +278,9 @@ export function makeMemoryD1(): D1Database {
       const row = db.paymentIntents.get(String(params[0]));
       return { rows: row ? ([{ ...row }] as T[]) : [], changes: 0 };
     }
-    if (sql === "INSERT OR REPLACE INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)") {
+    if (sql === "INSERT INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING") {
       const [key, stripe_intent_id, amount_cents, state, buyer_id, updated_at] = params;
+      if (db.paymentIntents.has(String(key))) return { rows: [], changes: 0 };
       db.paymentIntents.set(String(key), {
         key: String(key),
         stripe_intent_id: String(stripe_intent_id),
@@ -224,17 +291,12 @@ export function makeMemoryD1(): D1Database {
       });
       return { rows: [], changes: 1 };
     }
-    if (sql === "UPDATE payment_intents SET state = ?, updated_at = ? WHERE stripe_intent_id = ?") {
-      let changes = 0;
-      const target = String(params[2]);
-      for (const row of db.paymentIntents.values()) {
-        if (row.stripe_intent_id === target) {
-          row.state = String(params[0]);
-          row.updated_at = String(params[1]);
-          changes += 1;
-        }
-      }
-      return { rows: [], changes };
+    if (sql === "UPDATE payment_intents SET state = ?, updated_at = ? WHERE key = ? AND stripe_intent_id = ? AND state = 'held'") {
+      const row = db.paymentIntents.get(String(params[2]));
+      if (!row || row.stripe_intent_id !== params[3] || row.state !== "held") return { rows: [], changes: 0 };
+      row.state = String(params[0]);
+      row.updated_at = String(params[1]);
+      return { rows: [], changes: 1 };
     }
 
     if (sql === "SELECT stripe_customer_id, stripe_payment_method_id FROM buyer_payment_methods WHERE account_id = ?") {

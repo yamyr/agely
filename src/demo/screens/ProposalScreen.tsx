@@ -1,33 +1,40 @@
-import { parseDollars } from "../../i18n/digits";
+import { dollarInputValue, parseDollars } from "../../i18n/digits";
 import { useI18n } from "../../i18n";
 import { useState } from "react";
 import { formatUsd } from "../domain/money";
 import { formatRange } from "../domain/price";
-import { proposalTotal, validateProposal } from "../domain/proposal";
-import { currentMatch } from "../state/reducer";
+import { SESSION_UNITS, validateProposal } from "../domain/proposal";
+import { currentMatch, OTHER_EXPERT_NOTICE } from "../state/reducer";
+import { AcceptedProposal } from "./AcceptScreen";
 import { NoticeLine, type ScreenProps } from "./shared";
-
-const LENGTHS = [1, 2, 3, 4] as const;
 
 /** FR-019: Dev proposes length and price; a price outside the overlap is flagged before sending. */
 export function ProposalScreen({ state, dispatch }: ScreenProps) {
   const { t, locale } = useI18n();
 
   const { proposal } = state;
-  const match = currentMatch(state);
-  const [price, setPrice] = useState(String(proposal.pricePerUnit));
+  const [price, setPrice] = useState(dollarInputValue(proposal.pricePerUnit));
 
-  if (match.kind !== "match") {
+  if (state.session !== null) {
     return (
       <div>
-        <h2 tabIndex={-1}>{t("Nobody to propose to yet")}</h2>
+        <h2 tabIndex={-1}>{t("Dev proposes a session to Margaret")}</h2>
+        <AcceptedProposal session={state.session} />
+      </div>
+    );
+  }
+
+  const match = currentMatch(state);
+  if (match.kind !== "match" || !match.isStoryExpert) {
+    return (
+      <div>
+        <h2 tabIndex={-1}>{match.kind === "match" ? t(OTHER_EXPERT_NOTICE) : t("Nobody to propose to yet")}</h2>
         <p className="lead">{t("Go back to the match step to see why.")}</p>
       </div>
     );
   }
 
-  const check = validateProposal(proposal.pricePerUnit, match.overlap, locale);
-  const total = proposalTotal(proposal.units, proposal.pricePerUnit);
+  const check = validateProposal(proposal, match.overlap, locale);
 
   return (
     <div>
@@ -37,7 +44,7 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
       <div className="field">
         <span id="length-label" style={{ fontWeight: 600 }}>{t("Length")}</span>
         <div className="segmented" role="group" aria-labelledby="length-label">
-          {LENGTHS.map((units) => (
+          {SESSION_UNITS.map((units) => (
             <button
               key={units}
               type="button"
@@ -68,9 +75,9 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
           {check.message}
         </p>
       )}
-      <p className="big-price">{t("Total: {0} for {1} minutes", check.ok ? formatUsd(total, locale) : t("—"), proposal.units * 15)}</p>
+      <p className="big-price">{t("Total: {0} for {1} minutes", check.ok ? formatUsd(check.total, locale) : t("—"), proposal.units * 15)}</p>
 
-      <NoticeLine notice={state.notice} />
+      {(check.ok || state.notice?.text !== check.message) && <NoticeLine notice={state.notice} />}
 
       <div className="actions">
         {proposal.sent ? (

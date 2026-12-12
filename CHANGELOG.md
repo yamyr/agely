@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.1 — 2026-12-13
+
+### Mac walkthrough
+
+- You can go back during a Codex interview without a late answer replacing
+  the current conversation. If a reply fails, retry it without retyping or
+  continue with the script.
+- The app checks that the selected Codex model can answer before showing it
+  as ready. It isolates each command and rejects incomplete or oversized replies.
+- Text fields now handle composition, paste and keyboard focus more reliably.
+  Agely loads translations as you use them and remembers your language offline.
+  This release also corrects Hindi time labels and Simplified Chinese selection.
+- The Apple silicon installer is an ad hoc signed developer preview. It has
+  no Apple notarization.
+
+### Website and marketplace try-out
+
+- Back and Forward work when you open the marketplace directly. The walkthrough
+  keeps the agreed price, duration and problem visible after a booking. Editing
+  the terms before acceptance requires a fresh proposal.
+- The walkthrough, marketplace and simulator agree on price comparisons.
+  The simulator spends less time ranking large groups of experts.
+- Agely verifies meeting links, times and payment receipts before confirming a
+  booking. After an interrupted save, it looks for the existing booking or
+  cancellation before asking you to retry.
+- A delayed save can no longer replace an earlier decision in the same store.
+  If it interrupts account deletion, you can retry or keep your account with
+  the keyboard.
+- The walkthrough and site support English and 17 draft translations.
+  The marketplace try-out uses simulated accounts, meetings and payments.
+
+### Connected marketplace development
+
+- The Worker checks calendar conflicts and proposal decisions when the database
+  commits a booking. Apply migrations 0002 through 0004 in order before upgrading
+  an existing 0001 database. See the [setup guide](specs/008-live-marketplace/quickstart.md).
+- Receipt recovery and provider responses were tested with offline fixtures.
+  Live payment setup and reconciliation of holds without a booking remain open.
+  This release does not enable real payments on the try-out.
+
 ## 0.2.0 — 2026-12-04
 
 ### Website and marketplace

@@ -67,7 +67,7 @@ AGELY_CODEX_BIN=/path/to/codex bun run desktop
 
 - Agely sends the conversation so far, fictional persona background and language instructions
   through the Codex CLI signed in on your computer.
-- Each turn runs `codex exec` in an **empty temporary folder** that is deleted afterwards. It runs
+- Each turn runs `codex exec` in a **private temporary folder** that is deleted afterwards. It runs
   with:
   - a read-only sandbox;
   - your personal Codex config and rules ignored during execution, with only the model
@@ -89,9 +89,24 @@ AGELY_CODEX_BIN=/path/to/codex bun run desktop
 | *The live agent check failed* | Check your internet connection, then **Check again**. |
 | *Off in the browser preview* | Run the desktop app with `bun run desktop` to use the live agent. |
 
+Agely checks each model in a fresh temporary folder. A model must return its own response
+before the app shows it as ready. **Check again** replaces the previous result, including
+the model Agely uses for new conversations.
+
 Each model probe has a 45-second timeout and each conversation turn has a 60-second timeout.
+Agely rejects an empty response, invalid text or a response over 64 KiB before processing
+the answer. It reads at most 64 KiB of the command log to check sign-in or model availability.
+For long logs it checks the beginning and end. Conversation turns discard standard output
+and error messages from the CLI. Only the answer file is processed.
+
 After a failed turn, choose **Try again** or **Use the scripted conversation**. After replying,
 you can also choose **Finish conversation** when no turn is pending.
+
+If you go Back while waiting, Agely ignores the late response. Return to the conversation
+and choose **Try again** to ask for an answer to your last reply. Your reply stays in the
+transcript once. You can also finish or switch to the scripted conversation. A completed
+conversation stays available when you go Back. Starting the interview again from Margaret's
+profile clears the old interview.
 
 ## Turning it off
 
@@ -141,9 +156,13 @@ it at the start of each turn:
 | --- | --- |
 | `ready` | A labelled response and three suggested replies. This is the default. |
 | `error` | A failed turn, with retry and scripted fallback. |
+| `done` | A closing message that finishes the conversation and allows Next. |
 | `delay` | A reply delayed three seconds, allowing restart or language change while it is pending. |
 
-Check that restarting or confirming a language change discards a late reply. After testing,
+With `delay` selected, send a reply and go Back before the answer arrives. Return to the
+conversation and check that the answer stays hidden. Select `done` and choose **Try again**.
+Check that only one copy of your reply appears before the closing message. Also check that
+restarting or confirming a language change discards a late reply. After testing,
 quit the app and remove the disposable directory. No fixture step needs speakers or a microphone.
 
 The authenticated test is separate and opt-in. It uses the installed, signed-in Codex CLI and

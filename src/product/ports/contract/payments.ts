@@ -17,6 +17,18 @@ export function paymentsContract(name: string, make: () => PaymentsHarness): voi
       expect(result).toMatchObject({ ok: true, payment: { key: "p1", amountCents: 15_000, state: "held" } });
     });
 
+    it("reads an existing receipt without changing it", async () => {
+      const h = make();
+      expect(await h.payments.readReceipt("missing")).toBeNull();
+      const held = await h.payments.hold("receipt", 15_000);
+      expect(held.ok).toBe(true);
+      if (!held.ok) return;
+      expect(await h.payments.readReceipt("receipt")).toEqual(held.payment);
+      expect(await h.reopen().readReceipt("receipt")).toEqual(held.payment);
+      expect(await h.payments.release("receipt")).toMatchObject({ ok: true, payment: { state: "released" } });
+      expect(await h.payments.readReceipt("receipt")).toMatchObject({ state: "released" });
+    });
+
     it("holds once however many times the same key is submitted", async () => {
       const h = make();
       const [a, b, c] = await Promise.all([h.payments.hold("p1", 15_000), h.payments.hold("p1", 15_000), h.payments.hold("p1", 15_000)]);
@@ -34,7 +46,7 @@ export function paymentsContract(name: string, make: () => PaymentsHarness): voi
 
     it("refuses amounts that are not positive whole cents", async () => {
       const { payments } = make();
-      for (const amount of [0, -100, 10.5, Number.NaN]) {
+      for (const amount of [0, -100, 10.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
         expect(await payments.hold(`bad-${amount}`, amount)).toEqual({ ok: false, error: "invalid-amount" });
       }
     });

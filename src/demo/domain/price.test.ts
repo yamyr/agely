@@ -27,6 +27,8 @@ describe("validateRange", () => {
     [{ min: 10.5, max: 50 }],
     [{ min: Number.NaN, max: 50 }],
     [{ min: 10, max: Number.POSITIVE_INFINITY }],
+    [{ min: 1, max: Number.MAX_SAFE_INTEGER + 1 }],
+    [{ min: Number.MAX_SAFE_INTEGER + 1, max: Number.MAX_SAFE_INTEGER + 1 }],
   ])("rejects amounts that are not whole dollars: %o", (range) => {
     const result = validateRange(range);
     expect(result.ok).toBe(false);
@@ -43,6 +45,17 @@ describe("overlap", () => {
   it("returns null when the ranges do not meet", () => {
     expect(overlap({ min: 40, max: 60 }, { min: 70, max: 80 })).toBeNull();
     expect(overlap({ min: 120, max: 160 }, { min: 50, max: 100 })).toBeNull();
+  });
+
+  it.each([
+    { min: 0, max: 90 },
+    { min: 50.5, max: 90 },
+    { min: 50, max: Number.POSITIVE_INFINITY },
+    { min: 50, max: Number.MAX_SAFE_INTEGER + 1 },
+  ])("never turns a malformed stored range into an eligible overlap: %o", (invalid) => {
+    const valid = { min: 60, max: 80 };
+    expect(overlap(invalid, valid)).toBeNull();
+    expect(overlap(valid, invalid)).toBeNull();
   });
 
   it("treats touching ranges as overlapping at one price", () => {

@@ -1,5 +1,6 @@
 import { createTranslator, formatList, formatNumber, type Locale } from "../../../site/i18n/core.js";
-import { formatRange, overlap } from "./price";
+import { priceFitScore } from "../../../site/matching/price-fit.js";
+import { formatRange, overlap, validateRange } from "./price";
 import type {
   Brief,
   Competency,
@@ -39,22 +40,7 @@ function firstName(expert: Expert): string {
   return expert.name.split(" ")[0] ?? expert.name;
 }
 
-function span(range: PriceRange): number {
-  return Math.max(1, range.max - range.min + 1);
-}
-
-export function priceFitScore(expertRange: PriceRange, budget: PriceRange, shared: PriceRange): number {
-  const expertSpan = span(expertRange);
-  const budgetSpan = span(budget);
-  const overlapSpan = span(shared);
-  const insideRatio = Math.round((overlapSpan * 1000) / expertSpan);
-  const expertMid2 = expertRange.min + expertRange.max;
-  const budgetMid2 = budget.min + budget.max;
-  const maxSpan2 = 2 * Math.max(expertSpan, budgetSpan, 1);
-  const midDist2 = Math.min(Math.abs(expertMid2 - budgetMid2), maxSpan2);
-  const midpointScaled = Math.max(0, Math.round(1000 - (midDist2 * 1000) / maxSpan2));
-  return Math.round((70 * insideRatio + 30 * midpointScaled) / 100);
-}
+export { priceFitScore };
 
 function tokenize(text: string): Set<string> {
   const normalized = text.normalize("NFKC").toLowerCase();
@@ -132,6 +118,8 @@ function scoreCandidate(
 
 export function explainNoMatch(brief: Brief, reason: "price" | "competency", locale: Locale): string {
   const t = createTranslator(locale);
+  const budget = validateRange(brief.budget, locale);
+  if (!budget.ok) return budget.message;
   return reason === "price"
     ? t("Experts with “{0}” charge outside your budget of {1} per 15 minutes. Widening the budget would let Agely match you.", brief.competencyLabel, formatRange(brief.budget, locale))
     : t("No published expert lists “{0}” yet.", brief.competencyLabel);

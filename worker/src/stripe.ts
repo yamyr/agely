@@ -2,9 +2,19 @@ import type { HoldResult, SettleResult } from "../../src/product/ports";
 import { verifyHmacSha256Hex } from "./crypto";
 import type { WorkerEnv } from "./env";
 
-const inflightHolds = new WeakMap<object, Map<string, Promise<HoldResult>>>();
+interface PendingHold {
+  readonly buyerId: string;
+  readonly amountCents: number;
+  readonly work: Promise<HoldResult>;
+}
 
-function holdMapFor(db: object): Map<string, Promise<HoldResult>> {
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+const inflightHolds = new WeakMap<object, Map<string, PendingHold>>();
+
+function holdMapFor(db: object): Map<string, PendingHold> {
   let map = inflightHolds.get(db);
   if (!map) {
     map = new Map();
@@ -31,111 +41,142 @@ async function stripeRequest(
     },
     body: params.toString(),
   });
-  const json = (await response.json()) as Record<string, unknown>;
+  const json: unknown = await response.json();
+  if (!isObject(json)) throw new Error("Invalid Stripe response");
   return { status: response.status, json };
 }
 
-export function holdPayment(env: WorkerEnv, key: string, amountCents: number, buyerId: string): Promise<HoldResult> {
-  if (!Number.isInteger(amountCents) || amountCents < 1) {
-    return Promise.resolve({ ok: false, error: "invalid-amount" });
-  }
+interface StoredIntent {
+  readonly stripe_intent_id: string;
+  readonly amount_cents: number;
+  readonly state: string;
+  readonly buyer_id: string | null;
+}
+
+type Settlement = "released" | "lifted";
+const unavailable = { ok: false, error: "unavailable" } as const;
+const notHeld = { ok: false, error: "not-held" } as const;
+
+function storedIntent(env: WorkerEnv, key: string): Promise<StoredIntent | null> {
+  return env.DB.prepare(
+    "SELECT stripe_intent_id, amount_cents, state, buyer_id FROM payment_intents WHERE key = ?",
+  ).bind(key).first<StoredIntent>();
+}
+
+function storedReceipt(row: StoredIntent, key: string, amountCents: number, buyerId: string): HoldResult {
+  if (row.buyer_id !== buyerId || typeof row.stripe_intent_id !== "string" || !row.stripe_intent_id.trim()) return unavailable;
+  if (row.amount_cents !== amountCents) return { ok: false, error: "amount-mismatch" };
+  const state = row.state;
+  if (state !== "held" && state !== "released" && state !== "lifted") return unavailable;
+  return { ok: true, payment: { key, amountCents, state, standIn: false } };
+}
+
+export async function readStoredReceipt(env: WorkerEnv, key: string, amountCents: number, buyerId: string): Promise<HoldResult> {
+  const row = await storedIntent(env, key);
+  return row ? storedReceipt(row, key, amountCents, buyerId) : unavailable;
+}
+
+function matchesIntent(body: Record<string, unknown>, key: string, amountCents: number): boolean {
+  return typeof body.id === "string" && body.id.trim().length > 0
+    && body.amount === amountCents && body.currency === "usd" && body.capture_method === "manual"
+    && isObject(body.metadata) && body.metadata.agely_key === key;
+}
+
+export async function holdPayment(
+  env: WorkerEnv, key: string, amountCents: number, buyerId: string, allowCreate = true,
+): Promise<HoldResult> {
+  if (!Number.isSafeInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
+  if (!key.trim() || !buyerId.trim()) return unavailable;
+  if (!allowCreate) return readStoredReceipt(env, key, amountCents, buyerId);
   const map = holdMapFor(env.DB);
-  const existingPromise = map.get(key);
-  if (existingPromise) return existingPromise;
+  const pending = map.get(key);
+  if (pending) {
+    if (pending.buyerId !== buyerId) return unavailable;
+    if (pending.amountCents !== amountCents) return { ok: false, error: "amount-mismatch" };
+    return pending.work;
+  }
 
-  const work = (async (): Promise<HoldResult> => {
-    const existing = await env.DB.prepare(
-      "SELECT stripe_intent_id, amount_cents, state, buyer_id FROM payment_intents WHERE key = ?",
-    )
-      .bind(key)
-      .first<{ stripe_intent_id: string; amount_cents: number; state: string; buyer_id: string | null }>();
-
-    if (existing !== null) {
-      if (existing.amount_cents !== amountCents) return { ok: false, error: "amount-mismatch" };
-      return {
-        ok: true,
-        payment: {
-          key,
-          amountCents: existing.amount_cents,
-          state: existing.state as "held" | "released" | "lifted",
-          standIn: false,
-        },
-      };
-    }
-
-    const savedMethod = await env.DB.prepare(
-      "SELECT stripe_customer_id, stripe_payment_method_id FROM buyer_payment_methods WHERE account_id = ?",
-    )
-      .bind(buyerId)
-      .first<{ stripe_customer_id: string; stripe_payment_method_id: string | null }>();
-
-    const params = new URLSearchParams({
-      amount: String(amountCents),
-      currency: "usd",
-      capture_method: "manual",
-      "metadata[agely_key]": key,
-    });
-    if (savedMethod?.stripe_customer_id) params.set("customer", savedMethod.stripe_customer_id);
-    if (savedMethod?.stripe_payment_method_id) {
-      params.set("payment_method", savedMethod.stripe_payment_method_id);
-      params.set("confirm", "true");
-      params.set("off_session", "true");
-    }
-
-    let stripeRes: { readonly status: number; readonly json: Record<string, unknown> };
-    try {
-      stripeRes = await stripeRequest(env, "/payment_intents", params, `agely-hold-${key}`);
-    } catch {
-      return { ok: false, error: "unavailable" };
-    }
-
-    if (stripeRes.status >= 400 || typeof stripeRes.json.id !== "string") {
-      const errObj = stripeRes.json.error as { code?: string } | undefined;
-      return {
-        ok: false,
-        error: errObj?.code === "card_declined" || stripeRes.status === 402 ? "declined" : "unavailable",
-      };
-    }
-
-    const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
-    await env.DB.prepare(
-      "INSERT OR REPLACE INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-    )
-      .bind(key, stripeRes.json.id, amountCents, "held", buyerId, nowIso)
-      .run();
-
-    return { ok: true, payment: { key, amountCents, state: "held", standIn: false } };
-  })();
-
-  map.set(key, work);
-  work.finally(() => map.delete(key));
+  const work = createOrReuseHold(env, key, amountCents, buyerId).finally(() => map.delete(key));
+  map.set(key, { buyerId, amountCents, work });
   return work;
 }
 
-export async function settlePayment(env: WorkerEnv, key: string, target: "released" | "lifted"): Promise<SettleResult> {
-  const existing = await env.DB.prepare(
-    "SELECT stripe_intent_id, amount_cents, state, buyer_id FROM payment_intents WHERE key = ?",
-  )
-    .bind(key)
-    .first<{ stripe_intent_id: string; amount_cents: number; state: string; buyer_id: string | null }>();
+async function createOrReuseHold(env: WorkerEnv, key: string, amountCents: number, buyerId: string): Promise<HoldResult> {
+  const existing = await storedIntent(env, key);
+  if (existing) return storedReceipt(existing, key, amountCents, buyerId);
 
-  if (existing === null) return { ok: false, error: "not-held" };
-  if (existing.state === target) {
-    return { ok: true, payment: { key, amountCents: existing.amount_cents, state: target, standIn: false } };
+  const saved = await env.DB.prepare(
+    "SELECT stripe_customer_id, stripe_payment_method_id FROM buyer_payment_methods WHERE account_id = ?",
+  ).bind(buyerId).first<{ stripe_customer_id: string; stripe_payment_method_id: string | null }>();
+  if (!saved?.stripe_customer_id.trim() || !saved.stripe_payment_method_id?.trim()) return unavailable;
+
+  const params = new URLSearchParams({
+    amount: String(amountCents),
+    currency: "usd",
+    capture_method: "manual",
+    "metadata[agely_key]": key,
+    customer: saved.stripe_customer_id,
+    payment_method: saved.stripe_payment_method_id,
+    confirm: "true",
+    off_session: "true",
+  });
+  const response = await stripeRequest(env, "/payment_intents", params, `agely-hold-${key}`).catch(() => null);
+  if (!response) return unavailable;
+  const { json, status } = response;
+  if (status < 200 || status >= 300) {
+    const declined = status === 402 || (isObject(json.error) && json.error.code === "card_declined");
+    return declined ? { ok: false, error: "declined" } : unavailable;
   }
-  if (existing.state !== "held") return { ok: false, error: "not-held" };
+  if (!matchesIntent(json, key, amountCents) || json.status !== "requires_capture"
+    || json.amount_capturable !== amountCents || json.amount_received !== 0
+    || json.customer !== saved.stripe_customer_id || json.payment_method !== saved.stripe_payment_method_id) {
+    return unavailable;
+  }
 
-  const action = target === "released" ? "capture" : "cancel";
-  const res = await stripeRequest(env, `/payment_intents/${encodeURIComponent(existing.stripe_intent_id)}/${action}`, new URLSearchParams(), `agely-${action}-${key}`);
-  if (res.status >= 400) return { ok: false, error: "not-held" };
+  // Another Worker may have completed this proposal while the provider request was in flight.
+  const result = await env.DB.prepare(
+    "INSERT INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING",
+  ).bind(key, json.id, amountCents, "held", buyerId, new Date(env.now?.() ?? Date.now()).toISOString()).run();
+  if (result.meta.changes === 1) return { ok: true, payment: { key, amountCents, state: "held", standIn: false } };
+  const row = await storedIntent(env, key);
+  return row && row.stripe_intent_id === json.id ? storedReceipt(row, key, amountCents, buyerId) : unavailable;
+}
 
-  const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
-  await env.DB.prepare(
-    "INSERT OR REPLACE INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
-  )
-    .bind(key, existing.stripe_intent_id, existing.amount_cents, target, existing.buyer_id, nowIso)
-    .run();
+// Provider responses and asynchronous events must agree on the same intent and final amount.
+async function recordSettlement(
+  env: WorkerEnv, key: string, existing: StoredIntent, target: Settlement, body: Record<string, unknown>,
+): Promise<boolean> {
+  const capture = target === "released";
+  if (existing.state !== "held" || body.id !== existing.stripe_intent_id
+    || !matchesIntent(body, key, existing.amount_cents) || body.amount_capturable !== 0
+    || body.status !== (capture ? "succeeded" : "canceled")
+    || body.amount_received !== (capture ? existing.amount_cents : 0)) return false;
 
+  const result = await env.DB.prepare(
+    "UPDATE payment_intents SET state = ?, updated_at = ? WHERE key = ? AND stripe_intent_id = ? AND state = 'held'",
+  ).bind(target, new Date(env.now?.() ?? Date.now()).toISOString(), key, existing.stripe_intent_id).run();
+  if (result.meta.changes === 1) return true;
+  const row = await storedIntent(env, key);
+  return row?.state === target && row.stripe_intent_id === existing.stripe_intent_id;
+}
+
+export async function settlePayment(
+  env: WorkerEnv, key: string, target: Settlement,
+  expected: { buyerId: string; amountCents: number; canStart: () => boolean },
+): Promise<SettleResult> {
+  const existing = await storedIntent(env, key);
+  if (!existing || !existing.stripe_intent_id.trim() || !Number.isSafeInteger(existing.amount_cents)
+    || existing.amount_cents < 1 || existing.buyer_id !== expected.buyerId
+    || existing.amount_cents !== expected.amountCents) return notHeld;
+  if (existing.state !== target) {
+    // Check the deadline after the last database read and just before starting a new operation.
+    if (existing.state !== "held" || !expected.canStart()) return notHeld;
+    const action = target === "released" ? "capture" : "cancel";
+    const path = `/payment_intents/${encodeURIComponent(existing.stripe_intent_id)}/${action}`;
+    const res = await stripeRequest(env, path, new URLSearchParams(), `agely-${action}-${key}`).catch(() => null);
+    if (!res || res.status < 200 || res.status >= 300
+      || !await recordSettlement(env, key, existing, target, res.json)) return notHeld;
+  }
   return { ok: true, payment: { key, amountCents: existing.amount_cents, state: target, standIn: false } };
 }
 
@@ -203,19 +244,16 @@ export async function handleStripeWebhook(env: WorkerEnv, signatureHeader: strin
   }
   if (!valid) return false;
 
-  const event = JSON.parse(rawBody) as { type?: string; data?: { object?: { id?: string } } };
-  const intentId = event.data?.object?.id;
-  if (!intentId) return true;
-  const nowIso = new Date(env.now?.() ?? Date.now()).toISOString();
-
-  if (event.type === "payment_intent.succeeded") {
-    await env.DB.prepare("UPDATE payment_intents SET state = ?, updated_at = ? WHERE stripe_intent_id = ?")
-      .bind("released", nowIso, intentId)
-      .run();
-  } else if (event.type === "payment_intent.canceled") {
-    await env.DB.prepare("UPDATE payment_intents SET state = ?, updated_at = ? WHERE stripe_intent_id = ?")
-      .bind("lifted", nowIso, intentId)
-      .run();
+  const event: unknown = JSON.parse(rawBody);
+  if (!isObject(event) || !isObject(event.data) || !isObject(event.data.object)) return true;
+  if (event.type !== "payment_intent.succeeded" && event.type !== "payment_intent.canceled") return true;
+  const body = event.data.object;
+  const key = isObject(body.metadata) ? body.metadata.agely_key : null;
+  if (typeof key !== "string" || !key.trim()) return true;
+  const existing = await storedIntent(env, key);
+  if (existing) {
+    const target = event.type === "payment_intent.succeeded" ? "released" : "lifted";
+    await recordSettlement(env, key, existing, target, body);
   }
   return true;
 }

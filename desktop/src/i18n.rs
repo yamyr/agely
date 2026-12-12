@@ -3,12 +3,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::{Context, Result};
 use regex::{Captures, Regex};
 use serde::{Deserialize, de::DeserializeOwned};
-use serde_json::Value;
+use serde_json::{Value, value::RawValue};
 use time::OffsetDateTime;
 use unicode_normalization::UnicodeNormalization;
 
@@ -59,9 +59,22 @@ struct DatePart {
     value: String,
 }
 
+type Messages = BTreeMap<String, String>;
+
+// Borrow each locale's JSON from the embedded file. Clones and language switches
+// share the decoded maps, without allocating every translated string at startup.
+#[derive(Deserialize)]
+#[serde(transparent)]
+struct Catalog<'a> {
+    #[serde(borrow)]
+    raw: &'a RawValue,
+    #[serde(skip)]
+    messages: OnceLock<serde_json::Result<Messages>>,
+}
+
 struct Assets {
     languages: Vec<Language>,
-    catalogs: BTreeMap<String, BTreeMap<String, String>>,
+    catalogs: BTreeMap<String, Catalog<'static>>,
     content: Value,
     live_briefs: BTreeMap<String, AgentBrief>,
     slots: Regex,
@@ -93,7 +106,9 @@ impl I18n {
             .find(|language| language.id == id)
             .context("The bundled language registry has no English fallback")?
             .clone();
-        Ok(Self { assets, language })
+        let i18n = Self { assets, language };
+        i18n.catalog()?;
+        Ok(i18n)
     }
 
     pub fn locale(&self) -> &str {
@@ -120,12 +135,21 @@ impl I18n {
         }
     }
 
-    pub fn t(&self, source: &str, values: &[String]) -> String {
-        let candidate = self
+    fn catalog(&self) -> Result<&Messages> {
+        let catalog = self
             .assets
             .catalogs
             .get(self.locale())
-            .and_then(|catalog| catalog.get(source));
+            .context("Missing bundled translations")?;
+        catalog
+            .messages
+            .get_or_init(|| serde_json::from_str(catalog.raw.get()))
+            .as_ref()
+            .map_err(|error| anyhow::anyhow!("Could not read the bundled translations: {error}"))
+    }
+
+    pub fn t(&self, source: &str, values: &[String]) -> String {
+        let candidate = self.catalog().ok().and_then(|catalog| catalog.get(source));
         let message = match candidate {
             Some(candidate)
                 if !candidate.trim().is_empty() && self.slots(candidate) == self.slots(source) =>
@@ -249,7 +273,7 @@ impl I18n {
                 "minute" => self.local_digits(&format!("{:02}", date.minute())),
                 "dayPeriod" => language
                     .day_periods
-                    .get(usize::from(date.hour() >= 12))
+                    .get(usize::from(date.hour()))
                     .cloned()
                     .unwrap_or_default(),
                 _ => part.value.clone(),
@@ -289,6 +313,8 @@ impl I18n {
     }
 
     pub fn localized_seed<T: DeserializeOwned>(&self) -> Result<T> {
+        // A failed language change must leave the current walkthrough intact.
+        self.catalog()?;
         let mut seed = self.assets.content.clone();
         self.translate_seed(&mut seed, "", "");
         serde_json::from_value(seed)
@@ -343,22 +369,32 @@ impl I18n {
 }
 
 fn resolve_locale(input: &str) -> &'static str {
+    supported_locale(input).unwrap_or("en")
+}
+
+fn supported_locale(input: &str) -> Option<&'static str> {
     let normalized = input
         .trim()
-        .split('.')
+        .split(['.', '@'])
         .next()
         .unwrap_or_default()
         .replace('_', "-")
         .to_ascii_lowercase();
     let mut parts = normalized.split('-');
-    let language = parts.next().unwrap_or_default();
-    if language == "zh" {
-        if parts.any(|part| matches!(part, "hant" | "tw" | "hk" | "mo")) {
-            return "en";
-        }
-        return "zh-Hans";
-    }
-    match language {
+    Some(match parts.next()? {
+        "en" | "c" | "posix" => "en",
+        // As in site/i18n/core.js, an explicit script wins. Only the first
+        // subtag can be the script or, without a script, the region.
+        "zh" => match parts.next() {
+            Some("hans") => "zh-Hans",
+            Some("tw" | "hk" | "mo") => return None,
+            Some(script)
+                if script.len() == 4 && script.bytes().all(|b| b.is_ascii_alphabetic()) =>
+            {
+                return None;
+            }
+            _ => "zh-Hans",
+        },
         "fr" => "fr",
         "es" => "es",
         "de" => "de",
@@ -371,12 +407,12 @@ fn resolve_locale(input: &str) -> &'static str {
         "ro" => "ro",
         "no" | "nb" => "nb",
         "fi" => "fi",
-        "id" => "id",
+        "in" | "id" => "id",
         "fil" | "tl" => "tl",
         "ta" => "ta",
         "hi" => "hi",
-        _ => "en",
-    }
+        _ => return None,
+    })
 }
 
 fn preference_path() -> Option<PathBuf> {
@@ -385,22 +421,38 @@ fn preference_path() -> Option<PathBuf> {
 }
 
 pub fn load_locale() -> String {
-    if let Ok(locale) = std::env::var("AGELY_LOCALE") {
-        return resolve_locale(&locale).to_owned();
-    }
-    if let Some(path) = preference_path()
-        && let Ok(text) = std::fs::read_to_string(path)
-        && let Ok(Value::Object(values)) = serde_json::from_str::<Value>(&text)
-        && let Some(Value::String(locale)) = values.get("locale")
+    startup_locale(
+        |key| std::env::var(key).ok(),
+        || {
+            let text = std::fs::read_to_string(preference_path()?).ok()?;
+            let saved: Value = serde_json::from_str(&text).ok()?;
+            Some(saved.get("locale")?.as_str()?.to_owned())
+        },
+    )
+    .to_owned()
+}
+
+fn startup_locale(
+    env: impl Fn(&str) -> Option<String>,
+    saved: impl FnOnce() -> Option<String>,
+) -> &'static str {
+    if let Some(locale) = env("AGELY_LOCALE")
+        .as_deref()
+        .and_then(supported_locale)
+        .or_else(|| saved().as_deref().and_then(supported_locale))
     {
-        return resolve_locale(locale).to_owned();
+        return locale;
     }
+    // These variables override one another. An empty setting has no effect,
+    // but an explicit LC_ALL must still win even if its script is unsupported.
     for key in ["LC_ALL", "LC_MESSAGES", "LANG"] {
-        if let Ok(locale) = std::env::var(key) {
-            return resolve_locale(&locale).to_owned();
+        if let Some(locale) = env(key)
+            && !locale.trim().is_empty()
+        {
+            return resolve_locale(&locale);
         }
     }
-    "en".to_owned()
+    "en"
 }
 
 /// Persist only the chosen language. A failed save must not block the current language change.
@@ -454,6 +506,45 @@ mod tests {
     use time::{Date, Month};
 
     #[test]
+    fn language_switches_share_only_the_catalogs_used_so_far() {
+        let english = I18n::new("en").unwrap();
+        let loaded = || {
+            english
+                .assets
+                .catalogs
+                .iter()
+                .filter(|(_, catalog)| catalog.messages.get().is_some())
+                .map(|(id, _)| id.as_str())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(loaded(), ["en"]);
+        let french = english.with_locale("fr-FR");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        assert_eq!(loaded(), ["en", "fr"]);
+        let again = french.with_locale("en").with_locale("fr");
+        assert!(std::ptr::eq(
+            french.catalog().unwrap(),
+            again.catalog().unwrap()
+        ));
+        assert_eq!(loaded(), ["en", "fr"]);
+    }
+
+    #[test]
+    fn a_bad_translation_map_only_blocks_starting_that_language() {
+        let mut english = I18n::new("en").unwrap();
+        Arc::get_mut(&mut english.assets).unwrap().catalogs =
+            serde_json::from_str(r#"{"en":{},"fr":{"Language":"Langue"},"de":{"Language":false}}"#)
+                .unwrap();
+        let french = english.with_locale("fr-FR");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        let german = french.with_locale("de");
+        assert!(german.localized_seed::<Value>().is_err());
+        assert_eq!(german.t("Language", &[]), "Language");
+        assert_eq!(french.t("Language", &[]), "Langue");
+        assert_eq!(english.t("Language", &[]), "Language");
+    }
+
+    #[test]
     fn translation_keeps_slots_and_falls_back_to_english() {
         let mut fr = I18n::new("fr-FR").unwrap();
         assert_eq!(fr.t("Language", &[]), "Langue");
@@ -468,12 +559,8 @@ mod tests {
             ),
             "Étape 1 sur 13"
         );
-        Arc::get_mut(&mut fr.assets)
-            .unwrap()
-            .catalogs
-            .get_mut("fr")
-            .unwrap()
-            .insert("Amount: {0}".into(), "Montant inconnu".into());
+        Arc::get_mut(&mut fr.assets).unwrap().catalogs =
+            serde_json::from_str(r#"{"fr":{"Amount: {0}":"Montant inconnu"}}"#).unwrap();
         assert_eq!(fr.t("Amount: {0}", &["$150".into()]), "Amount: $150");
     }
 
@@ -515,6 +602,29 @@ mod tests {
     }
 
     #[test]
+    fn hindi_session_periods_follow_the_hour_including_the_ten_am_walkthrough() {
+        let hi = I18n::new("hi").unwrap();
+        let day = Date::from_calendar_date(2024, Month::November, 21).unwrap();
+        for (hour, expected) in [
+            (10, "सुबह 10:00"),
+            (0, "रात 12:00"),
+            (3, "रात 3:00"),
+            (4, "सुबह 4:00"),
+            (11, "सुबह 11:00"),
+            (12, "दोप॰ 12:00"),
+            (15, "दोप॰ 3:00"),
+            (16, "शाम 4:00"),
+            (19, "शाम 7:00"),
+            (20, "रात 8:00"),
+            (23, "रात 11:00"),
+        ] {
+            let date = day.with_hms(hour, 0, 0).unwrap().assume_utc();
+            let label = hi.session_time(date);
+            assert!(label.ends_with(expected), "{hour}:00 rendered as {label}");
+        }
+    }
+
+    #[test]
     fn date_format_uses_the_same_weekday_month_and_clock_as_the_web() {
         let date = Date::from_calendar_date(2024, Month::November, 21)
             .unwrap()
@@ -538,6 +648,95 @@ mod tests {
         }
         for value in ["", "1,000", "60.0", "-1", "$ 60", "60 dollars"] {
             assert_eq!(parse_dollars(value), None);
+        }
+    }
+
+    #[test]
+    fn chinese_script_takes_precedence_over_region() {
+        for tag in [
+            "zh-Hans-TW",
+            "ZH-hans-hk",
+            " zh_Hans_MO.UTF-8 ",
+            "zh-CN",
+            "zh",
+        ] {
+            assert_eq!(resolve_locale(tag), "zh-Hans", "{tag}");
+        }
+        for tag in [
+            "zh-Hant-CN",
+            "zh_Hant_SG.UTF-8",
+            "zh-Latn",
+            "zh-TW",
+            "zh-HK",
+            "zh-MO",
+            "zh_TW@calendar=gregorian",
+        ] {
+            assert_eq!(resolve_locale(tag), "en", "{tag}");
+        }
+    }
+
+    #[test]
+    fn extension_and_private_use_subtags_do_not_change_the_script() {
+        for tag in [
+            "zh-CN-x-hant",
+            "zh-Hans-CN-x-tw",
+            "zh-x-hk",
+            "zh-Hans-TW-u-nu-latn",
+        ] {
+            assert_eq!(resolve_locale(tag), "zh-Hans", "{tag}");
+        }
+        assert_eq!(resolve_locale("zh-TW-x-hans"), "en");
+    }
+
+    #[test]
+    fn startup_prefers_supported_choices_and_skips_empty_settings() {
+        let choose = |explicit: &str, saved: &str| {
+            startup_locale(
+                |key| match key {
+                    "AGELY_LOCALE" => Some(explicit.into()),
+                    "LC_ALL" => Some(String::new()),
+                    "LC_MESSAGES" => Some("ta_IN.UTF-8".into()),
+                    "LANG" => Some("fr_CA.UTF-8".into()),
+                    _ => None,
+                },
+                || Some(saved.into()),
+            )
+        };
+        assert_eq!(choose("en-GB", "ja"), "en");
+        assert_eq!(choose("zh-Hans-HK", "ja"), "zh-Hans");
+        assert_eq!(choose("  ", "ja"), "ja");
+        assert_eq!(choose("zh-Hant-TW", "ja"), "ja");
+        assert_eq!(choose("", "en"), "en");
+        assert_eq!(choose("", "xx"), "ta");
+        assert_eq!(choose("", "  "), "ta");
+    }
+
+    #[test]
+    fn system_language_uses_the_first_nonempty_setting() {
+        for (all, expected) in [("C.UTF-8", "en"), ("zh-Hant", "en"), ("  ", "fr")] {
+            let env = |key: &str| match key {
+                "LC_ALL" => Some(all.into()),
+                "LANG" => Some("fr_CA.UTF-8".into()),
+                _ => None,
+            };
+            assert_eq!(startup_locale(env, || None), expected);
+        }
+        assert_eq!(startup_locale(|_| None, || None), "en");
+    }
+
+    #[test]
+    fn regional_aliases_reach_the_ui_and_conversation_in_the_same_language() {
+        let ui = I18n::new("in_ID.UTF-8").unwrap();
+        assert_eq!(ui.agent_locale(), Locale::Indonesian);
+        for (tag, expected) in [
+            ("in-ID", Locale::Indonesian),
+            ("no_NO.UTF-8", Locale::NorwegianBokmal),
+            ("fil-PH", Locale::Tagalog),
+            ("zh_Hans_TW.UTF-8", Locale::SimplifiedChinese),
+        ] {
+            let localized = ui.with_locale(tag);
+            assert_eq!(localized.locale(), expected.id());
+            assert_eq!(localized.live_brief("interview").unwrap().locale, expected);
         }
     }
 

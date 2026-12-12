@@ -4,6 +4,9 @@
 // an expert fits a request when they list the skill and their price range overlaps the buyer's
 // budget. Every number it produces is illustrative, not a forecast.
 
+import { overlap, priceFitScore } from "../matching/price-fit.js";
+export { overlap, priceFitScore };
+
 export const SKILLS = [
   "Contract manufacturing",
   "Supplier negotiation",
@@ -107,23 +110,6 @@ function range(mid, flexPct) {
   return { min: Math.max(5, Math.round(mid - half)), max: Math.max(6, Math.round(mid + half)) };
 }
 
-export function overlap(a, b) {
-  const min = Math.max(a.min, b.min);
-  const max = Math.min(a.max, b.max);
-  return min <= max ? { min, max } : null;
-}
-
-export function priceFitScore(expertRange, budget, shared) {
-  const span = (r) => Math.max(1, r.max - r.min + 1);
-  const expertSpan = span(expertRange);
-  const budgetSpan = span(budget);
-  const insideRatio = Math.round((span(shared) * 1000) / expertSpan);
-  const maxSpan2 = 2 * Math.max(expertSpan, budgetSpan, 1);
-  const midDist2 = Math.min(Math.abs((expertRange.min + expertRange.max) - (budget.min + budget.max)), maxSpan2);
-  const midpoint = Math.max(0, Math.round(1000 - (midDist2 * 1000) / maxSpan2));
-  return Math.round((70 * insideRatio + 30 * midpoint) / 100);
-}
-
 /** How demand splits across skills: even at 0% concentration, steeply skewed at 100%. */
 export function demandWeights(skills, concentration) {
   const s = (concentration / 100) * 2;
@@ -134,6 +120,30 @@ const FIRST_NAMES = [
   "Margaret", "Harold", "Lin", "Ruth", "Walter", "Gloria", "Samuel", "Irene", "Arthur", "Joan",
   "Frank", "Mei", "Dorothy", "Carlos", "Evelyn", "George", "Amara", "Stanley", "Priya", "Eugene",
 ];
+
+/** Keep only the best proposals; equal keys retain the input order just like stable sort. */
+export function selectProposals(free, budget, spread, week, request) {
+  const best = [];
+  const tieHash = (expertId) => (((request + 1) * 2654435761) ^ ((week + 1) * 2246822519) ^ (expertId * 3266489917)) >>> 0;
+  const compare = (a, b) =>
+    (spread ? a.sessions - b.sessions : 0)
+    || b.score - a.score
+    || a.tie - b.tie;
+
+  for (const candidate of free) {
+    const { e, shared } = candidate;
+    const score = 35 * priceFitScore(e.price, budget, shared)
+      + 10 * Math.round((Math.min(e.years, 15) * 1000) / 15);
+    const ranked = { candidate, sessions: e.sessions, score, tie: tieHash(e.id) };
+    let index = 0;
+    while (index < best.length && compare(best[index], ranked) <= 0) index++;
+    if (index >= MAX_PROPOSALS) continue;
+    best.splice(index, 0, ranked);
+    if (best.length > MAX_PROPOSALS) best.pop();
+  }
+
+  return best.map(({ candidate }) => candidate);
+}
 
 function makeExperts(p, rand) {
   return Array.from({ length: p.experts }, (_, i) => {
@@ -215,17 +225,11 @@ export function simulate(input) {
         week.engine++;
         continue;
       }
-      // The calibrated ranking: tight budget fit, capped experience (15 yrs), and brief-seeded tie-break.
+      // The calibrated ranking: tight budget fit, capped experience, and brief-seeded tie-break.
       // "Spread" puts the least-booked expert first instead.
-      const fitScore = (f) => 35 * priceFitScore(f.e.price, budget, f.shared) + 10 * Math.round((Math.min(f.e.years, 15) * 1000) / 15);
-      const tieHash = (expertId) => (((r + 1) * 2654435761) ^ ((w + 1) * 2246822519) ^ (expertId * 3266489917)) >>> 0;
-      free.sort((a, b) =>
-        p.spread
-          ? a.e.sessions - b.e.sessions || fitScore(b) - fitScore(a) || tieHash(a.e.id) - tieHash(b.e.id)
-          : fitScore(b) - fitScore(a) || tieHash(a.e.id) - tieHash(b.e.id),
-      );
+      const proposals = selectProposals(free, budget, p.spread, w, r);
       let booked = false;
-      for (const { e, shared } of free.slice(0, MAX_PROPOSALS)) {
+      for (const { e, shared } of proposals) {
         if (rand() * 100 >= p.acceptance) continue; // the expert declines; ask the next one
         pay(week, e, units * Math.round((shared.min + shared.max) / 2), p.fee);
         used[e.id]++;
