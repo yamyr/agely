@@ -35,6 +35,28 @@ describe("canonical desktop formatting", () => {
     expect(() => validateDesktopFormatting(formatting)).not.toThrow();
   });
 
+  it("keeps the reviewed Hindi day periods for each hour, including the 10 AM session", () => {
+    const hindi = formatting.find(({ id }) => id === "hi");
+    expect(hindi?.day_periods).toEqual([
+      ...Array(4).fill("रात"), ...Array(8).fill("सुबह"), ...Array(4).fill("दोप॰"),
+      ...Array(4).fill("शाम"), ...Array(4).fill("रात"),
+    ]);
+  });
+
+  it("requires a nonblank day period for each hour of a 12-hour clock", () => {
+    const periods = Array(24).fill("AM").fill("PM", 12);
+    for (const day_periods of [["AM", "PM"], periods.slice(1), [...periods.slice(0, 23), " "]]) {
+      expect(() => validateDesktopFormatting(replaceEnglish({ ...formatting[0], day_periods }))).toThrow(/en: day_periods/);
+    }
+  });
+
+  it("keeps 24-hour clocks free of day periods", () => {
+    const french = formatting[1];
+    expect(french.day_periods).toEqual([]);
+    const invalid = formatting.map((language) => language === french ? { ...language, day_periods: ["AM", "PM"] } : language);
+    expect(() => validateDesktopFormatting(invalid)).toThrow(/fr: day_periods/);
+  });
+
   it("rejects a missing, duplicated or misidentified locale before native fallback can hide it", () => {
     expect(() => validateDesktopFormatting(formatting.slice(1))).toThrow(/every registered locale/);
     expect(() => validateDesktopFormatting([formatting[1], ...formatting.slice(1)])).toThrow(/en: id/);

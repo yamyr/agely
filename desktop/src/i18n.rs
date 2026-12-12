@@ -273,7 +273,7 @@ impl I18n {
                 "minute" => self.local_digits(&format!("{:02}", date.minute())),
                 "dayPeriod" => language
                     .day_periods
-                    .get(usize::from(date.hour() >= 12))
+                    .get(usize::from(date.hour()))
                     .cloned()
                     .unwrap_or_default(),
                 _ => part.value.clone(),
@@ -573,6 +573,29 @@ mod tests {
             seed["workflow"]["name"],
             "First read of a contract-manufacturing agreement"
         );
+    }
+
+    #[test]
+    fn hindi_session_periods_follow_the_hour_including_the_ten_am_walkthrough() {
+        let hi = I18n::new("hi").unwrap();
+        let day = Date::from_calendar_date(2024, Month::November, 21).unwrap();
+        for (hour, expected) in [
+            (10, "सुबह 10:00"),
+            (0, "रात 12:00"),
+            (3, "रात 3:00"),
+            (4, "सुबह 4:00"),
+            (11, "सुबह 11:00"),
+            (12, "दोप॰ 12:00"),
+            (15, "दोप॰ 3:00"),
+            (16, "शाम 4:00"),
+            (19, "शाम 7:00"),
+            (20, "रात 8:00"),
+            (23, "रात 11:00"),
+        ] {
+            let date = day.with_hms(hour, 0, 0).unwrap().assume_utc();
+            let label = hi.session_time(date);
+            assert!(label.ends_with(expected), "{hour}:00 rendered as {label}");
+        }
     }
 
     #[test]

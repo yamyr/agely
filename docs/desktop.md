@@ -73,6 +73,10 @@ bun run check:i18n
 ```
 
 Normal exports use reviewed locale formats, independent of the host's Intl or ICU version.
+For 12-hour clocks the Mac app looks up the label for each hour of the day. Check the
+10 AM walkthrough time as well as midnight and noon when reviewing these labels.
+Hindi, for example, distinguishes morning, afternoon, evening and night.
+
 To propose new format definitions, run `bun scripts/generate-desktop-formatting.ts` to inspect
 the candidate on stdout. Add `--write` only when you intend to replace the canonical input,
 then review its differences and regenerate the native assets.
