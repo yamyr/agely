@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatUsd } from "../domain/money";
 import { formatRange } from "../domain/price";
 import { SESSION_UNITS, validateProposal } from "../domain/proposal";
-import { currentMatch } from "../state/reducer";
+import { currentMatch, OTHER_EXPERT_NOTICE } from "../state/reducer";
 import { AcceptedProposal } from "./AcceptScreen";
 import { NoticeLine, type ScreenProps } from "./shared";
 
@@ -25,10 +25,10 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
   }
 
   const match = currentMatch(state);
-  if (match.kind !== "match") {
+  if (match.kind !== "match" || !match.isStoryExpert) {
     return (
       <div>
-        <h2 tabIndex={-1}>{t("Nobody to propose to yet")}</h2>
+        <h2 tabIndex={-1}>{match.kind === "match" ? t(OTHER_EXPERT_NOTICE) : t("Nobody to propose to yet")}</h2>
         <p className="lead">{t("Go back to the match step to see why.")}</p>
       </div>
     );

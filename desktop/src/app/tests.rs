@@ -840,3 +840,122 @@ fn brief_input_replacement_reaches_the_accepted_session_as_one_line(cx: &mut Tes
         );
     });
 }
+
+fn match_lin(app: &Entity<Agely>, cx: &mut VisualTestContext) {
+    app.update_in(cx, |app, window, cx| {
+        for _ in 5..app.state.step {
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+        }
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, _, cx| {
+        for (key, value) in [("budget-max", "160"), ("budget-min", "120")] {
+            app.fields[key]
+                .clone()
+                .update(cx, |input, cx| input.set_value(value, cx));
+        }
+    });
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::ConfirmBrief, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.state.step, 6);
+        assert_eq!(app.screen_title(), "Agely matched Dev with Lin Zhao");
+        let crate::model::MatchResult::Match { expert, .. } = app.state.current_match() else {
+            panic!("expected a match");
+        };
+        let expected = if app.state.session.is_some() {
+            "Your booking with Margaret is unchanged."
+        } else {
+            "Go back to edit the brief, or choose “Book & pay” to restart with the sample data."
+        };
+        assert_eq!(
+            app.match_booking_guidance(&expert).as_deref(),
+            Some(expected)
+        );
+    });
+    cx.run_until_parked();
+}
+
+#[gpui::test]
+fn another_match_guides_keyboard_users_back_to_the_sample_booking(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 6);
+    cx.simulate_resize(gpui::size(px(960.0), px(640.0)));
+    match_lin(&app, cx);
+    app.update_in(cx, |app, window, cx| {
+        assert_eq!(
+            app.advance_hint(),
+            "Only Margaret takes bookings in this demo."
+        );
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.state.step, 6);
+        let replay = app.controls.borrow()["chapter-4"].handle.clone();
+        window.focus(&replay, cx);
+    });
+    cx.run_until_parked();
+    press_key(cx, "enter");
+    cx.run_until_parked();
+    app.update_in(cx, |app, window, _| {
+        assert_eq!(app.state.step, 7);
+        assert!(app.heading_focus.is_focused(window));
+        assert!(app.state.session.is_none());
+    });
+    assert!(cx.debug_bounds("send-proposal").is_some());
+}
+
+#[gpui::test]
+fn another_match_cannot_open_a_stale_offer_editor(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 6);
+    match_lin(&app, cx);
+    app.update_in(cx, |app, _, cx| {
+        // Rendering must be safe even if navigation had already reached the proposal.
+        app.state.step = 7;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("send-proposal").is_none());
+    assert!(cx.debug_bounds("proposal-length-3").is_none());
+    app.read_with(cx, |app, _| {
+        assert!(!app.fields.contains_key("proposal-price"));
+        assert_eq!(
+            app.screen_title(),
+            "Only Margaret takes bookings in this demo."
+        );
+    });
+}
+
+#[gpui::test]
+fn another_match_preserves_the_existing_booking_receipt(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 7);
+    let original = app.update_in(cx, |app, window, cx| {
+        app.handle(UiAction::SendProposal, window, cx);
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        app.handle(UiAction::Domain(Action::AcceptProposal), window, cx);
+        app.state.session.clone().unwrap()
+    });
+    match_lin(&app, cx);
+    app.update_in(cx, |app, window, cx| {
+        assert!(app.can_advance());
+        app.handle(UiAction::Domain(Action::Next), window, cx);
+        assert_eq!(app.state.step, 7);
+        assert_eq!(app.state.session.as_ref(), Some(&original));
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("send-proposal").is_none());
+    assert!(cx.debug_bounds("proposal-length-3").is_none());
+}
+
+#[gpui::test]
+fn a_price_gap_keeps_the_no_match_explanation(cx: &mut TestAppContext) {
+    let (app, cx) = setup(cx, 6);
+    app.update_in(cx, |app, _, cx| {
+        app.state.brief.budget = crate::model::PriceRange { min: 1, max: 2 };
+        cx.notify();
+    });
+    cx.run_until_parked();
+    app.read_with(cx, |app, _| {
+        assert_eq!(app.screen_title(), "No match yet");
+        assert_eq!(app.advance_hint(), "There is no match to continue with.");
+        assert!(!app.can_advance());
+    });
+}

@@ -9,8 +9,8 @@ use crate::app::{Agely, UiAction};
 use crate::i18n::parse_dollars;
 use crate::live::Phase;
 use crate::model::{
-    Action, CompetencySource, MatchResult, NotMatchedReason, Notice, Proposal, SessionStatus,
-    Speaker, WorkflowStatus, validate_proposal,
+    Action, CompetencySource, Expert, MatchResult, NotMatchedReason, Notice, OTHER_EXPERT_NOTICE,
+    Proposal, SessionStatus, Speaker, WorkflowStatus, validate_proposal,
 };
 use crate::widgets::{card, column, copy, heading, muted, notice, row};
 
@@ -33,15 +33,14 @@ impl Agely {
                 }
                 MatchResult::None { .. } => self.t("No match yet"),
             },
-            7 => self.t(
-                if self.state.session.is_some()
-                    || matches!(self.state.current_match(), MatchResult::Match { .. })
-                {
-                    "Dev proposes a session to Margaret"
-                } else {
-                    "Nobody to propose to yet"
-                },
-            ),
+            7 if self.state.session.is_some() => self.t("Dev proposes a session to Margaret"),
+            7 => self.t(match self.state.current_match() {
+                MatchResult::None { .. } => "Nobody to propose to yet",
+                MatchResult::Match { expert, .. } if !self.state.is_story_expert(&expert) => {
+                    OTHER_EXPERT_NOTICE
+                }
+                MatchResult::Match { .. } => "Dev proposes a session to Margaret",
+            }),
             8 => self.t("Dev would like a session with Margaret"),
             9 => self.t(if self.state.session.is_some() {
                 "Session confirmed"
@@ -753,6 +752,20 @@ impl Agely {
         column(children)
     }
 
+    pub(crate) fn match_booking_guidance(&self, expert: &Expert) -> Option<String> {
+        if self.state.is_story_expert(expert) {
+            return None;
+        }
+        Some(if self.state.session.is_some() {
+            self.t("Your booking with Margaret is unchanged.")
+        } else {
+            self.message(
+                "Go back to edit the brief, or choose “{0}” to restart with the sample data.",
+                &[self.t("Book & pay")],
+            )
+        })
+    }
+
     fn match_screen(&self) -> AnyElement {
         let mut children = Vec::new();
         let others = match self.state.current_match() {
@@ -763,6 +776,9 @@ impl Agely {
                 others,
                 ..
             } => {
+                if let Some(guidance) = self.match_booking_guidance(&expert) {
+                    children.push(notice("match-booking-guidance", guidance, false));
+                }
                 let mut details = vec![
                     heading("matched-expert-name", expert.name, 3),
                     copy("matched-expert-headline", expert.headline),
@@ -830,12 +846,18 @@ impl Agely {
     }
 
     fn proposal(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let MatchResult::Match { overlap, .. } = self.state.current_match() else {
+        let MatchResult::Match {
+            expert, overlap, ..
+        } = self.state.current_match()
+        else {
             return copy(
                 "proposal-needs-match",
                 self.t("Go back to the match step to see why."),
             );
         };
+        if let Some(guidance) = self.match_booking_guidance(&expert) {
+            return notice("proposal-needs-story-match", guidance, false);
+        }
         let current_price = self
             .fields
             .get("proposal-price")

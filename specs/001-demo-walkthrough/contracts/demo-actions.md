@@ -12,8 +12,8 @@ Module: `src/demo/state/reducer.ts`, `src/demo/state/steps.ts`.
 | 4 | `price` | Price | margaret | price confirmed |
 | 5 | `briefChat` | Dev's brief | dev | all brief turns shown |
 | 6 | `brief` | Dev's brief | dev | brief confirmed |
-| 7 | `match` | Match | dev | match result is `match` |
-| 8 | `proposal` | Book & pay | dev | proposal sent |
+| 7 | `match` | Match | dev | Margaret ranks first, or a match exists and Dev has already booked Margaret |
+| 8 | `proposal` | Book & pay | dev | the sent proposal still passes validation, or Margaret has already accepted it |
 | 9 | `accept` | Book & pay | margaret | proposal accepted |
 | 10 | `session` | Book & pay | both | session marked held |
 | 11 | `debrief` | Debrief | margaret | all debrief turns shown |
@@ -51,7 +51,7 @@ type DemoAction =
   | { type: "confirmBrief" }             // rejected if invalid or restricted advice
   | { type: "setProposalUnits"; units: number }    // 1–4 (15–60 minutes)
   | { type: "setProposalPrice"; pricePerUnit: number }
-  | { type: "sendProposal" };            // rejected if outside overlap
+  | { type: "sendProposal" };            // requires Margaret as the top match and a price in the overlap
 ```
 
 ## Invariants (tested)
@@ -64,7 +64,9 @@ type DemoAction =
 3. `confirmPrice` fails if the range is invalid.
 4. `confirmBrief` fails on invalid budget, empty problem, or restricted advice.
 5. Sending and accepting both require a published profile, a confirmed price and brief,
-   a current match, a supported length and a whole-dollar price in the shared range.
+   Margaret as the top match by expert ID, a supported length and a whole-dollar price
+   in the shared range. If another expert ranks first, show the actual match and explain
+   how to edit the brief or replay the sample with `Book & pay`.
    Only a sent proposal can be accepted. Declining clears the send and returns to step 8
    with a message for Dev. No payment is held on decline.
 6. Any change to Margaret's competencies after publishing sets `published = false` (back to
@@ -79,4 +81,5 @@ type DemoAction =
     still contains the old price.
 11. After acceptance, steps 8 and 9 show the booked terms and original problem. Earlier
     edits cannot change an accepted session, release its payment or create another hold.
-    Restart or jump to a chapter to replay the booking.
+    If a revised brief matches another expert, Next still leads to Margaret's original
+    receipt. Restart or jump to a chapter to replay the booking.

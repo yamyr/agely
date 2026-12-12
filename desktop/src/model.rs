@@ -5,6 +5,8 @@ use serde::Deserialize;
 use std::sync::LazyLock;
 use unicode_normalization::UnicodeNormalization;
 
+pub(crate) const OTHER_EXPERT_NOTICE: &str = "Only Margaret takes bookings in this demo.";
+
 pub const STEP_TITLES: [&str; 13] = [
     "Meet Margaret and Dev",
     "Margaret talks to the onboarding agent",
@@ -435,8 +437,11 @@ impl DemoState {
             2 => self.margaret.published,
             3 => self.price_confirmed,
             5 => self.brief.confirmed,
-            6 => matches!(self.current_match(), MatchResult::Match { .. }),
-            7 => self.proposal.sent,
+            6 => self.match_blocked_reason().is_none(),
+            7 => {
+                self.proposal.sent
+                    && (self.session.is_some() || self.checked_proposal_total().is_ok())
+            }
             8 => self.session.is_some(),
             9 => self
                 .session
@@ -448,6 +453,9 @@ impl DemoState {
     }
 
     pub fn blocked_reason(&self) -> Option<&'static str> {
+        if self.step == 6 {
+            return self.match_blocked_reason();
+        }
         if self.can_advance() {
             return None;
         }
@@ -456,8 +464,9 @@ impl DemoState {
             2 => Some("Margaret needs to publish her profile first."),
             3 => Some("Margaret needs to confirm her price first."),
             5 => Some("Dev needs to confirm his brief first."),
-            6 => Some("There is no match to continue with."),
-            7 => Some("Dev needs to send his proposal first."),
+            7 => self
+                .match_blocked_reason()
+                .or(Some("Dev needs to send his proposal first.")),
             8 => Some("Margaret needs to answer the proposal first."),
             9 => Some("Mark the session as held first."),
             11 => Some("Margaret needs to approve the workflow first."),
@@ -469,6 +478,22 @@ impl DemoState {
     pub fn current_match(&self) -> MatchResult {
         let experts = std::iter::once(&self.margaret).chain(&self.seed.other_experts);
         match_brief(&self.brief, experts)
+    }
+
+    pub(crate) fn is_story_expert(&self, expert: &Expert) -> bool {
+        expert.id == self.margaret.id
+    }
+
+    fn match_blocked_reason(&self) -> Option<&'static str> {
+        match self.current_match() {
+            MatchResult::None { .. } => Some("There is no match to continue with."),
+            MatchResult::Match { expert, .. }
+                if self.session.is_none() && !self.is_story_expert(&expert) =>
+            {
+                Some(OTHER_EXPERT_NOTICE)
+            }
+            MatchResult::Match { .. } => None,
+        }
     }
 
     pub fn derive_engine(&self) -> Engine {
@@ -772,9 +797,15 @@ impl DemoState {
         if !self.brief.confirmed {
             return Err(Notice::error("Dev needs to confirm his brief first."));
         }
-        let MatchResult::Match { overlap, .. } = self.current_match() else {
+        let MatchResult::Match {
+            expert, overlap, ..
+        } = self.current_match()
+        else {
             return Err(Notice::error("There is no match to send a proposal to."));
         };
+        if !self.is_story_expert(&expert) {
+            return Err(Notice::error(OTHER_EXPERT_NOTICE));
+        }
         validate_proposal(&self.proposal, overlap)
     }
 
@@ -1628,6 +1659,148 @@ mod tests {
         state.dispatch(Action::SendProposal);
         assert!(state.proposal.sent);
         state
+    }
+
+    fn scripted_match() -> DemoState {
+        let seed = crate::i18n::I18n::new("en")
+            .unwrap()
+            .localized_seed()
+            .unwrap();
+        let mut state = DemoState::new(seed);
+        state.jump(3);
+        state
+    }
+
+    fn revise_budget(state: &mut DemoState, min: i64, max: i64) {
+        state.dispatch(Action::Back);
+        assert_eq!(state.step, 5);
+        state.dispatch(Action::EditBrief {
+            problem: state.brief.problem.clone(),
+            units: state.brief.units,
+            budget: PriceRange { min, max },
+        });
+        state.dispatch(Action::ConfirmBrief);
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 6);
+    }
+
+    #[test]
+    fn an_unsent_proposal_explains_why_the_editor_is_unavailable() {
+        let mut state = scripted_match();
+        for (min, max, reason) in [
+            (120, 160, "Only Margaret takes bookings in this demo."),
+            (1, 10, "There is no match to continue with."),
+            (50, 100, "Dev needs to send his proposal first."),
+        ] {
+            revise_budget(&mut state, min, max);
+            // A restored proposal screen may predate a change to the match.
+            state.step = 7;
+            assert!(!state.can_advance());
+            assert_eq!(state.blocked_reason(), Some(reason));
+            state.dispatch(Action::Back);
+        }
+    }
+
+    #[test]
+    fn a_different_winner_is_visible_but_cannot_continue_margarets_story() {
+        let mut state = scripted_match();
+        assert!(state.can_advance());
+        // Lin can win alone or with Margaret also on the shortlist.
+        for (minimum, expected_count) in [(120, 1), (90, 2)] {
+            revise_budget(&mut state, minimum, 160);
+            let MatchResult::Match {
+                expert, candidates, ..
+            } = state.current_match()
+            else {
+                panic!("expected an eligible expert");
+            };
+            assert_eq!(expert.id, "lin");
+            assert_eq!(candidates.len(), expected_count);
+            assert_eq!(
+                state.blocked_reason(),
+                Some("Only Margaret takes bookings in this demo.")
+            );
+            state.dispatch(Action::Next);
+            assert_eq!(state.step, 6);
+        }
+        revise_budget(&mut state, 50, 100);
+        assert!(state.can_advance());
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+    }
+
+    #[test]
+    fn a_pending_send_cannot_be_reused_or_replaced_for_another_winner() {
+        let mut state = scripted_match();
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        assert!(state.proposal.sent);
+        state.dispatch(Action::Back);
+        revise_budget(&mut state, 120, 160);
+        assert!(!state.proposal.sent);
+        state.dispatch(Action::SetProposalPrice {
+            price_per_unit: 130,
+        });
+        state.dispatch(Action::SendProposal);
+        assert!(!state.proposal.sent);
+        assert_eq!(
+            state.notice,
+            Some(Notice::error("Only Margaret takes bookings in this demo."))
+        );
+    }
+
+    #[test]
+    fn even_a_stale_sent_flag_and_identical_names_cannot_book_the_wrong_expert() {
+        let mut state = scripted_match();
+        revise_budget(&mut state, 120, 160);
+        let lin = state
+            .seed
+            .other_experts
+            .iter_mut()
+            .find(|expert| expert.id == "lin")
+            .unwrap();
+        lin.name = state.margaret.name.clone();
+        state.step = 7;
+        state.proposal.price_per_unit = 130;
+        state.proposal.sent = true;
+        assert!(!state.can_advance());
+        assert_eq!(
+            state.blocked_reason(),
+            Some("Only Margaret takes bookings in this demo.")
+        );
+        state.dispatch(Action::AcceptProposal);
+        assert!(state.session.is_none());
+        assert!(!state.proposal.sent);
+        assert_eq!(
+            state.notice,
+            Some(Notice::error("Only Margaret takes bookings in this demo."))
+        );
+    }
+
+    #[test]
+    fn an_existing_booking_can_be_revisited_after_a_different_match_but_not_a_price_gap() {
+        let mut state = scripted_match();
+        state.dispatch(Action::Next);
+        state.dispatch(Action::SendProposal);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::AcceptProposal);
+        let receipt = state.session.clone().unwrap();
+        state.dispatch(Action::Back);
+        state.dispatch(Action::Back);
+        revise_budget(&mut state, 1, 10);
+        assert!(!state.can_advance());
+        assert_eq!(
+            state.blocked_reason(),
+            Some("There is no match to continue with.")
+        );
+        revise_budget(&mut state, 120, 160);
+        assert!(state.can_advance());
+        assert_eq!(state.blocked_reason(), None);
+        state.dispatch(Action::Next);
+        state.dispatch(Action::Next);
+        assert_eq!(state.step, 8);
+        assert_eq!(state.session, Some(receipt));
     }
 
     #[test]

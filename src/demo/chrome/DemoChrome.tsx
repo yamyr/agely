@@ -1,6 +1,6 @@
 import { useI18n } from "../../i18n";
 import type { Dispatch, ReactNode } from "react";
-import { type DemoAction, type DemoState, blockedReason, canAdvance, stepInfo } from "../state/reducer";
+import { type DemoAction, type DemoState, blockedReason, stepInfo } from "../state/reducer";
 import { CHAPTERS, STEPS } from "../state/steps";
 import { PersonaBanner } from "./PersonaBanner";
 
@@ -51,9 +51,15 @@ export function DemoChrome({ state, dispatch, children }: DemoChromeProps) {
         <button type="button" className="secondary" onClick={() => dispatch({ type: "back" })} disabled={state.step === 0}>{t("Back")}</button>
         <button type="button" className="quiet" onClick={() => dispatch({ type: "restart" })}>{t("Restart")}</button>
         <span className="demo-nav__spacer" />
-        {reason !== null && !isLast && <span className="demo-nav__reason">{reason}</span>}
+        {reason !== null && !isLast && <span id="demo-next-reason" className="demo-nav__reason">{reason}</span>}
         {!isLast && (
-          <button type="button" className="primary" onClick={() => dispatch({ type: "next" })} disabled={!canAdvance(state)}>{t("Next")}</button>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => dispatch({ type: "next" })}
+            disabled={reason !== null}
+            aria-describedby={reason !== null ? "demo-next-reason" : undefined}
+          >{t("Next")}</button>
         )}
       </div>
     </div>

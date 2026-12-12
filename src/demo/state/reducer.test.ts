@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { scriptedServices } from "../services/scripted";
 import { CHAPTERS, STEPS } from "./steps";
-import { type DemoAction, type DemoState, blockedReason, canAdvance, createReducer, initialState, stepInfo } from "./reducer";
+import { type DemoAction, type DemoState, blockedReason, canAdvance, createReducer, currentMatch, deriveEngine, initialState, stepInfo } from "./reducer";
 
 const NOW = new Date(2026, 10, 11, 15, 0, 0);
 const reduce = createReducer(scriptedServices);
@@ -226,11 +226,63 @@ describe("US2: Dev's brief and the match", () => {
     const back = run(onMatch, { type: "removeCompetency", id: "c1" }, { type: "publishProfile" });
     expect(back.margaret.published).toBe(true);
     expect(canAdvance(back)).toBe(false);
+    expect(blockedReason(back)).toBe("There is no match to continue with.");
+  });
+
+  it.each([120, 90])("shows Lin's winning match at a $%i minimum without letting Margaret take the offer", (min) => {
+    const match = run(initialState(NOW), { type: "jumpTo", chapter: "Match" }, { type: "back" },
+      { type: "editBrief", patch: { budget: { min, max: 160 } } }, { type: "confirmBrief" }, { type: "next" });
+    expect(currentMatch(match)).toMatchObject({ kind: "match", expert: { id: "lin" } });
+    expect(canAdvance(match)).toBe(false);
+    expect(blockedReason(match)).toBe("Only Margaret takes bookings in this demo.");
+    expect(run(match, { type: "next" })).toBe(match);
+    const replay = run(match, { type: "jumpTo", chapter: "Book & pay" });
+    expect(currentMatch(replay)).toMatchObject({ kind: "match", expert: { id: replay.margaret.id } });
+    expect(run(replay, { type: "sendProposal" }).proposal.sent).toBe(true);
   });
 });
 
 describe("US3: book, pay, debrief, engine", () => {
   const onProposal = (): DemoState => run(initialState(NOW), { type: "jumpTo", chapter: "Book & pay" });
+
+  it("rejects a direct send and stale acceptance for another expert even when the display names match", () => {
+    const base = onProposal();
+    const draft = run({ ...base, margaret: { ...base.margaret, name: "Lin Zhao" } },
+      { type: "editBrief", patch: { budget: { min: 120, max: 160 } } }, { type: "confirmBrief" },
+      { type: "setProposalPrice", pricePerUnit: 130 });
+    expect(currentMatch(draft)).toMatchObject({ kind: "match", expert: { id: "lin" } });
+    const message = "Only Margaret takes bookings in this demo.";
+    const refused = run(draft, { type: "sendProposal" });
+    expect(refused.proposal.sent).toBe(false);
+    expect(refused.notice?.text).toBe(message);
+    expect(blockedReason(draft)).toBe(message);
+
+    const stale = { ...draft, proposal: { ...draft.proposal, sent: true } };
+    expect(canAdvance(stale)).toBe(false);
+    expect(blockedReason(stale)).toBe(message);
+    const hold = vi.fn(scriptedServices.payments.hold);
+    const createLink = vi.fn(scriptedServices.meetings.createLink);
+    const decide = createReducer({ payments: { ...scriptedServices.payments, hold }, meetings: { createLink } });
+    const invalid = decide({ ...stale, step: stepIndex("accept") }, { type: "acceptProposal" });
+    expect(invalid.session).toBeNull();
+    expect(invalid.proposal.sent).toBe(false);
+    expect(invalid.notice?.text).toBe(message);
+    expect(hold).not.toHaveBeenCalled();
+    expect(createLink).not.toHaveBeenCalled();
+    expect(deriveEngine(run(invalid, { type: "markSessionHeld" })).earnings).toBe(0);
+  });
+
+  it("keeps Margaret's original receipt accessible when a later brief matches Lin", () => {
+    const booked = run(onProposal(), { type: "sendProposal" }, { type: "next" }, { type: "acceptProposal" });
+    const match = run(booked, { type: "back" }, { type: "back" }, { type: "back" },
+      { type: "editBrief", patch: { budget: { min: 120, max: 160 } } }, { type: "confirmBrief" }, { type: "next" });
+    expect(currentMatch(match)).toMatchObject({ kind: "match", expert: { id: "lin" } });
+    expect(blockedReason(match)).toBeNull();
+    const receipt = run(match, { type: "next" }, { type: "next" });
+    expect(stepInfo(receipt).id).toBe("accept");
+    expect(receipt.session).toBe(booked.session);
+    expect(receipt.session?.total).toBe(150);
+  });
 
   it("keeps a pending send on navigation, but a new range requires a fresh send and acceptance", () => {
     const sent = run(onProposal(), { type: "sendProposal" });

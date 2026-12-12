@@ -31,6 +31,13 @@ export function MatchScreen({ state }: ScreenProps) {
       {result.kind === "match" ? (
         <>
           <h2 tabIndex={-1}>{t("Agely matched Dev with {0}", result.expert.name)}</h2>
+          {!result.isStoryExpert && (
+            <p className="notice notice--info" role="status">
+              {state.session === null
+                ? t("Go back to edit the brief, or choose “{0}” to restart with the sample data.", t("Book & pay"))
+                : t("Your booking with Margaret is unchanged.")}
+            </p>
+          )}
           <div className="card">
             <h3>{result.expert.name}</h3>
             <p>{result.expert.headline}</p>

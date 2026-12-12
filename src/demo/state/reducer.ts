@@ -11,7 +11,6 @@ import type {
   ConversationTurn,
   Engine,
   Expert,
-  MatchResult,
   Notice,
   PriceRange,
   ProposalDraft,
@@ -154,9 +153,13 @@ export function wasLive(state: DemoState, id: ConversationId): boolean {
 
 // ── Derived values ──────────────────────────────────────────────────────────
 
-export function currentMatch(state: DemoState): MatchResult {
+export const OTHER_EXPERT_NOTICE = "Only Margaret takes bookings in this demo.";
+
+/** Keep the actual ranking. Only Margaret has a scripted booking and earnings path. */
+export function currentMatch(state: DemoState) {
   const t = createTranslator(state.locale);
-  return matchBrief(state.brief, [state.margaret, ...OTHER_EXPERTS.map((expert) => seedExpert(expert, t))], state.locale);
+  const result = matchBrief(state.brief, [state.margaret, ...OTHER_EXPERTS.map((expert) => seedExpert(expert, t))], state.locale);
+  return result.kind === "match" ? { ...result, isStoryExpert: result.expert.id === state.margaret.id } : result;
 }
 
 export function deriveEngine(state: DemoState): Engine {
@@ -191,9 +194,8 @@ export function canAdvance(state: DemoState): boolean {
     case "brief":
       return state.brief.confirmed;
     case "match":
-      return currentMatch(state).kind === "match";
     case "proposal":
-      return state.proposal.sent;
+      return bookingBlock(state, id) === null;
     case "accept":
       return state.session !== null;
     case "session":
@@ -223,10 +225,24 @@ const BLOCKED_REASONS: Readonly<Record<StepId, string>> = {
   engine: "This is the end of the walkthrough.",
 };
 
+function bookingBlock(state: DemoState, step: "match" | "proposal"): string | null {
+  if (step === "proposal" && state.proposal.sent) {
+    if (state.session !== null) return null;
+    const check = checkCurrentProposal(state);
+    return check.ok ? null : check.message;
+  }
+  const t = createTranslator(state.locale);
+  const match = currentMatch(state);
+  if (match.kind !== "match") return t(BLOCKED_REASONS.match);
+  if (!match.isStoryExpert && state.session === null) return t(OTHER_EXPERT_NOTICE);
+  return step === "proposal" ? t(BLOCKED_REASONS.proposal) : null;
+}
+
 export function blockedReason(state: DemoState): string | null {
-  if (canAdvance(state)) return null;
   const step = STEPS[state.step];
   if (step === undefined) return null;
+  if (step.id === "match" || step.id === "proposal") return bookingBlock(state, step.id);
+  if (canAdvance(state)) return null;
   const t = createTranslator(state.locale);
   const id = step.conversation;
   if (id !== undefined && isLiveActive(state, id)) {
@@ -310,6 +326,7 @@ export function checkCurrentProposal(state: DemoState): ProposalCheck {
   if (!state.brief.confirmed) return { ok: false, message: t(BLOCKED_REASONS.brief) };
   const match = currentMatch(state);
   if (match.kind !== "match") return { ok: false, message: t("There is no match to send a proposal to.") };
+  if (!match.isStoryExpert) return { ok: false, message: t(OTHER_EXPERT_NOTICE) };
   return validateProposal(state.proposal, match.overlap, state.locale);
 }
 

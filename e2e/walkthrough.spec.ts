@@ -87,6 +87,32 @@ test.describe("US2 — Dev's brief and match", () => {
     await expect(page.getByRole("listitem").filter({ hasText: "Harold Brooks" })).toContainText("Doesn't list");
     await expect(page.getByRole("listitem").filter({ hasText: "Lin Zhao" })).toContainText("$120–$160");
   });
+
+  test("keeps an alternate match honest and recovers Margaret's booking path", async ({ page }) => {
+    await jumpTo(page, "Match");
+    await page.getByRole("button", { name: "Back", exact: true }).press("Enter");
+    await page.locator("#budget-max").fill("160");
+    await page.locator("#budget-min").fill("120");
+    await page.getByRole("button", { name: "Confirm my brief" }).press("Enter");
+    await next(page);
+
+    await expect(page.getByRole("heading", { name: "Agely matched Dev with Lin Zhao" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await expect(page.getByText("Only Margaret takes bookings in this demo.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveAccessibleDescription("Only Margaret takes bookings in this demo.");
+    await expect(page.getByText("Go back to edit the brief, or choose “Book & pay” to restart with the sample data.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Back", exact: true }).press("Enter");
+    await page.locator("#budget-min").fill("50");
+    await page.locator("#budget-max").fill("100");
+    await page.getByRole("button", { name: "Confirm my brief" }).press("Enter");
+    await next(page);
+    await expect(page.getByRole("heading", { name: "Agely matched Dev with Margaret Okafor" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeEnabled();
+    await next(page);
+    await expect(page.getByRole("heading", { name: "Dev proposes a session to Margaret" })).toBeVisible();
+    await expect(page.getByLabel(/Price per 15 minutes/)).toHaveValue("75");
+  });
 });
 
 test.describe("US3 — book, pay, debrief, engine", () => {
@@ -123,6 +149,22 @@ test.describe("US3 — book, pay, debrief, engine", () => {
     await expect(problem).toBeVisible();
     await expect(receipt).toBeVisible();
     await expect(page.getByText("Margaret accepted.")).toBeVisible();
+
+    await back.press("Enter");
+    await back.press("Enter");
+    await back.press("Enter");
+    await page.locator("#budget-max").fill("160");
+    await page.locator("#budget-min").fill("120");
+    await page.getByRole("button", { name: "Confirm my brief" }).press("Enter");
+    await next(page);
+    await expect(page.getByRole("heading", { name: "Agely matched Dev with Lin Zhao" })).toBeVisible();
+    await expect(page.getByText("Your booking with Margaret is unchanged.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeEnabled();
+    await next(page);
+    await expect(receipt).toBeVisible();
+    await expect(page.getByText("Margaret accepted.")).toBeVisible();
+    await expect(page.getByLabel(/Price per 15 minutes/)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Send proposal to Margaret" })).toHaveCount(0);
   });
 
   test("requires a new explicit proposal after Margaret changes her confirmed price", async ({ page }) => {
