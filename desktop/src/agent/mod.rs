@@ -10,7 +10,7 @@ mod status;
 mod types;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -20,15 +20,26 @@ pub use types::{
     TranscriptLine, TurnRequest,
 };
 
+#[derive(Clone, Debug)]
 struct Ready {
     bin: PathBuf,
     model: String,
 }
 
+// A successful check carries everything needed to run a turn. Derive the
+// display status from it so a recheck can't leave a different model cached.
+type Readiness = Result<Ready, AgentStatus>;
+
+fn display_status(result: &Readiness) -> AgentStatus {
+    match result {
+        Ok(ready) => status::ready(&ready.model),
+        Err(failure) => failure.clone(),
+    }
+}
+
 #[derive(Default)]
 pub struct AgentState {
-    status: Mutex<Option<AgentStatus>>,
-    ready: Mutex<Option<Ready>>,
+    readiness: Mutex<Option<Readiness>>,
 }
 
 impl AgentState {
@@ -69,14 +80,9 @@ fn locate_codex() -> Option<PathBuf> {
 }
 
 /// Locate → sign-in → first model that answers. Blocking; run on the background executor.
-fn check(bin: Option<PathBuf>) -> (AgentStatus, Option<Ready>) {
-    let Some(bin) = bin else {
-        return (status::not_installed(), None);
-    };
-    let Ok(scratch) = run::Scratch::new() else {
-        return (status::error("could not create a temporary folder"), None);
-    };
-
+fn check(bin: Option<PathBuf>) -> Readiness {
+    let bin = bin.ok_or_else(status::not_installed)?;
+    let scratch = scratch_for_check()?;
     match run::run(
         &bin,
         &["login".into(), "status".into()],
@@ -85,17 +91,27 @@ fn check(bin: Option<PathBuf>) -> (AgentStatus, Option<Ready>) {
         run::LOGIN_TIMEOUT,
     ) {
         Ok(out) if status::is_signed_in(out.exit_ok, &out.log) => {}
-        Ok(out) if status::reports_signed_out(&out.log) => return (status::not_signed_in(), None),
-        Ok(_) => return (status::login_status_failed(), None),
-        Err(run::RunError::Timeout) => return (status::error("Codex did not answer"), None),
-        Err(run::RunError::Spawn(e)) => return (status::error(&e), None),
+        Ok(out) if status::reports_signed_out(&out.log) => return Err(status::not_signed_in()),
+        Ok(_) => return Err(status::login_status_failed()),
+        Err(run::RunError::Timeout) => return Err(status::error("Codex did not answer")),
+        Err(run::RunError::Spawn(e)) => return Err(status::error(&e)),
     }
 
     let candidates = status::candidate_models(
         env("AGELY_CODEX_MODEL").as_deref(),
         user_codex_model().as_deref(),
     );
-    for model in &candidates {
+    probe_models(bin, &candidates)
+}
+
+fn scratch_for_check() -> Result<run::Scratch, AgentStatus> {
+    run::Scratch::new().map_err(|_| status::error("could not create a temporary folder"))
+}
+
+fn probe_models(bin: PathBuf, candidates: &[String]) -> Readiness {
+    for model in candidates {
+        // A rejected model can still leave a message. Never reuse its output.
+        let scratch = scratch_for_check()?;
         let out_file = scratch.path().join("probe.txt");
         let mut args = run::exec_args(scratch.path(), model, &effort());
         args.extend([
@@ -105,31 +121,53 @@ fn check(bin: Option<PathBuf>) -> (AgentStatus, Option<Ready>) {
         ]);
         match run::run(&bin, &args, &scratch, Some(&out_file), run::PROBE_TIMEOUT) {
             Ok(out) if out.exit_ok && out.last_message.is_some() => {
-                let ready = Ready {
-                    bin: bin.clone(),
+                return Ok(Ready {
+                    bin,
                     model: model.clone(),
-                };
-                return (status::ready(model), Some(ready));
+                });
             }
             Ok(out) if status::is_model_rejected(&out.log) => continue,
-            Ok(out) => return (status::error(&run::error_line(&out.log)), None),
-            Err(run::RunError::Timeout) => return (status::error("Codex timed out"), None),
-            Err(run::RunError::Spawn(e)) => return (status::error(&e), None),
+            Ok(out) => return Err(status::error(&run::error_line(&out.log))),
+            Err(run::RunError::Timeout) => return Err(status::error("Codex timed out")),
+            Err(run::RunError::Spawn(e)) => return Err(status::error(&e)),
         }
     }
-    (status::model_unavailable(&candidates), None)
+    Err(status::model_unavailable(candidates))
 }
 
 impl AgentState {
     /// FR-001, FR-003: cached after the first check; `recheck` runs it again.
     pub fn status(&self, recheck: bool) -> Result<AgentStatus, String> {
-        if !recheck && let Some(cached) = self.status.lock().map_err(|e| e.to_string())?.clone() {
-            return Ok(cached);
+        self.status_with(recheck, || check(locate_codex()))
+    }
+
+    fn status_with(
+        &self,
+        recheck: bool,
+        probe: impl FnOnce() -> Readiness,
+    ) -> Result<AgentStatus, String> {
+        if !recheck && let Some(cached) = self.readiness.lock().map_err(|e| e.to_string())?.as_ref()
+        {
+            return Ok(display_status(cached));
         }
-        let (status, ready) = check(locate_codex());
-        *self.status.lock().map_err(|e| e.to_string())? = Some(status.clone());
-        *self.ready.lock().map_err(|e| e.to_string())? = ready;
+        // A CLI check can take minutes. Lock only to publish its complete result.
+        let result = probe();
+        let status = display_status(&result);
+        *self.readiness.lock().map_err(|e| e.to_string())? = Some(result);
         Ok(status)
+    }
+
+    /// One live agent turn (FR-008–FR-017).
+    pub fn turn(&self, request: TurnRequest) -> Result<AgentTurn, AgentError> {
+        let ready = self
+            .readiness
+            .lock()
+            .map_err(|e| AgentError::new(ErrorCode::Failed, e.to_string()))?
+            .as_ref()
+            .and_then(|result| result.as_ref().ok())
+            .cloned()
+            .ok_or_else(|| AgentError::new(ErrorCode::NotReady, "The live agent is not ready."))?;
+        run_turn(ready.bin, ready.model, request)
     }
 }
 
@@ -167,32 +205,5 @@ fn run_turn(bin: PathBuf, model: String, request: TurnRequest) -> Result<AgentTu
             "The agent took longer than 60 seconds.",
         )),
         Err(run::RunError::Spawn(e)) => Err(failed(e)),
-    }
-}
-
-impl AgentState {
-    /// One live agent turn (FR-008–FR-017).
-    pub fn turn(&self, request: TurnRequest) -> Result<AgentTurn, AgentError> {
-        let ready = {
-            let guard = self
-                .ready
-                .lock()
-                .map_err(|e| AgentError::new(ErrorCode::Failed, e.to_string()))?;
-            let is_ready = self
-                .status
-                .lock()
-                .map(|s| matches!(s.as_ref().map(|s| s.state), Some(StatusState::Ready)))
-                .unwrap_or(false);
-            match (guard.as_ref(), is_ready) {
-                (Some(r), true) => (r.bin.clone(), r.model.clone()),
-                _ => {
-                    return Err(AgentError::new(
-                        ErrorCode::NotReady,
-                        "The live agent is not ready.",
-                    ));
-                }
-            }
-        };
-        run_turn(ready.0, ready.1, request)
     }
 }

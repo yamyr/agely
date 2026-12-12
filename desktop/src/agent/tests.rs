@@ -274,7 +274,7 @@ fn a_cli_config_failure_is_not_reported_as_signed_out() {
         std::fs::write(&bin, format!("#!/bin/sh\n{body}\n")).expect("write fake CLI");
         std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o700))
             .expect("make fake CLI executable");
-        super::check(Some(bin.clone())).0
+        super::check(Some(bin.clone())).unwrap_err()
     };
     assert_eq!(
         fake("echo 'Not logged in'; exit 1").state,
@@ -293,6 +293,99 @@ fn detects_a_model_the_plan_rejects() {
     assert!(!is_model_rejected(
         "ERROR: stream disconnected before completion"
     ));
+}
+
+#[cfg(unix)]
+fn probe_after_rejection(fallback: &str) -> (super::run::Scratch, super::Readiness) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let scratch = super::run::Scratch::new().unwrap();
+    let bin = scratch.path().join("codex");
+    // The rejected model leaves a valid answer behind. Only the next model's own output counts.
+    std::fs::write(
+        &bin,
+        r#"#!/bin/sh
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -m) model=$2 ;;
+        -o) output=$2 ;;
+    esac
+    shift
+done
+echo "$model" >> "$0.calls"
+case "$model" in
+    rejected) echo OK > "$output"; echo model_not_found >&2; exit 1 ;;
+    silent) exit 0 ;;
+    answering)
+        case "$output" in
+            */probe.txt) echo OK > "$output" ;;
+            */out.json) echo '{"message":"A fresh answer","options":["A","B","C"],"done":false}' > "$output" ;;
+        esac ;;
+esac
+"#,
+    )
+    .unwrap();
+    std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let result = super::probe_models(bin.clone(), &["rejected".into(), fallback.into()]);
+    assert_eq!(
+        std::fs::read_to_string(bin.with_extension("calls")).unwrap(),
+        format!("rejected\n{fallback}\n")
+    );
+    (scratch, result)
+}
+
+#[cfg(unix)]
+#[test]
+fn model_probe_rejects_a_stale_answer_after_fallback() {
+    let (_scratch, result) = probe_after_rejection("silent");
+    let Err(status) = result else {
+        panic!("the fallback model never wrote an answer");
+    };
+    assert_eq!(status.state, StatusState::Error);
+    assert_eq!(status.model, None);
+}
+
+#[cfg(unix)]
+pub(crate) fn with_offline_agent(test: impl FnOnce(super::AgentState, super::AgentStatus)) {
+    let (_scratch, result) = probe_after_rejection("answering");
+    let agent = super::AgentState::new();
+    let status = agent.status_with(false, || result).unwrap();
+    assert_eq!(status, super::status::ready("answering"));
+    test(agent, status);
+}
+
+#[cfg(unix)]
+#[test]
+fn model_probe_recheck_replaces_the_displayed_and_runnable_model_together() {
+    with_offline_agent(|agent, status| {
+        let request = || super::TurnRequest {
+            brief: brief(5),
+            transcript: vec![],
+        };
+        let cached = agent
+            .status_with(false, || panic!("unexpected probe"))
+            .unwrap();
+        assert_eq!(cached, status);
+        assert_eq!(agent.turn(request()).unwrap().message, "A fresh answer");
+
+        let checked = agent
+            .status_with(true, || {
+                assert!(
+                    agent.readiness.try_lock().is_ok(),
+                    "never lock during a CLI probe"
+                );
+                Err(super::status::not_signed_in())
+            })
+            .unwrap();
+        assert_eq!(checked.state, StatusState::NotSignedIn);
+        assert_eq!(
+            agent
+                .status_with(false, || panic!("unexpected probe"))
+                .unwrap(),
+            checked
+        );
+        assert_eq!(agent.turn(request()).unwrap_err().code, ErrorCode::NotReady);
+    });
 }
 
 #[test]
@@ -398,9 +491,9 @@ fn searches_path_then_common_install_dirs() {
 #[test]
 #[ignore = "calls the real Codex CLI; needs it installed and signed in"]
 fn live_codex_check_and_one_turn() {
-    let (status, ready) = super::check(super::locate_codex());
-    println!("status: {status:?}");
-    let ready = ready.expect("live agent should be ready on this machine");
+    let ready =
+        super::check(super::locate_codex()).expect("live agent should be ready on this machine");
+    println!("model: {}", ready.model);
     let started = std::time::Instant::now();
     let turn = super::run_turn(
         ready.bin,

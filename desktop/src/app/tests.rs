@@ -447,6 +447,36 @@ fn chapter_replay_preserves_scripted_conversations_when_going_back(cx: &mut Test
     });
 }
 
+#[cfg(unix)]
+#[gpui::test]
+fn queued_agent_turn_cannot_reopen_a_conversation_after_back(cx: &mut TestAppContext) {
+    crate::agent::tests::with_offline_agent(|agent, status| {
+        let (app, cx) = setup(cx, 1);
+        app.update_in(cx, |app, window, cx| {
+            app.status = Some(status);
+            app.agent = Arc::new(agent);
+            app.handle(UiAction::StartLive(0), window, cx);
+            assert_eq!(app.live[0].phase(), &Phase::Pending(1));
+            // Navigate before GPUI can deliver the background task's answer.
+            app.handle(UiAction::Domain(Action::Back), window, cx);
+            app.handle(UiAction::Domain(Action::Next), window, cx);
+        });
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("start-live-conversation").is_some());
+        app.update_in(cx, |app, window, cx| {
+            assert!(app.live[0].lines().is_empty());
+            app.handle(UiAction::StartLive(0), window, cx);
+            assert_eq!(app.live[0].phase(), &Phase::Pending(2));
+        });
+        cx.run_until_parked();
+        app.read_with(cx, |app, _| {
+            assert_eq!(app.live[0].lines().len(), 1);
+            assert_eq!(app.live[0].lines()[0].text, "A fresh answer");
+            assert!(!app.can_advance());
+        });
+    });
+}
+
 #[gpui::test]
 fn back_discards_the_pending_opening_even_after_reentry(cx: &mut TestAppContext) {
     let (app, cx) = setup(cx, 1);

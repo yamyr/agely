@@ -89,6 +89,10 @@ AGELY_CODEX_BIN=/path/to/codex bun run desktop
 | *The live agent check failed* | Check your internet connection, then **Check again**. |
 | *Off in the browser preview* | Run the desktop app with `bun run desktop` to use the live agent. |
 
+Agely checks each model in a fresh temporary folder. A model must return its own response
+before the app shows it as ready. **Check again** replaces the previous result, including
+the model Agely uses for new conversations.
+
 Each model probe has a 45-second timeout and each conversation turn has a 60-second timeout.
 After a failed turn, choose **Try again** or **Use the scripted conversation**. After replying,
 you can also choose **Finish conversation** when no turn is pending.
