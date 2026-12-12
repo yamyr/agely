@@ -1,18 +1,24 @@
+import { canSettleAt, matchesProposal, matchesSessionPayment, storedTotalCents, verifiedInterval } from "../../src/product/model/booking";
 import { sessionInterval } from "../../src/product/model/interval";
-import { trySessionTotalCents } from "../../src/product/model/money";
+import type { Proposal } from "../../src/product/model/types";
 import type { HoldResult, SettleResult } from "../../src/product/ports";
 import type { WorkerEnv } from "./env";
-import { getEntity } from "./store";
+import { getEntity, getSettlementBooking } from "./store";
 import { holdPayment, settlePayment } from "./stripe";
 
-async function paymentTerms(env: WorkerEnv, actorId: string, key: unknown) {
+function hasPaymentParties(proposal: Proposal): boolean {
+  return typeof proposal.buyerId === "string" && proposal.buyerId.trim().length > 0
+    && typeof proposal.expertId === "string" && proposal.expertId.trim().length > 0
+    && proposal.buyerId !== proposal.expertId;
+}
+
+async function holdTerms(env: WorkerEnv, actorId: string, key: unknown) {
   if (typeof key !== "string" || !key.trim()) return null;
   const result = await getEntity(env, "proposal", key, actorId, true);
   if (result.status !== 200 || !result.entity) return null;
   const proposal = result.entity;
-  if (proposal.id !== key || typeof proposal.buyerId !== "string" || !proposal.buyerId.trim()
-    || proposal.buyerId === proposal.expertId) return null;
-  const amountCents = trySessionTotalCents(proposal.units, proposal.pricePerUnit);
+  if (proposal.id !== key || !hasPaymentParties(proposal)) return null;
+  const amountCents = storedTotalCents(proposal);
   const interval = sessionInterval(proposal.startsAt, proposal.units);
   return amountCents && interval ? { proposal, amountCents, interval } : null;
 }
@@ -21,7 +27,7 @@ export async function holdForProposal(env: WorkerEnv, actorId: string, key: unkn
   if (typeof requested !== "number" || !Number.isSafeInteger(requested) || requested < 1) {
     return { ok: false, error: "invalid-amount" };
   }
-  const terms = await paymentTerms(env, actorId, key);
+  const terms = await holdTerms(env, actorId, key);
   if (!terms || terms.proposal.expertId !== actorId) return { ok: false, error: "unavailable" };
   const { proposal, amountCents, interval } = terms;
   if (amountCents !== requested) return { ok: false, error: "amount-mismatch" };
@@ -34,10 +40,21 @@ export async function holdForProposal(env: WorkerEnv, actorId: string, key: unkn
 export async function settleForProposal(
   env: WorkerEnv, actorId: string, key: unknown, target: "released" | "lifted",
 ): Promise<SettleResult> {
-  const terms = await paymentTerms(env, actorId, key);
-  if (!terms || (target === "released" && terms.proposal.expertId !== actorId)) {
-    return { ok: false, error: "not-held" };
-  }
-  const { proposal, amountCents } = terms;
-  return settlePayment(env, proposal.id, target, { buyerId: proposal.buyerId, amountCents });
+  const refused = { ok: false, error: "not-held" } as const;
+  if (typeof key !== "string" || !key.trim()) return refused;
+  const booking = await getSettlementBooking(env, key, actorId);
+  if (!booking) return refused;
+  const { proposal, session, payment } = booking;
+  if (target === "released" && proposal.expertId !== actorId) return refused;
+  if (!hasPaymentParties(proposal) || !matchesProposal(session, proposal)) return refused;
+  if (!matchesSessionPayment(session, payment) || payment.standIn) return refused;
+  const interval = verifiedInterval(session, proposal);
+  if (!interval || (payment.state !== "held" && payment.state !== target)) return refused;
+
+  // A matching terminal receipt may be replayed even if the client lost the save or the deadline passed.
+  return settlePayment(env, key, target, {
+    buyerId: proposal.buyerId,
+    amountCents: payment.amountCents,
+    canStart: () => session.state === "confirmed" && canSettleAt(target, interval, env.now?.() ?? Date.now()),
+  });
 }

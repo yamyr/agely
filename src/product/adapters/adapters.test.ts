@@ -1,6 +1,10 @@
+import { expect, it } from "vitest";
 import { createWorkerHandler } from "../../../worker/src/index";
-import { applyStoreOps } from "../../../worker/src/store";
+import { applyStoreOps, type StoreOp } from "../../../worker/src/store";
 import { makeMemoryD1 } from "../../../worker/src/testing/memoryD1";
+import { sessionInterval } from "../model/interval";
+import { feeCents, owedCents } from "../model/money";
+import type { Proposal } from "../model/types";
 import { agentContract } from "../ports/contract/agent";
 import { authContract } from "../ports/contract/auth";
 import { meetingsContract } from "../ports/contract/meetings";
@@ -138,7 +142,7 @@ storeContract(
   },
 );
 
-paymentsContract("remote", () => {
+function remotePaymentsHarness() {
   const h = createTestRemoteHarness();
   const kv = memory();
   const { client, ensureSigned } = bootstrapSignedClient(h, kv);
@@ -146,18 +150,45 @@ paymentsContract("remote", () => {
   const savedMethod = h.db.prepare(
     "INSERT OR REPLACE INTO buyer_payment_methods (account_id, stripe_customer_id, stripe_payment_method_id, updated_at) VALUES (?, ?, ?, ?)",
   ).bind(buyerId, "cus_contract", "pm_contract", new Date(h.now()).toISOString()).run();
-  const proposals = new Map<string, Promise<void>>();
-  async function seedProposal(id: string, amountCents: number, expertId: string) {
+  async function save(actorId: string, ...ops: StoreOp[]) {
     await savedMethod;
-    const result = await applyStoreOps({ DB: h.db, now: h.now }, [{
-      op: "put", kind: "proposal",
-      entity: {
-        id, briefId: `brief-${id}`, buyerId, expertId, units: 1, pricePerUnit: amountCents / 100,
-        startsAt: new Date(h.now() + 3_600_000).toISOString(), state: "waiting",
-      },
-    }], buyerId, true);
+    const result = await applyStoreOps({ DB: h.db, now: h.now }, ops, actorId, true);
     if (!result.ok) throw new Error(result.error);
   }
+  let nextStart = h.now();
+  function seedBooking(id: string, amountCents: number, expertId: string) {
+    const startsAt = new Date(Math.max(nextStart, h.now() + 3_600_000)).toISOString();
+    const proposal: Proposal = {
+      id, briefId: `brief-${id}`, buyerId, expertId, units: 1, pricePerUnit: amountCents / 100, startsAt, state: "waiting",
+    };
+    const interval = sessionInterval(startsAt, proposal.units);
+    if (!interval) throw new Error("Invalid contract booking interval");
+    const { endMs } = interval;
+    nextStart = endMs;
+    const sessionId = `session-${id}`;
+    let confirmation: Promise<void> | undefined;
+    return {
+      ready: save(buyerId, { op: "put", kind: "proposal", entity: proposal }),
+      confirm() {
+        return confirmation ??= save(expertId,
+          { op: "put", kind: "proposal", entity: { ...proposal, state: "accepted" } },
+          { op: "put", kind: "session", entity: {
+            id: sessionId, proposalId: id, buyerId, expertId, startsAt, endsAt: new Date(endMs).toISOString(),
+            totalCents: amountCents, state: "confirmed", meeting: { url: "https://example.com/room", provider: "Offline", standIn: false },
+          } },
+          { op: "put", kind: "payment", entity: {
+            id, sessionId, amountCents, feeCents: feeCents(amountCents), owedCents: owedCents(amountCents), state: "held", standIn: false,
+          } },
+        );
+      },
+      async advanceToEnd() {
+        if (!confirmation) return;
+        await confirmation;
+        if (h.now() < endMs) h.advance((endMs - h.now()) / 60_000);
+      },
+    };
+  }
+  const bookings = new Map<string, ReturnType<typeof seedBooking>>();
   const makePayments = () => {
     const payments = makeRemotePayments(client);
     return {
@@ -165,13 +196,21 @@ paymentsContract("remote", () => {
       async hold(key: string, amountCents: number) {
         const expertId = await ensureSigned();
         // Share the first proposal across concurrent holds, retries and reopened clients.
-        if (Number.isSafeInteger(amountCents) && amountCents > 0 && amountCents % 100 === 0) {
-          if (!proposals.has(key)) proposals.set(key, seedProposal(key, amountCents, expertId));
-          await proposals.get(key);
+        let booking = bookings.get(key);
+        if (!booking && Number.isSafeInteger(amountCents) && amountCents > 0 && amountCents % 100 === 0) {
+          booking = seedBooking(key, amountCents, expertId);
+          bookings.set(key, booking);
         }
-        return payments.hold(key, amountCents);
+        await booking?.ready;
+        const result = await payments.hold(key, amountCents);
+        if (result.ok && result.payment.state === "held") await booking?.confirm();
+        return result;
       },
-      async release(key: string) { await ensureSigned(); return payments.release(key); },
+      async release(key: string) {
+        await ensureSigned();
+        await bookings.get(key)?.advanceToEnd();
+        return payments.release(key);
+      },
       async lift(key: string) { await ensureSigned(); return payments.lift(key); },
     };
   };
@@ -180,6 +219,19 @@ paymentsContract("remote", () => {
     reopen: makePayments,
     declineNext: h.declineNext,
   };
+}
+
+paymentsContract("remote", remotePaymentsHarness);
+
+it("releases the first remote booking and lifts a later one before it starts", async () => {
+  const { payments, reopen } = remotePaymentsHarness();
+  // Opposite-action refusals alone would also pass if either booking were missing.
+  expect(await payments.hold("r", 1_000)).toMatchObject({ ok: true, payment: { state: "held" } });
+  expect(await payments.release("r")).toMatchObject({ ok: true, payment: { state: "released" } });
+  expect(await payments.hold("l", 1_000)).toMatchObject({ ok: true, payment: { state: "held" } });
+  expect(await payments.lift("l")).toMatchObject({ ok: true, payment: { state: "lifted" } });
+  expect(await reopen().hold("r", 1_000)).toMatchObject({ ok: true, payment: { state: "released" } });
+  expect(await reopen().hold("l", 1_000)).toMatchObject({ ok: true, payment: { state: "lifted" } });
 });
 
 meetingsContract("remote", () => {

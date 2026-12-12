@@ -170,6 +170,34 @@ export async function getEntity<K extends Kind>(
   return { status: 200, entity: projectForReader(kind, raw, actorId) };
 }
 
+/** Read all three records in one database snapshot. Two sessions for one proposal are ambiguous. */
+export async function getSettlementBooking(env: WorkerEnv, key: string, actorId: string) {
+  const rows = await env.DB.prepare(`
+    SELECT p.data AS proposal, s.id AS session_id, s.data AS session, r.data AS payment
+    FROM entities AS p
+    JOIN entities AS s ON s.kind = 'session' AND s.proposal_id = p.id
+    JOIN entities AS r ON r.kind = 'payment' AND r.id = p.id
+    WHERE p.kind = 'proposal' AND p.id = ?
+    LIMIT 2
+  `).bind(key).all<{ proposal: string; session_id: string; session: string; payment: string }>();
+  if (rows.results.length !== 1) return null;
+  const [row] = rows.results;
+  let proposal: Proposal;
+  let session: Session;
+  let payment: EntityMap["payment"];
+  try {
+    proposal = JSON.parse(row.proposal);
+    session = JSON.parse(row.session);
+    payment = JSON.parse(row.payment);
+  } catch {
+    // A damaged historical record cannot establish a booking for settlement.
+    return null;
+  }
+  if (proposal?.id !== key || session?.id !== row.session_id || payment?.id !== key) return null;
+  if (!await canRead(env, "proposal", proposal, actorId) || !await canRead(env, "session", session, actorId)) return null;
+  return { proposal, session, payment };
+}
+
 export async function listEntities(
   env: WorkerEnv,
   kind: Kind,

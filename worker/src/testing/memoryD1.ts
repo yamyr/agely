@@ -108,6 +108,17 @@ export function makeMemoryD1(): D1Database {
       const rows = [...db.entities.values()].filter((r) => r.kind === kind).map((r) => ({ data: r.data }) as T);
       return { rows, changes: 0 };
     }
+    if (sql === "SELECT p.data AS proposal, s.id AS session_id, s.data AS session, r.data AS payment FROM entities AS p JOIN entities AS s ON s.kind = 'session' AND s.proposal_id = p.id JOIN entities AS r ON r.kind = 'payment' AND r.id = p.id WHERE p.kind = 'proposal' AND p.id = ? LIMIT 2") {
+      const key = String(params[0]);
+      const proposal = db.entities.get(`proposal:${key}`);
+      const payment = db.entities.get(`payment:${key}`);
+      if (!proposal || !payment) return { rows: [], changes: 0 };
+      const rows = [...db.entities.values()]
+        .filter((r) => r.kind === "session" && r.proposal_id === key)
+        .slice(0, 2)
+        .map((r) => ({ proposal: proposal.data, session_id: r.id, session: r.data, payment: payment.data }) as T);
+      return { rows, changes: 0 };
+    }
     if (sql === "SELECT id, starts_at, ends_at FROM entities WHERE kind = 'session' AND expert_id = ? AND state = 'confirmed' AND start_ms IS NULL") {
       const expertId = String(params[0]);
       const rows = [...db.entities.values()]

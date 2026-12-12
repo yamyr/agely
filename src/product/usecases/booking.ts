@@ -1,5 +1,6 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
+import { matchesProposal, storedTotalCents, verifiedInterval } from "../model/booking";
 import { verifiedMeetingUrl } from "../model/meeting";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
 import { type SessionInterval, compareStartTimes, recordedInterval, sessionInterval, validSessionLength } from "../model/times";
@@ -77,22 +78,6 @@ export interface SessionView {
 }
 
 const overlaps = (a: SessionInterval, b: SessionInterval): boolean => a.startMs < b.endMs && b.startMs < a.endMs;
-
-function storedTotalCents(proposal: Proposal): number | null {
-  return validSessionLength(proposal.units) ? trySessionTotalCents(proposal.units, proposal.pricePerUnit) : null;
-}
-
-function matchesProposal(session: Session, proposal: Proposal): boolean {
-  return proposal.state === "accepted" && proposal.id === session.proposalId
-    && proposal.buyerId === session.buyerId && proposal.expertId === session.expertId
-    && storedTotalCents(proposal) === session.totalCents;
-}
-
-function verifiedInterval(session: Session, proposal: Proposal): SessionInterval | null {
-  const booked = recordedInterval(session.startsAt, session.endsAt);
-  const agreed = sessionInterval(proposal.startsAt, proposal.units);
-  return booked && agreed && booked.startMs === agreed.startMs && booked.endMs === agreed.endMs ? booked : null;
-}
 
 /** Protect both candidate slots when saved times disagree. A single list avoids a request per session. */
 async function calendarConflict(store: StorePort, expertId: string, requested: SessionInterval): Promise<"time-taken" | "calendar-unverified" | null> {

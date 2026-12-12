@@ -1,9 +1,9 @@
 // Exercise the actual migrations and Worker statements in Bun's in-memory SQLite.
-// The fixture only implements the D1 calls that applyStoreOps makes for sessions.
+// The fixture only implements D1 calls used to save and retrieve bookings.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Database } from "bun:sqlite";
-import { applyStoreOps } from "../src/store.ts";
+import { applyStoreOps, getSettlementBooking } from "../src/store.ts";
 
 const db = new Database(":memory:");
 const migrate = (file) => db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
@@ -58,6 +58,24 @@ try {
   const other = { ...adjacent, expertId: "dev", id: "other" };
   assert.deepEqual(await save(other), { ok: false, status: 409, error: "calendar-unverified" });
   assert.deepEqual(await save({ ...unreadable, state: "cancelled" }, other), ok);
+
+  // Use the indexed projection of proposalId to find a single session across entity kinds.
+  const proposal = { id: "p", buyerId: "sam", expertId: "ruth", state: "accepted" };
+  const session = { ...slot("booking", "2027-01-11T10:00Z", "2027-01-11T10:30Z"), proposalId: "p" };
+  const payment = { id: "p", sessionId: session.id, state: "held" };
+  const booking = () => getSettlementBooking({ DB: store }, "p", "sam");
+  assert.deepEqual(await applyStoreOps({ DB: store }, [
+    { op: "put", kind: "proposal", entity: proposal },
+    { op: "put", kind: "session", entity: session },
+    { op: "put", kind: "payment", entity: payment },
+  ], "sam", true), ok);
+  assert.deepEqual(await booking(), { proposal, session, payment });
+  assert.deepEqual(await save({ ...session, id: "older", state: "cancelled" }), ok);
+  assert.equal(await booking(), null);
+  db.exec("DELETE FROM entities WHERE kind = 'session' AND id = 'older'");
+  assert.deepEqual(await booking(), { proposal, session, payment });
+  db.exec("UPDATE entities SET data = '{' WHERE kind = 'payment' AND id = 'p'");
+  assert.equal(await booking(), null);
 } finally {
   db.close();
 }

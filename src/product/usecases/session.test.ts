@@ -176,6 +176,12 @@ describe.each([
     await expectNoSettlement(fixture);
   });
 
+  it("leaves settlement pending when the current time is unknown", async () => {
+    const fixture = await ready();
+    const ctx = { ...fixture.world.ctx, now: () => new Date(Number.NaN) };
+    await expectNoSettlement({ ...fixture, run: () => settle(ctx, fixture.session.id) });
+  });
+
   it("recognises the same booked instants in an explicit offset", async () => {
     const { store, session, run } = await ready();
     await store.put("session", { ...session, startsAt: "2026-11-15T17:30:00+05:30", endsAt: "2026-11-15T18:00:00+05:30" });

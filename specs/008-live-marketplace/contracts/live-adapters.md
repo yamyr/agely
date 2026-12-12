@@ -27,8 +27,14 @@
     Neither party can change the buyer, expert, brief, price, duration or start on a sent proposal.
   - `POST /api/payments/release` `{ key }` → `SettleResult` (calls Stripe `capture`)
   - `POST /api/payments/lift` `{ key }` → `SettleResult` (calls Stripe `cancel`)
-  - The Worker checks that the payment belongs to the proposal buyer and matches the total.
-    Only the expert can request release. Either participant can request cancellation.
+  - To settle a hold, the Worker requires one confirmed session for the accepted proposal.
+    It reads the proposal, session and payment together and checks both participants, times,
+    amount, fee, payment source and state. An unreadable or conflicting booking returns
+    `not-held` without a provider request. The meeting URL is independent of settlement.
+  - Either participant can cancel strictly before the start. Only the expert can release funds
+    at or after the end. The Worker uses its own clock for both decisions. After a successful
+    operation, repeating it can return the matching receipt even after a deadline passes.
+    This lets the client retry an interrupted save without a second provider request.
   - A hold needs a matching USD manual authorization for the full amount, customer, payment
     method and proposal. A capture or cancellation needs the same intent and the expected
     final amount. A missing, partial or pending reply cannot confirm a payment.

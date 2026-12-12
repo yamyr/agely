@@ -5,6 +5,7 @@ import { makeMemoryD1 } from "./testing/memoryD1";
 
 const key = "proposal-test";
 const amount = 15_000;
+const settlement = { buyerId: "buyer", amountCents: amount, canStart: () => true };
 const held = {
   id: "pi_test", customer: "cus_buyer", payment_method: "pm_buyer", amount, currency: "usd", capture_method: "manual", status: "requires_capture",
   amount_capturable: amount, amount_received: 0, metadata: { agely_key: key },
@@ -29,7 +30,7 @@ function fixture(...replies: unknown[]) {
   return {
     env, saveMethod,
     hold: (cents = amount, buyer = "buyer") => holdPayment(env, key, cents, buyer),
-    settle: (target: "released" | "lifted") => settlePayment(env, key, target),
+    settle: (target: "released" | "lifted") => settlePayment(env, key, target, settlement),
     state: async () => (await env.DB.prepare(
       "SELECT stripe_intent_id, amount_cents, state, buyer_id FROM payment_intents WHERE key = ?",
     ).bind(key).first())?.state,
@@ -131,7 +132,7 @@ describe("Worker payment receipts", () => {
         return Response.json({ ...held, status: "canceled", amount_capturable: 0 });
       },
     };
-    expect(await settlePayment(delayedWorker, key, "lifted")).toEqual({ ok: false, error: "not-held" });
+    expect(await settlePayment(delayedWorker, key, "lifted", settlement)).toEqual({ ok: false, error: "not-held" });
     expect(await state()).toBe("released");
   });
 

@@ -159,14 +159,16 @@ async function recordSettlement(
 }
 
 export async function settlePayment(
-  env: WorkerEnv, key: string, target: Settlement, expected?: { buyerId: string; amountCents: number },
+  env: WorkerEnv, key: string, target: Settlement,
+  expected: { buyerId: string; amountCents: number; canStart: () => boolean },
 ): Promise<SettleResult> {
   const existing = await storedIntent(env, key);
   if (!existing || !existing.stripe_intent_id.trim() || !Number.isSafeInteger(existing.amount_cents)
-    || existing.amount_cents < 1 || (expected && (existing.buyer_id !== expected.buyerId
-      || existing.amount_cents !== expected.amountCents))) return notHeld;
+    || existing.amount_cents < 1 || existing.buyer_id !== expected.buyerId
+    || existing.amount_cents !== expected.amountCents) return notHeld;
   if (existing.state !== target) {
-    if (existing.state !== "held") return notHeld;
+    // Check the deadline after the last database read and just before starting a new operation.
+    if (existing.state !== "held" || !expected.canStart()) return notHeld;
     const action = target === "released" ? "capture" : "cancel";
     const path = `/payment_intents/${encodeURIComponent(existing.stripe_intent_id)}/${action}`;
     const res = await stripeRequest(env, path, new URLSearchParams(), `agely-${action}-${key}`).catch(() => null);

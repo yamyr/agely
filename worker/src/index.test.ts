@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Proposal } from "../../src/product/model/types";
+import type { Proposal, Session } from "../../src/product/model/types";
 import { createWorkerHandler } from "./index";
 import { applyStoreOps } from "./store";
 import { makeMemoryD1 } from "./testing/memoryD1";
@@ -104,11 +104,12 @@ describe("Agely marketplace Worker", () => {
     const released = { ...intent, status: "succeeded", amount_capturable: 0, amount_received: intent.amount };
     const db = makeMemoryD1();
     const codes = new Map<string, string>();
+    let now = Date.parse("2026-12-07T12:00:00.000Z");
     const stripeCalls: { url: string; method: string; body: string }[] = [];
     const app = createWorkerHandler({
       DB: db,
       SESSION_SECRET: "test-session-secret-0123456789abcdef",
-      now: () => Date.parse("2026-12-07T12:00:00.000Z"),
+      now: () => now,
       STRIPE_SECRET_KEY: "sk_test_fake",
       STRIPE_WEBHOOK_SECRET: "whsec_test_secret",
       LLM_API_KEY: "llm_test_key",
@@ -144,11 +145,18 @@ describe("Agely marketplace Worker", () => {
       },
     });
 
-    await app(new Request("https://api.example/api/auth/request-code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "ruth@example.com" }) }));
-    const auth = await (await app(new Request("https://api.example/api/auth/confirm-code", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "ruth@example.com", code: codes.get("ruth@example.com") }) }))).json() as { token: string; accountId: string };
+    const signIn = async (email: string) => {
+      const post = (path: string, code?: string) => app(new Request(`https://api.example/api/auth/${path}`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, code }),
+      }));
+      await post("request-code");
+      return await (await post("confirm-code", codes.get(email))).json() as { token: string; accountId: string };
+    };
+    const auth = await signIn("ruth@example.com");
+    const buyer = await signIn("sam@example.com");
     const proposal: Proposal = {
-      id: "prop-1", briefId: "brief-1", buyerId: "buyer-fixture", expertId: auth.accountId,
-      units: 2, pricePerUnit: 75, startsAt: "2027-01-10T15:00:00.000Z", state: "waiting",
+      id: "prop-1", briefId: "brief-1", buyerId: buyer.accountId, expertId: auth.accountId,
+      units: 2, pricePerUnit: 75, startsAt: "2026-12-08T15:00:00.000Z", state: "waiting",
     };
     expect(await applyStoreOps({ DB: db }, [
       { op: "put", kind: "proposal", entity: proposal },
@@ -165,7 +173,17 @@ describe("Agely marketplace Worker", () => {
       headers: { "content-type": "application/json", authorization: `Bearer ${auth.token}` },
       body: JSON.stringify({ key, amountCents }),
     }));
-    return { app, auth, db, hold, proposal, released, stripeCalls };
+    const settle = async (action: "release" | "lift", actor: "expert" | "buyer", at: number) => {
+      now = at;
+      const token = actor === "expert" ? auth.token : buyer.token;
+      const response = await app(new Request(`https://api.example/api/payments/${action}`, {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+        body: JSON.stringify({ key: proposal.id }),
+      }));
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+    return { app, auth, db, hold, proposal, released, settle, stripeCalls };
   }
 
   it.each([
@@ -194,6 +212,62 @@ describe("Agely marketplace Worker", () => {
     expect(stripeCalls).toHaveLength(exists ? 1 : 0);
   });
 
+  async function bookedPayment() {
+    const { hold, db, proposal, settle, stripeCalls } = await paymentFixture();
+    expect(await (await hold(proposal.id, 15_000)).json()).toMatchObject({ ok: true });
+    const session: Session = {
+      id: "session-1", proposalId: proposal.id, buyerId: proposal.buyerId, expertId: proposal.expertId,
+      startsAt: proposal.startsAt, endsAt: "2026-12-08T15:30:00.000Z", totalCents: 15_000, state: "confirmed",
+      meeting: { url: "https://meet.example/1", provider: "Offline", standIn: false },
+    };
+    expect(await applyStoreOps({ DB: db }, [
+      { op: "put", kind: "proposal", entity: { ...proposal, state: "accepted" } },
+      { op: "put", kind: "session", entity: session },
+      { op: "put", kind: "payment", entity: {
+        id: proposal.id, sessionId: session.id, amountCents: session.totalCents,
+        feeCents: 1_500, owedCents: 13_500, state: "held", standIn: false,
+      } },
+    ], proposal.expertId, true)).toEqual({ ok: true });
+    return { settle, stripeCalls, start: Date.parse(session.startsAt), end: Date.parse(session.endsAt) };
+  }
+
+  const refused = { ok: false, error: "not-held" };
+
+  it.each(["release", "lift"] as const)("refuses %s on a hold without a booking", async (action) => {
+    const { hold, proposal, settle, stripeCalls } = await paymentFixture();
+    expect(await (await hold(proposal.id, 15_000)).json()).toMatchObject({ ok: true });
+    const at = Date.parse(proposal.startsAt) + (action === "release" ? 30 * 60_000 : -1);
+    expect(await settle(action, "expert", at)).toEqual(refused);
+    expect(stripeCalls).toHaveLength(1);
+  });
+
+  it("only lets the expert release at session end and reuses that receipt on retry", async () => {
+    const { settle, stripeCalls, end } = await bookedPayment();
+    expect(await settle("release", "expert", end - 1)).toEqual(refused);
+    expect(await settle("release", "buyer", end)).toEqual(refused);
+    expect(stripeCalls).toHaveLength(1);
+    const receipt = { ok: true, payment: { key: "prop-1", amountCents: 15_000, state: "released", standIn: false } };
+    expect(await settle("release", "expert", end)).toEqual(receipt);
+    expect(await settle("release", "expert", end + 1)).toEqual(receipt);
+    expect(stripeCalls).toHaveLength(2);
+    expect(stripeCalls[1].url).toMatch(/\/pi_123\/capture$/);
+  });
+
+  it.each(["buyer", "expert"] as const)("lets the %s cancel just before the start and retry once", async (actor) => {
+    const { settle, stripeCalls, start } = await bookedPayment();
+    const receipt = { ok: true, payment: { key: "prop-1", amountCents: 15_000, state: "lifted", standIn: false } };
+    expect(await settle("lift", actor, start - 1)).toEqual(receipt);
+    expect(await settle("lift", actor, start - 1)).toEqual(receipt);
+    expect(stripeCalls).toHaveLength(2);
+    expect(stripeCalls[1].url).toMatch(/\/pi_123\/cancel$/);
+  });
+
+  it.each(["buyer", "expert"] as const)("refuses a new cancellation by the %s at session start", async (actor) => {
+    const { settle, stripeCalls, start } = await bookedPayment();
+    expect(await settle("lift", actor, start)).toEqual(refused);
+    expect(stripeCalls).toHaveLength(1);
+  });
+
   it("keeps an authorization held after a partial capture event and preserves its final decision", async () => {
     const { hold, app, released, db } = await paymentFixture();
     await hold("prop-1", 15_000);
@@ -218,7 +292,7 @@ describe("Agely marketplace Worker", () => {
   });
 
   it("creates Stripe manual-capture PaymentIntents, verifies webhook signatures, and validates LLM tags", async () => {
-    const { app, auth, db, hold, released, stripeCalls } = await paymentFixture();
+    const { app, auth, db, hold, proposal, released, stripeCalls } = await paymentFixture();
     const held = await (await hold("prop-1", 15_000)).json();
     expect(held).toEqual({ ok: true, payment: { key: "prop-1", amountCents: 15_000, state: "held", standIn: false } });
     expect(stripeCalls).toHaveLength(1);
@@ -239,7 +313,7 @@ describe("Agely marketplace Worker", () => {
       body: payload,
     }));
     expect(badHook.status).toBe(400);
-    expect(await saved()).toMatchObject({ state: "held", buyer_id: "buyer-fixture" });
+    expect(await saved()).toMatchObject({ state: "held", buyer_id: proposal.buyerId });
 
     // Valid webhook updates payment state to released.
     const ts = Date.parse("2026-12-07T12:00:00.000Z") / 1000;

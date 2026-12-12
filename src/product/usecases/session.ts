@@ -1,3 +1,4 @@
+import { canSettleAt } from "../model/booking";
 import { compareStartTimes } from "../model/times";
 import type { Payment, Session } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
@@ -34,7 +35,9 @@ export async function cancelSession(ctx: Context, id: string): Promise<Result<Se
   if (!found.ok) return found;
   const { session, interval } = found.value;
   if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
-  if (ctx.now().getTime() >= interval.startMs) return refuse("already-started");
+  const now = ctx.now().getTime();
+  if (!Number.isFinite(now)) return refuse("not-confirmed");
+  if (!canSettleAt("lifted", interval, now)) return refuse("already-started");
   return settle(ctx, found.value, "cancelled");
 }
 
@@ -48,7 +51,9 @@ export async function markSessionHeld(ctx: Context, id: string): Promise<Result<
   const { session, interval } = found.value;
   if (session.state === "held") return found;
   if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
-  if (ctx.now().getTime() < interval.endMs) return refuse("not-finished");
+  const now = ctx.now().getTime();
+  if (!Number.isFinite(now)) return refuse("not-confirmed");
+  if (!canSettleAt("released", interval, now)) return refuse("not-finished");
   return settle(ctx, found.value, "held");
 }
 
