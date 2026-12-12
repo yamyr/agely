@@ -23,7 +23,10 @@
   - The remote adapter submits one ordered batch when the outer transaction succeeds.
     It discards failed nested work. A failed or malformed read stops dependent writes.
     A private record still reads as absent. Writes require a successful HTTP response
-    with `ok: true`. If the reply is lost, check the saved state before retrying.
+    with `ok: true`. If an acceptance reply is lost, the client checks the original
+    proposal, session and payment before reporting failure. A verified booking opens
+    immediately. The check uses store reads only. If the offer is still waiting or
+    storage is unreachable, the original interruption remains visible to the caller.
   - Both session writes and transactions return `400` for missing session or expert identifiers (`invalid-session`)
     or invalid confirmed times (`invalid-session-time`). Each endpoint needs an explicit time zone and the
     duration must be 15 to 120 minutes in 15-minute steps. Overlap with a confirmed session for the same expert

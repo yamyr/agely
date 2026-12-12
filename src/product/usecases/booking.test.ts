@@ -5,7 +5,7 @@ import { chooseRole, signOut } from "./account";
 import { acceptProposal, declineProposal, myProposals, mySession, mySessions, sendProposal, withdrawProposal } from "./booking";
 import { confirmBrief, draftBriefFromConversation } from "./brief";
 import { runMatch, selectMatchExpert } from "./match";
-import { cancelSession } from "./session";
+import { cancelSession, markSessionHeld } from "./session";
 import { type TestWorld, testWorld } from "./testing";
 
 const HOUR = 60;
@@ -685,7 +685,7 @@ function gate() {
   return { promise, release };
 }
 
-describe("a hold reply arriving after another device acts", () => {
+describe("another device acts during acceptance", () => {
   async function fixture() {
     const world = testWorld();
     const { proposalId } = await proposed(world, 15);
@@ -694,8 +694,9 @@ describe("a hold reply arriving after another device acts", () => {
     const { store, payments } = ctx.ports;
     const proposal = await store.get("proposal", proposalId);
     if (!proposal) throw new Error("missing proposal");
-    // The devices share durable data but have independent booking queues and payment adapters.
-    const other = { ...ctx, ports: { ...ctx.ports, store: makeStandInStore(kv, ctx.now), payments: makeStandInPayments(kv) } };
+    // Each device has its own queue and provider calls, backed by the same durable data.
+    const ports = { ...ctx.ports, store: makeStandInStore(kv, ctx.now), payments: makeStandInPayments(kv), meetings: { ...ctx.ports.meetings } };
+    const other = { ...ctx, ports };
     const lift = vi.spyOn(payments, "lift");
     const release = vi.spyOn(payments, "release");
     async function acceptWhile(act: () => Promise<void> | void) {
@@ -713,6 +714,137 @@ describe("a hold reply arriving after another device acts", () => {
     }
     return { world, store, proposal, other, acceptWhile };
   }
+
+  async function race() {
+    const { world, store, proposal, other } = await fixture();
+    const { meetings, payments } = world.ctx.ports;
+    const room = vi.spyOn(meetings, "createLink");
+    const hold = vi.spyOn(payments, "hold");
+    const writes = [vi.spyOn(store, "transaction"), vi.spyOn(store, "put"), vi.spyOn(store, "remove")];
+    async function bookElsewhere() {
+      const winner = await acceptProposal(other, proposal.id);
+      if (!winner.ok) throw new Error(winner.error);
+      return winner.value;
+    }
+    async function replay(stage: "preflight" | "room" | "hold") {
+      const result = await acceptProposal(world.ctx, proposal.id);
+      expect(room).toHaveBeenCalledTimes(stage === "preflight" ? 0 : 1);
+      expect(hold).toHaveBeenCalledTimes(stage === "hold" ? 1 : 0);
+      expect(payments.lift).not.toHaveBeenCalled();
+      expect(payments.release).not.toHaveBeenCalled();
+      for (const write of writes) expect(write).not.toHaveBeenCalled();
+      const sessions = await store.list("session");
+      const savedPayments = await store.list("payment");
+      expect(sessions).toHaveLength(1);
+      expect(savedPayments).toHaveLength(1);
+      return { result, saved: { ok: true, value: { session: sessions[0], payment: savedPayments[0] } } };
+    }
+    return { world, store, proposal, other, room, hold, bookElsewhere, replay };
+  }
+
+  it.each(["cancel", "release", "replaced session", "damaged fee"])(
+    "checks both records when a saved booking changes during replay (%s)", async (action) => {
+      const { world, store, other, bookElsewhere, replay } = await race();
+      const { session } = await bookElsewhere();
+      const list = store.list;
+      vi.spyOn(store, "list").mockImplementationOnce(async (kind, where) => {
+        const snapshot = await list(kind, where);
+        if (action === "release") world.advance(45);
+        const changed = await (action === "release" ? markSessionHeld : cancelSession)(other, session.id);
+        if (!changed.ok) throw new Error(changed.error);
+        const { payment, session: settled } = changed.value;
+        const db = other.ports.store;
+        if (action === "damaged fee") await db.put("payment", { ...payment, feeCents: 1 });
+        if (action === "replaced session") {
+          await db.remove("session", session.id);
+          await db.put("session", { ...settled, id: "replacement" });
+          await db.put("payment", { ...payment, sessionId: "replacement" });
+        }
+        return snapshot;
+      });
+      const { result, saved } = await replay("preflight");
+      if (action === "cancel" || action === "release") expect(result).toEqual(saved);
+      else expect(result).toEqual({ ok: false, error: "payment-unverified" });
+    },
+  );
+
+  it.each(["confirmed", "cancelled", "start reached", "damaged payment", "different terms"])(
+    "checks the winning booking when the first calendar read sees it (%s)", async (scenario) => {
+      const { world, store, proposal, other, bookElsewhere, replay } = await race();
+      const list = store.list;
+      vi.spyOn(store, "list").mockImplementationOnce(async (kind, where) => {
+        expect(kind).toBe("session");
+        if (scenario === "different terms") await other.ports.store.put("proposal", { ...proposal, pricePerUnit: 76 });
+        const { session, payment } = await bookElsewhere();
+        const snapshot = await list(kind, where);
+        if (scenario === "cancelled") expect(await cancelSession(other, session.id)).toMatchObject({ ok: true });
+        if (scenario === "start reached") world.advance(15);
+        if (scenario === "damaged payment") await other.ports.store.put("payment", { ...payment, amountCents: 1 });
+        return snapshot;
+      });
+      const { result, saved } = await replay("preflight");
+      if (scenario === "damaged payment") expect(result).toEqual({ ok: false, error: "payment-unverified" });
+      else if (scenario === "different terms") expect(result).toEqual({ ok: false, error: "not-waiting" });
+      else expect(result).toEqual(saved);
+    },
+  );
+
+  it("returns the winning booking even if the expert then raises the minimum price", async () => {
+    const { store, proposal, other, bookElsewhere, replay } = await race();
+    const profile = await store.get("profile", proposal.expertId);
+    if (!profile) throw new Error("missing profile");
+    const get = store.get;
+    vi.spyOn(store, "get").mockImplementation(async (kind, id) => {
+      if (kind === "profile") {
+        await bookElsewhere();
+        await other.ports.store.put("profile", { ...profile, priceRange: { min: 80, max: 95 } });
+      }
+      return get(kind, id);
+    });
+    const { result, saved } = await replay("preflight");
+    expect(result).toEqual(saved);
+  });
+
+  it.each(["invalid room", "room exception"])("recovers a saved booking after a stale %s", async (failure) => {
+    const { room, bookElsewhere, replay } = await race();
+    room.mockImplementationOnce(async () => {
+      await bookElsewhere();
+      if (failure === "room exception") throw new Error("room interrupted");
+      return { url: "", provider: "Fixture", standIn: true };
+    });
+    const { result, saved } = await replay("room");
+    expect(result).toEqual(saved);
+  });
+
+  it.each(["decline", "invalid receipt", "hold exception"])("recovers a saved booking after a stale %s", async (failure) => {
+    const { hold, bookElsewhere, replay } = await race();
+    hold.mockImplementationOnce(async () => {
+      await bookElsewhere();
+      if (failure === "hold exception") throw new Error("hold interrupted");
+      if (failure === "decline") return { ok: false, error: "declined" };
+      return { ok: true, payment: { key: "wrong", amountCents: 15_000, state: "held", standIn: true } };
+    });
+    const { result, saved } = await replay("hold");
+    expect(result).toEqual(saved);
+  });
+
+  it.each(["waiting", "unreadable"])("preserves the original hold exception when the proposal is %s", async (state) => {
+    const { world, proposal, store, room, hold } = await race();
+    const failure = new Error("hold interrupted");
+    const lookup = vi.spyOn(store, "get");
+    hold.mockImplementationOnce(async () => {
+      lookup.mockClear();
+      if (state === "unreadable") lookup.mockRejectedValueOnce(new Error("storage unavailable"));
+      throw failure;
+    });
+    await expect(acceptProposal(world.ctx, proposal.id)).rejects.toBe(failure);
+    expect(lookup.mock.calls).toEqual([["proposal", proposal.id]]);
+    expect(room).toHaveBeenCalledTimes(1);
+    expect(hold).toHaveBeenCalledTimes(1);
+    expect(await store.get("proposal", proposal.id)).toEqual(proposal);
+    expect(await store.list("session")).toEqual([]);
+    expect(await store.list("payment")).toEqual([]);
+  });
 
   it("returns a single booking when both devices accept the same offer concurrently", async () => {
     const { world, store, proposal, other } = await fixture();

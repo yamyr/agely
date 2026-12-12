@@ -20,6 +20,7 @@ import { makeRemoteStore } from "./store";
 describe("cross-device live marketplace booking flow", () => {
   it.each([
     "normal", "room retry", "lost lift", "lost release", "withdraw during hold", "cancel during hold",
+    "accepted before calendar", "lost acceptance",
   ])("runs the marketplace across devices (%s)", async (scenario) => {
     const failFirstRoom = scenario === "room retry";
     const commands: string[] = [];
@@ -66,14 +67,27 @@ describe("cross-device live marketplace booking flow", () => {
     });
 
     let beforeHoldReply: (() => Promise<void>) | undefined;
+    let beforeCalendar: (() => Promise<void>) | undefined;
+    let holds = 0;
+    let batches = 0;
     const makeDeviceContext = (): Context => {
       const client = createApiClient({
         baseUrl: "https://api.example",
         kv: memory(),
         fetchImpl: async (input, init) => {
           const request = input instanceof Request ? input : new Request(String(input), init);
-          const response = await handler(request);
           const path = new URL(request.url).pathname;
+          if (path === "/api/store/session" && beforeCalendar) {
+            const interleave = beforeCalendar;
+            beforeCalendar = undefined;
+            await interleave();
+          }
+          const response = await handler(request);
+          if (path === "/api/payments/hold") holds++;
+          if (path === "/api/store/transaction" && holds > 0) {
+            batches++;
+            if (scenario === "lost acceptance" && batches === 1 && response.ok) throw new Error("lost acceptance reply");
+          }
           if (path === "/api/payments/hold" && beforeHoldReply) {
             // The Worker saved this hold. Delay only the first reply while the other device acts.
             const interleave = beforeHoldReply;
@@ -158,8 +172,16 @@ describe("cross-device live marketplace booking flow", () => {
       ).bind(accountId, `cus_${name}`, `pm_${name}`, new Date(time).toISOString()).run();
     }
 
+    const { id, expertId } = sent.value;
+    const otherRuthDevice = async () => {
+      const other = makeDeviceContext();
+      await other.ports.auth.requestCode("ruth@example.com");
+      const signedIn = await signIn(other, "ruth@example.com", codes.get("ruth@example.com") ?? "");
+      expect(signedIn).toMatchObject({ ok: true, value: { id: expertId } });
+      return other;
+    };
+
     if (scenario === "withdraw during hold" || scenario === "cancel during hold") {
-      const { id, expertId } = sent.value;
       const withdrawing = scenario === "withdraw during hold";
       let winnerId: string | undefined;
       beforeHoldReply = async () => {
@@ -167,10 +189,7 @@ describe("cross-device live marketplace booking flow", () => {
           expect(await withdrawProposal(samCtx, id)).toMatchObject({ ok: true, value: { state: "withdrawn" } });
           return;
         }
-        const other = makeDeviceContext();
-        await other.ports.auth.requestCode("ruth@example.com");
-        const signedIn = await signIn(other, "ruth@example.com", codes.get("ruth@example.com") ?? "");
-        expect(signedIn).toMatchObject({ ok: true, value: { id: expertId } });
+        const other = await otherRuthDevice();
         const winner = await acceptProposal(other, id);
         if (!winner.ok) throw new Error(winner.error);
         winnerId = winner.value.session.id;
@@ -205,8 +224,21 @@ describe("cross-device live marketplace booking flow", () => {
       expect(stripeOps).toEqual([]);
       expect(await mySessions(samCtx)).toEqual({ ok: true, value: [] });
     }
-    const accepted = await acceptProposal(ruthCtx, sent.value.id);
+    let winner: Awaited<ReturnType<typeof acceptProposal>> | undefined;
+    const racing = scenario === "accepted before calendar";
+    const device = racing ? await otherRuthDevice() : ruthCtx;
+    if (racing) {
+      // This device has read the waiting offer. Ruth's first device books it before the calendar read.
+      beforeCalendar = async () => { winner = await acceptProposal(ruthCtx, id); };
+    }
+    const accepted = await acceptProposal(device, id);
+    if (racing) expect(accepted).toEqual(winner);
     if (!accepted.ok) throw new Error(accepted.error);
+    if (racing || scenario === "lost acceptance") {
+      expect({ holds, batches, commands }).toEqual({ holds: 1, batches: 1, commands: [] });
+      expect(await samCtx.ports.store.list("session", { proposalId: id })).toEqual([accepted.value.session]);
+      expect(await samCtx.ports.store.get("payment", id)).toEqual(accepted.value.payment);
+    }
     expect(accepted.value.payment).toMatchObject({ amountCents: 15_000, feeCents: 1_500, owedCents: 13_500, state: "held", standIn: false });
     expect(accepted.value.session.meeting.url).toMatch(/^https:\/\/meet\.jit\.si\/agely-/);
     expect(accepted.value.session.meeting.standIn).toBe(false);

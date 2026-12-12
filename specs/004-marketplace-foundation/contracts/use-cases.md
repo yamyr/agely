@@ -32,8 +32,12 @@ called only from a button the person pressed; no agent output and no effect call
 
 - An account id that is not signed in gets `not-signed-in`. An account acting on something that
   is not theirs gets `not-yours`, and learns nothing about the thing (not even that it exists).
-- `acceptProposal` called twice produces one session and one payment. If another device
-  accepts first, the caller receives the saved booking, including any later cancellation.
+- `acceptProposal` called twice produces one session and one payment. Before reporting
+  a failure, check whether this offer was accepted while the caller was checking prices,
+  reading the calendar, preparing a room or waiting for a hold or save reply.
+  Return the saved booking only for the original terms and a single matching session
+  and payment. If the payment shows a cancellation or release between reads, confirm
+  that change on the same session. A payment alone cannot establish a booking.
   A late reply cannot undo a withdrawal, decline or loss of the slot. A payment hold may
   still exist if the booking failed. Never infer from an interrupted reply that a hold
   can be reversed. A verified existing booking may still depend on it.

@@ -413,6 +413,36 @@ async function booked(page: Page): Promise<string> {
   return page.url();
 }
 
+test("a lost acceptance reply still opens the saved confirmation on the first try", async ({ page }) => {
+  await propose(page);
+  await productSignOut(page);
+  await productSignIn(page, "seed-ruth@example.com");
+  await page.getByRole("link", { name: "Open my inbox" }).press("Enter");
+  // Lose only the acknowledgement. The complete document is already durable.
+  await page.evaluate(() => {
+    const save = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      save.call(this, key, value);
+      if (this !== localStorage || key !== "agely.product.v1") return;
+      const saved = JSON.parse(value) as { session: Record<string, Session> };
+      if (!Object.values(saved.session).some((session) => session.state === "confirmed")) return;
+      Storage.prototype.setItem = save;
+      sessionStorage.setItem("lostReply", "yes");
+      throw new Error("Lost acceptance reply");
+    };
+  });
+  await page.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("lostReply"))).toBe("yes");
+  await expect(page.getByRole("heading", { name: "Session confirmed" })).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const { session, payments, receipts } = await savedSettlement(page);
+  expect(await savedCount(page, "session")).toBe(1);
+  expect(page.url()).toContain(session.id);
+  expect(payments).toMatchObject([{ id: session.proposalId, sessionId: session.id, amountCents: 15_000, state: "held" }]);
+  expect(receipts).toEqual({ [session.proposalId]: { key: session.proposalId, amountCents: 15_000, state: "held", standIn: true } });
+  await productAudit(page, "session after a lost acceptance reply");
+});
+
 async function pausedAcceptance(page: Page) {
   await page.clock.setFixedTime(new Date("2026-11-16T13:00:00Z"));
   await propose(page);

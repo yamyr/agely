@@ -1,6 +1,6 @@
 import { contains, overlap } from "../../demo/domain/price";
 import type { PriceRange } from "../../demo/domain/types";
-import { matchesProposal, overlaps, sameProposalTerms, sessionConflict, storedTotalCents, verifiedInterval } from "../model/booking";
+import { matchesProposal, matchesSessionPayment, overlaps, sameProposalTerms, sessionConflict, storedTotalCents, verifiedInterval } from "../model/booking";
 import { verifiedMeetingUrl } from "../model/meeting";
 import { feeCents, owedCents, trySessionTotalCents } from "../model/money";
 import { type SessionInterval, compareStartTimes, sessionInterval, validSessionLength } from "../model/times";
@@ -169,13 +169,23 @@ type Acceptance = Result<{ session: Session; payment: Payment }, AcceptError>;
 
 // Only a waiting proposal can initiate a hold. A damaged booking needs reconciliation.
 async function savedAcceptance(ctx: Context, proposal: Proposal): Promise<Acceptance> {
-  const sessions = await ctx.ports.store.list("session", { proposalId: proposal.id });
+  const { store } = ctx.ports;
+  const sessions = await store.list("session", { proposalId: proposal.id });
   if (sessions.length !== 1) return refuse("payment-unverified");
-  const [session] = sessions;
+  let [session] = sessions;
   if (!matchesProposal(session, proposal)) return refuse("payment-unverified");
   if (!verifiedInterval(session, proposal)) return refuse("calendar-unverified");
-  const payment = await sessionPayment(ctx, session);
-  return payment === null ? refuse("payment-unverified") : ok({ session, payment });
+  const payment = await store.get("payment", proposal.id);
+  if (!payment || payment.sessionId !== session.id) return refuse("payment-unverified");
+  // A cancellation or release can commit between these two reads. Only follow
+  // the same booking, and require the stored session to confirm the change.
+  if (session.state === "confirmed" && (payment.state === "lifted" || payment.state === "released")) {
+    const current = await store.list("session", { proposalId: proposal.id });
+    if (current.length !== 1 || current[0].id !== session.id || !matchesProposal(current[0], proposal)) return refuse("payment-unverified");
+    if (!verifiedInterval(current[0], proposal)) return refuse("calendar-unverified");
+    session = current[0];
+  }
+  return matchesSessionPayment(session, payment) ? ok({ session, payment }) : refuse("payment-unverified");
 }
 
 /** Only a still-waiting, unchanged offer can proceed after a service call. */
@@ -200,11 +210,26 @@ async function accept(ctx: Context, id: string): Promise<Acceptance> {
   if (!found.ok) return found;
   const { proposal } = found.value;
   if (proposal.id !== id) return refuse("not-yours");
-  const { store } = ctx.ports;
-
   if (proposal.state === "accepted") return savedAcceptance(ctx, proposal);
   if (proposal.state !== "waiting") return refuse("not-waiting");
 
+  // Another device can finish while we read the calendar or wait for a service.
+  // Even our own commit may have succeeded before its reply was lost. Check the
+  // original offer once on failure, without repeating or reversing a hold.
+  let result: Acceptance;
+  try {
+    result = await acceptWaiting(ctx, proposal);
+  } catch (error) {
+    const decision = await competingDecision(ctx, proposal).catch(() => null);
+    if (decision) return decision;
+    throw error;
+  }
+  return result.ok ? result : await competingDecision(ctx, proposal) ?? result;
+}
+
+async function acceptWaiting(ctx: Context, proposal: Proposal): Promise<Acceptance> {
+  const { id } = proposal;
+  const { store } = ctx.ports;
   const brief = await store.get("brief", proposal.briefId);
   const shared = brief === null ? null : await sharedRange(ctx, proposal.expertId, brief.budget);
   const totalCents = storedTotalCents(proposal);
@@ -260,12 +285,11 @@ async function accept(ctx: Context, id: string): Promise<Acceptance> {
       return ok({ session, payment });
     });
   } catch (error) {
-    // Only a known rejected batch has a definite outcome. A lost reply is safe to retry
-    // using this same proposal key, and must never trigger a speculative hold reversal.
+    // Only translate conflicts from the store, never similarly named service errors.
     if (!(error instanceof Error)) throw error;
     const reason = error.message;
     if (reason !== "not-waiting" && reason !== "time-taken" && reason !== "time-in-past" && reason !== "calendar-unverified") throw error;
-    return await competingDecision(ctx, proposal) ?? refuse(reason);
+    return refuse(reason);
   }
 }
 
