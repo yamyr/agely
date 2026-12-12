@@ -28,7 +28,7 @@ const paymentState: Record<Session["state"], Payment["state"]> = {
 /** Keep a receipt tied to the same booking at every stage, including after a retry. */
 export function matchesSessionPayment(session: Session, payment: Payment): boolean {
   if (!session.id || payment.id !== session.proposalId || payment.sessionId !== session.id) return false;
-  if (!payment.state || payment.state !== paymentState[session.state] || typeof payment.standIn !== "boolean") return false;
+  if (typeof session.state !== "string" || !payment.state || payment.state !== paymentState[session.state] || typeof payment.standIn !== "boolean") return false;
   const amount = payment.amountCents;
   if (!Number.isSafeInteger(amount) || amount <= 0 || amount !== session.totalCents) return false;
   return payment.feeCents === feeCents(amount) && payment.owedCents === amount - payment.feeCents;

@@ -22,6 +22,7 @@ called only from a button the person pressed; no agent output and no effect call
 | `withdrawProposal(id)` *explicit* | the buyer | `waiting → withdrawn` | not waiting |
 | `acceptProposal(id)` *explicit* | the proposal's expert | Prepares and checks the meeting link, rechecks the proposal and start time, then requests the hold. After a verified hold, one transaction saves the booking and marks overlapping waiting proposals `unavailable` | changed proposal, invalid price or time, unavailable room, failed hold |
 | `declineProposal(id)` *explicit* | the proposal's expert | `waiting → declined` | not waiting |
+| `mySession(id)` | its buyer or its expert | Shows the booking and repairs an interrupted save from a matching receipt | booking unavailable |
 | `cancelSession(id)` *explicit* | its buyer or its expert | `confirmed → cancelled`, lifts the hold | already started |
 | `markSessionHeld(id)` *explicit* | its expert | `confirmed → held`, releases the payment | before the session's end |
 | `listMySessions()`, `earnings()` | the account | Only sessions and payments the account is part of | |
@@ -32,6 +33,11 @@ called only from a button the person pressed; no agent output and no effect call
 - An account id that is not signed in gets `not-signed-in`. An account acting on something that
   is not theirs gets `not-yours`, and learns nothing about the thing (not even that it exists).
 - `acceptProposal` called twice produces one session and one payment.
+- Opening a confirmed session or retrying a decision checks the payment ledger. If an earlier
+  cancellation or release succeeded, save the session and payment together without repeating
+  the command. A new cancellation still requires a time before the start. A new release still
+  requires the expert and a time at or after the end. If the receipt is unavailable, the
+  booking stays readable and neither action can start. Lists and earnings use the saved state.
 - No use case that changes `published`, `priceConfirmed`, `confirmed`, a proposal's state or a
   session's state is reachable from `AgentPort` output without a person's action.
 - Errors are values with a code; the sentence shown to the person comes from `copy.ts`.

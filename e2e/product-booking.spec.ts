@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
+import type { Payment, Session } from "../src/product/model/types";
+import type { PaymentRecord } from "../src/product/ports";
 import { buyerMatchedWithRuth, paymentCount, productAudit, productSignIn, productSignOut, seedExperts } from "./productHelpers";
 
 // Spec 004, story 3: a session is booked and the payment is held.
@@ -24,15 +26,15 @@ test.beforeEach(async ({ page }) => {
 
 // Keep the real booking/store path, but hold its next write at the adapter boundary.
 // This makes fast-click and retry regressions deterministic without shipping a test hook.
-async function holdFirstWrite(page: Page, kind: "proposal" | "session"): Promise<() => void> {
+async function holdFirstWrite(page: Page, kind: "proposal" | "session", stillOffline = () => false): Promise<() => void> {
   let release = () => {};
   const held = new Promise<void>((resolve) => { release = resolve; });
   let first = true;
   await page.exposeFunction("interruptFirstWrite", async () => {
-    if (!first) return;
+    if (!first && !stillOffline()) return;
     first = false;
     await held;
-    throw new Error("The test interrupted the first write");
+    throw new Error("The test interrupted a write");
   });
   await page.route("**/src/product/standins/store.ts", async (route) => {
     const response = await route.fetch();
@@ -532,21 +534,107 @@ test("an unreadable session date preserves released earnings and the completed b
   await expect(page.getByText(/Ruth Adeyemi is owed .*135/)).toBeVisible();
 });
 
+// Record both directions across reloads. An idempotent stand-in would hide duplicate requests.
+async function observeSettlements(page: Page): Promise<string[]> {
+  const calls: string[] = [];
+  await page.exposeFunction("recordSettlement", (name: string) => { calls.push(name); });
+  await page.route("**/src/product/standins/payments.ts", async (route) => {
+    const response = await route.fetch();
+    let source = await response.text();
+    for (const action of ["lift", "release"]) {
+      const method = `async ${action}(key) {`;
+      expect(source).toContain(method);
+      source = source.replace(method, `${method}\nawait window.recordSettlement("${action}");`);
+    }
+    await route.fulfill({ response, body: source });
+  });
+  return calls;
+}
+
+async function savedSettlement(page: Page) {
+  return page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("agely.product.v1")!) as { session: Record<string, Session>; payment: Record<string, Payment> };
+    const receipts = JSON.parse(localStorage.getItem("agely.product.payments.v1")!) as Record<string, PaymentRecord>;
+    return { session: Object.values(saved.session)[0], payments: Object.values(saved.payment), receipts };
+  });
+}
+
+async function interruptedCancellation(page: Page, stillOffline?: () => boolean) {
+  await page.clock.setFixedTime(new Date("2026-11-16T13:00:00Z"));
+  await booked(page);
+  const calls = await observeSettlements(page);
+  const interrupt = await holdFirstWrite(page, "session", stillOffline);
+  interrupt();
+  await page.getByRole("button", { name: "Cancel this session" }).press("Enter");
+  const confirm = page.getByRole("button", { name: "Yes, cancel it" });
+  await confirm.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("Your changes could not be saved. Please try again.");
+  const { session, payments, receipts } = await savedSettlement(page);
+  expect(session.state).toBe("confirmed");
+  expect(payments).toMatchObject([{ id: session.proposalId, sessionId: session.id, amountCents: 15_000, state: "held" }]);
+  expect(receipts).toEqual({ [session.proposalId]: { key: session.proposalId, amountCents: 15_000, state: "lifted", standIn: true } });
+  expect(calls).toEqual(["lift"]);
+  return { session, payments, receipts, calls, confirm };
+}
+
+test("a failed session repair can be retried from the keyboard without lifting twice", async ({ page }) => {
+  // Keep storage unavailable throughout opening the detail, including any repeated React effects.
+  let offline = true;
+  const { session, payments, receipts, calls } = await interruptedCancellation(page, () => offline);
+  await page.clock.setFixedTime(new Date(session.endsAt));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Session", exact: true })).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveText("Your changes could not be saved. Please try again.");
+  await expect(page.getByRole("button", { name: /Cancel this session|The session took place/ })).toHaveCount(0);
+  expect(await savedSettlement(page)).toEqual({ session, payments, receipts });
+  await productAudit(page, "retry interrupted session repair");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeFocused();
+  offline = false;
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Session cancelled" })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("The hold on $150 was lifted. Nothing was charged.")).toBeVisible();
+  expect(await savedSettlement(page)).toEqual({
+    session: { ...session, state: "cancelled" },
+    payments: [{ ...payments[0], state: "lifted" }],
+    receipts,
+  });
+  expect(calls).toEqual(["lift"]);
+});
+
+for (const recovery of ["keyboard retry at the start", "reload after the end"] as const) {
+  test(`a completed lift survives a failed save and ${recovery}`, async ({ page }) => {
+    const { session, payments, receipts, calls, confirm } = await interruptedCancellation(page);
+    if (recovery === "keyboard retry at the start") {
+      await page.clock.setFixedTime(new Date(session.startsAt));
+      await confirm.press("Enter");
+    } else {
+      await page.clock.setFixedTime(new Date(Date.parse(session.endsAt) + 1));
+      await page.reload();
+    }
+    await expect(page.getByRole("heading", { name: "Session cancelled" })).toBeVisible();
+    await expect(page.getByText("The hold on $150 was lifted. Nothing was charged.")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Cancel this session|The session took place/ })).toHaveCount(0);
+    expect(await savedSettlement(page)).toEqual({
+      session: { ...session, state: "cancelled" },
+      payments: [{ ...payments[0], state: "lifted" }],
+      receipts,
+    });
+    await page.getByRole("link", { name: "Earnings", exact: true }).press("Enter");
+    await expect(page.getByText("Nothing has been released to you yet.")).toBeVisible();
+    await expect(page.getByText(/is held for sessions/)).toHaveCount(0);
+    expect(calls).toEqual(["lift"]);
+  });
+}
+
 for (const action of ["cancel", "mark held"] as const) {
   test(`session ${action} settles once while pending and allows keyboard retry after a failed save`, async ({ page }) => {
     await booked(page);
     const cancelling = action === "cancel";
     if (!cancelling) await page.clock.setFixedTime(new Date(Date.now() + 5 * 86_400_000));
-    // Count calls as well as stored payments. An idempotent stand-in would hide a duplicate request.
-    let calls = 0;
-    await page.exposeFunction("recordSettlement", () => { calls += 1; });
-    await page.route("**/src/product/standins/payments.ts", async (route) => {
-      const response = await route.fetch();
-      const source = await response.text();
-      const method = `async ${cancelling ? "lift" : "release"}(key) {`;
-      expect(source).toContain(method);
-      await route.fulfill({ response, body: source.replace(method, `${method}\nawait window.recordSettlement();`) });
-    });
+    const calls = await observeSettlements(page);
     const release = await holdFirstWrite(page, "session");
     if (cancelling) await page.getByRole("button", { name: "Cancel this session" }).click();
     const button = page.getByRole("button", { name: cancelling ? "Yes, cancel it" : "The session took place" });
@@ -560,7 +648,7 @@ for (const action of ["cancel", "mark held"] as const) {
       element.parentElement?.querySelector<HTMLButtonElement>("button.secondary")?.click();
     });
     try {
-      await expect.poll(() => calls).toBe(1);
+      await expect.poll(() => calls).toEqual([cancelling ? "lift" : "release"]);
       await expect(button).toHaveAttribute("aria-disabled", "true");
       await expect(button).toHaveAttribute("aria-busy", "true");
       if (cancelling) await expect(page.getByRole("button", { name: "Keep the session" })).toHaveAttribute("aria-disabled", "true");
@@ -573,12 +661,13 @@ for (const action of ["cancel", "mark held"] as const) {
     await expect(button).toBeFocused();
     await expect(button).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
-    expect(calls).toBe(1);
+    expect(calls).toHaveLength(1);
     await productAudit(page, `session ${action} retry`);
     await button.press("Enter");
     await expect(page.getByRole("heading", { name: cancelling ? "Session cancelled" : "Session held" })).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
-    expect(calls).toBe(2);
+    // The first request succeeded. Only its local commit needs retrying.
+    expect(calls).toEqual([cancelling ? "lift" : "release"]);
     expect(await paymentCount(page)).toBe(1);
     expect(errors).toEqual([]);
   });

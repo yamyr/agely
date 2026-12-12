@@ -11,7 +11,7 @@ import { setName } from "./account";
 import { myBrief } from "./brief";
 import { type AccessError, type Context, actingAccount, owned } from "./context";
 import { isMatchable, myMatch, selectedCandidate } from "./match";
-import { matchesReceipt, sessionPayment } from "./payment";
+import { matchesReceipt, reconcileSettlement, sessionPayment } from "./payment";
 
 // One marketplace runtime shares one StorePort. This queue protects booking reads and writes
 // within that runtime; real adapters must enforce these invariants across clients themselves.
@@ -289,7 +289,7 @@ export async function sessionView(ctx: Context, session: Session): Promise<Sessi
 }
 
 /** A session belongs to both participants. Only its expert can confirm completion (FR-004, FR-018). */
-export async function mySession(ctx: Context, id: string, access: "participant" | "expert" = "participant"): Promise<Result<SessionView, AccessError>> {
+export async function ownedSession(ctx: Context, id: string, access: "participant" | "expert" = "participant"): Promise<Result<SessionView, AccessError>> {
   const acting = await actingAccount(ctx);
   if (!acting.ok) return acting;
   const mine = owned(await ctx.ports.store.get("session", id), acting.value, (s) => access === "expert" ? [s.expertId] : [s.buyerId, s.expertId]);
@@ -297,6 +297,15 @@ export async function mySession(ctx: Context, id: string, access: "participant" 
   if (mine.value.id !== id) return refuse("not-yours");
   const view = await sessionView(ctx, mine.value);
   return view === null ? refuse("not-yours") : ok(view);
+}
+
+/** Repair an interrupted save on detail open. Lists stay local, and a missing receipt does not hide a booking. */
+export async function mySession(ctx: Context, id: string, access: "participant" | "expert" = "participant"): Promise<Result<SessionView, AccessError>> {
+  const found = await ownedSession(ctx, id, access);
+  if (!found.ok) return found;
+  const checked = await reconcileSettlement(ctx, found.value);
+  if (checked.ok) return checked;
+  return checked.error === "changed" ? refuse("not-yours") : found;
 }
 
 export async function mySessions(ctx: Context): Promise<Result<SessionView[], "not-signed-in">> {

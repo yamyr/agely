@@ -1,10 +1,10 @@
 import { canSettleAt, matchesProposal, matchesSessionPayment, storedTotalCents, verifiedInterval } from "../../src/product/model/booking";
 import { sessionInterval } from "../../src/product/model/interval";
 import type { Proposal } from "../../src/product/model/types";
-import type { HoldResult, SettleResult } from "../../src/product/ports";
+import type { HoldResult, PaymentRecord, SettleResult } from "../../src/product/ports";
 import type { WorkerEnv } from "./env";
 import { getEntity, getSettlementBooking } from "./store";
-import { holdPayment, settlePayment } from "./stripe";
+import { holdPayment, readStoredReceipt, settlePayment } from "./stripe";
 
 function hasPaymentParties(proposal: Proposal): boolean {
   return typeof proposal.buyerId === "string" && proposal.buyerId.trim().length > 0
@@ -37,22 +37,39 @@ export async function holdForProposal(env: WorkerEnv, actorId: string, key: unkn
   return holdPayment(env, proposal.id, amountCents, proposal.buyerId, newHold);
 }
 
+async function settlementTerms(env: WorkerEnv, actorId: string, key: unknown) {
+  if (typeof key !== "string" || !key.trim()) return null;
+  const booking = await getSettlementBooking(env, key, actorId);
+  if (!booking) return null;
+  const { proposal, session, payment } = booking;
+  if (!hasPaymentParties(proposal) || !matchesProposal(session, proposal)) return null;
+  if (!matchesSessionPayment(session, payment) || payment.standIn) return null;
+  const interval = verifiedInterval(session, proposal);
+  return interval ? { proposal, session, payment, interval } : null;
+}
+
+export async function receiptForProposal(env: WorkerEnv, actorId: string, key: unknown): Promise<PaymentRecord | null> {
+  const terms = await settlementTerms(env, actorId, key);
+  if (!terms) return null;
+  const { proposal, payment } = terms;
+  const receipt = await readStoredReceipt(env, proposal.id, payment.amountCents, proposal.buyerId);
+  // The ledger can be ahead of an interrupted booking save, but cannot undo a saved decision.
+  if (!receipt.ok || (payment.state !== "held" && payment.state !== receipt.payment.state)) return null;
+  return receipt.payment;
+}
+
 export async function settleForProposal(
   env: WorkerEnv, actorId: string, key: unknown, target: "released" | "lifted",
 ): Promise<SettleResult> {
   const refused = { ok: false, error: "not-held" } as const;
-  if (typeof key !== "string" || !key.trim()) return refused;
-  const booking = await getSettlementBooking(env, key, actorId);
-  if (!booking) return refused;
-  const { proposal, session, payment } = booking;
+  const terms = await settlementTerms(env, actorId, key);
+  if (!terms) return refused;
+  const { proposal, session, payment, interval } = terms;
   if (target === "released" && proposal.expertId !== actorId) return refused;
-  if (!hasPaymentParties(proposal) || !matchesProposal(session, proposal)) return refused;
-  if (!matchesSessionPayment(session, payment) || payment.standIn) return refused;
-  const interval = verifiedInterval(session, proposal);
-  if (!interval || (payment.state !== "held" && payment.state !== target)) return refused;
+  if (payment.state !== "held" && payment.state !== target) return refused;
 
   // A matching terminal receipt may be replayed even if the client lost the save or the deadline passed.
-  return settlePayment(env, key, target, {
+  return settlePayment(env, proposal.id, target, {
     buyerId: proposal.buyerId,
     amountCents: payment.amountCents,
     canStart: () => session.state === "confirmed" && canSettleAt(target, interval, env.now?.() ?? Date.now()),

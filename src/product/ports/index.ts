@@ -127,6 +127,8 @@ export type SettleResult = { readonly ok: true; readonly payment: PaymentRecord 
 export interface PaymentsPort {
   /** Idempotent by key: the same key and amount returns the existing hold (FR-016). */
   hold(key: string, amountCents: number): Promise<HoldResult>;
+  /** Read an existing payment record without changing its settlement state. */
+  readReceipt(key: string): Promise<PaymentRecord | null>;
   release(key: string): Promise<SettleResult>;
   lift(key: string): Promise<SettleResult>;
   readonly status: ServiceStatus;

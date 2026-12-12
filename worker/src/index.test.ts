@@ -183,7 +183,11 @@ describe("Agely marketplace Worker", () => {
       expect(response.status).toBe(200);
       return response.json();
     };
-    return { app, auth, db, hold, proposal, released, settle, stripeCalls };
+    const receipt = (token: string, body = JSON.stringify({ key: proposal.id })) =>
+      app(new Request("https://api.example/api/payments/receipt", {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body,
+      }));
+    return { app, auth, buyer, db, hold, proposal, receipt, released, settle, signIn, stripeCalls };
   }
 
   it.each([
@@ -213,7 +217,8 @@ describe("Agely marketplace Worker", () => {
   });
 
   async function bookedPayment() {
-    const { hold, db, proposal, settle, stripeCalls } = await paymentFixture();
+    const fixture = await paymentFixture();
+    const { hold, db, proposal } = fixture;
     expect(await (await hold(proposal.id, 15_000)).json()).toMatchObject({ ok: true });
     const session: Session = {
       id: "session-1", proposalId: proposal.id, buyerId: proposal.buyerId, expertId: proposal.expertId,
@@ -228,10 +233,39 @@ describe("Agely marketplace Worker", () => {
         feeCents: 1_500, owedCents: 13_500, state: "held", standIn: false,
       } },
     ], proposal.expertId, true)).toEqual({ ok: true });
-    return { settle, stripeCalls, start: Date.parse(session.startsAt), end: Date.parse(session.endsAt) };
+    return { ...fixture, start: Date.parse(session.startsAt), end: Date.parse(session.endsAt) };
   }
 
   const refused = { ok: false, error: "not-held" };
+
+  it("shows only the stored receipt to both participants, including a cancellation before the booking save", async () => {
+    const { receipt, settle, auth, buyer, start, stripeCalls } = await bookedPayment();
+    const expected = { key: "prop-1", amountCents: 15_000, standIn: false };
+    for (const actor of [buyer, auth]) {
+      const response = await receipt(actor.token);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ payment: { ...expected, state: "held" } });
+    }
+    expect(stripeCalls).toHaveLength(1);
+    expect(await settle("lift", "buyer", start - 1)).toMatchObject({ ok: true });
+    for (const actor of [buyer, auth]) {
+      expect(await (await receipt(actor.token)).json()).toEqual({ payment: { ...expected, state: "lifted" } });
+    }
+    expect(stripeCalls).toHaveLength(2);
+  });
+
+  it("returns no receipt to an outsider or for an invalid request", async () => {
+    const { auth, receipt, signIn, stripeCalls } = await bookedPayment();
+    expect((await receipt("")).status).toBe(401);
+    const outsider = await signIn("other@example.com");
+    expect(await (await receipt(outsider.token)).json()).toEqual({ payment: null });
+    for (const body of ["{", "null", "{}", '{"key":42}', '{"key":[]}', '{"key":" "}', '{"key":"missing"}']) {
+      const response = await receipt(auth.token, body);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ payment: null });
+    }
+    expect(stripeCalls).toHaveLength(1);
+  });
 
   it.each(["release", "lift"] as const)("refuses %s on a hold without a booking", async (action) => {
     const { hold, proposal, settle, stripeCalls } = await paymentFixture();

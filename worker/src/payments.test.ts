@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Payment, Proposal, Session } from "../../src/product/model/types";
 import type { WorkerEnv } from "./env";
-import { holdForProposal, settleForProposal } from "./payments";
+import { holdForProposal, receiptForProposal, settleForProposal } from "./payments";
 import { applyStoreOps, type StoreOp } from "./store";
 import { makeMemoryD1 } from "./testing/memoryD1";
 
@@ -22,7 +22,7 @@ const start = Date.parse(session.startsAt);
 const end = Date.parse(session.endsAt);
 const refused = { ok: false, error: "not-held" };
 
-async function fixture() {
+async function fixture(withHold = true) {
   let now = start - 1;
   let calls = 0;
   const intent = {
@@ -51,21 +51,84 @@ async function fixture() {
   await env.DB.prepare(
     "INSERT OR REPLACE INTO buyer_payment_methods (account_id, stripe_customer_id, stripe_payment_method_id, updated_at) VALUES (?, ?, ?, ?)",
   ).bind(proposal.buyerId, intent.customer, intent.payment_method, new Date(now).toISOString()).run();
-  expect(await holdForProposal(env, proposal.expertId, proposal.id, intent.amount)).toMatchObject({ ok: true });
+  if (withHold) expect(await holdForProposal(env, proposal.expertId, proposal.id, intent.amount)).toMatchObject({ ok: true });
 
   const book = (s: Session = session, p: Payment = payment) => save(
     { op: "put", kind: "proposal", entity: proposal },
     { op: "put", kind: "session", entity: s },
     { op: "put", kind: "payment", entity: p },
   );
+  const readOnly: WorkerEnv = {
+    ...env,
+    DB: {
+      prepare(query) {
+        if (!query.trimStart().startsWith("SELECT")) throw new Error("Receipt lookup attempted a write");
+        return env.DB.prepare(query);
+      },
+      batch() { throw new Error("Receipt lookup attempted a batch"); },
+    },
+    fetchImpl: async () => { calls++; throw new Error("Receipt lookup contacted the provider"); },
+  };
   return {
-    book, save, calls: () => calls,
+    book, save, calls: () => calls, db: env.DB,
+    receipt: () => receiptForProposal(readOnly, proposal.buyerId, proposal.id),
     settle(target: "released" | "lifted", at: number) {
       now = at;
       return settleForProposal(env, proposal.expertId, proposal.id, target);
     },
   };
 }
+
+describe("Worker receipt lookup", () => {
+  it.each(["released", "lifted"] as const)("reads a %s receipt only for compatible bookings", async (target) => {
+    const { book, settle, receipt, calls } = await fixture();
+    await book();
+    expect(await settle(target, target === "released" ? end : start - 1)).toMatchObject({ ok: true });
+    const record = { key: proposal.id, amountCents: payment.amountCents, state: target, standIn: false };
+    expect(await receipt()).toEqual(record);
+    await book({ ...session, state: target === "released" ? "held" : "cancelled" }, { ...payment, state: target });
+    expect(await receipt()).toEqual(record);
+    await book({ ...session, state: target === "released" ? "cancelled" : "held" },
+      { ...payment, state: target === "released" ? "lifted" : "released" });
+    expect(await receipt()).toBeNull();
+    expect(calls()).toBe(1);
+  });
+
+  it.each([
+    { buyer: "different" }, { amount: 1 }, { id: " " }, { state: "processing" },
+  ])("hides missing or mismatched ledger data (%j)", async (override) => {
+    const { book, receipt, db, calls } = await fixture(false);
+    await book();
+    expect(await receipt()).toBeNull();
+    const row = { buyer: proposal.buyerId, amount: payment.amountCents, id: "pi_booking", state: "held", ...override };
+    await db.prepare(
+      "INSERT INTO payment_intents (key, stripe_intent_id, amount_cents, state, buyer_id, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING",
+    ).bind(proposal.id, row.id, row.amount, row.state, row.buyer, session.startsAt).run();
+    expect(await receipt()).toBeNull();
+    expect(calls()).toBe(0);
+  });
+
+  it("does not treat a damaged session state as a confirmed booking", async () => {
+    const { book, receipt, calls } = await fixture();
+    await book({ ...session, state: ["confirmed"] as unknown as Session["state"] });
+    expect(await receipt()).toBeNull();
+    expect(calls()).toBe(0);
+  });
+
+  it("rejects missing, unaccepted, inconsistent and simulated booking data", async () => {
+    const { book, save, receipt, calls } = await fixture();
+    expect(await receipt()).toBeNull();
+    await save({ op: "put", kind: "session", entity: session }, { op: "put", kind: "payment", entity: payment });
+    expect(await receipt()).toBeNull();
+    await book({ ...session, endsAt: "2027-01-10T11:00:00Z" });
+    expect(await receipt()).toBeNull();
+    await book(session, { ...payment, standIn: true });
+    expect(await receipt()).toBeNull();
+    await book({ ...session, state: "cancelled" }, { ...payment, state: "lifted" });
+    expect(await receipt()).toBeNull();
+    expect(calls()).toBe(0);
+  });
+});
 
 describe("Worker settlement for a saved booking", () => {
   it.each([

@@ -3,7 +3,7 @@ import { tryOutClock } from "../standins/clock";
 import { memory } from "../standins/kv";
 import { PAYMENTS_KEY } from "../standins/payments";
 import { chooseRole, signOut } from "./account";
-import { acceptProposal, mySession, sendProposal } from "./booking";
+import { acceptProposal, mySession, mySessions, sendProposal } from "./booking";
 import { confirmBrief, draftBriefFromConversation } from "./brief";
 import { runMatch } from "./match";
 import { cancelSession, markSessionHeld, myEarnings } from "./session";
@@ -118,6 +118,81 @@ describe("cancelling a session", () => {
     const second = await booked(world, "ana@example.com");
     expect(second).not.toBe(first);
   });
+
+  it("can finish saving an earlier lift at the start, without starting another one", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { payments, store } = world.ctx.ports;
+    const lift = vi.spyOn(payments, "lift");
+    vi.spyOn(store, "transaction").mockRejectedValueOnce(new Error("save failed"));
+    await expect(cancelSession(world.ctx, id)).rejects.toThrow("save failed");
+    world.advance(DAY);
+    expect(await cancelSession(world.ctx, id)).toMatchObject({ ok: true, value: { phase: "cancelled" } });
+    expect(lift).toHaveBeenCalledTimes(1);
+    expect(await myEarnings(world.ctx)).toMatchObject({ value: { pendingCents: 0, paidCents: 0 } });
+  });
+
+  it("keeps the cutoff message when a missing receipt cannot establish an earlier decision", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { payments } = world.ctx.ports;
+    const lift = vi.spyOn(payments, "lift");
+    world.kv.removeItem(PAYMENTS_KEY);
+    expect(await cancelSession(world.ctx, id)).toEqual({ ok: false, error: "not-confirmed" });
+    world.advance(DAY);
+    expect(await cancelSession(world.ctx, id)).toEqual({ ok: false, error: "already-started" });
+    expect(lift).not.toHaveBeenCalled();
+  });
+
+  it("checks the cutoff again after waiting for the ledger", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { payments } = world.ctx.ports;
+    const read = payments.readReceipt.bind(payments);
+    vi.spyOn(payments, "readReceipt").mockImplementationOnce((key) => {
+      world.advance(DAY);
+      return read(key);
+    });
+    expect(await cancelSession(world.ctx, id)).toEqual({ ok: false, error: "already-started" });
+    expect(standInState(world)).toEqual(["held"]);
+  });
+
+  it("does not release a cancelled session while the booking still says confirmed", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { payments, store } = world.ctx.ports;
+    const [payment] = await store.list("payment");
+    await payments.lift(payment.id);
+    world.advance(DAY + 30);
+    const release = vi.spyOn(payments, "release");
+    expect(await markSessionHeld(world.ctx, id)).toEqual({ ok: false, error: "not-confirmed" });
+    expect(release).not.toHaveBeenCalled();
+    expect(await store.get("session", id)).toMatchObject({ state: "cancelled" });
+  });
+
+  it("ignores a premature release and leaves the booking untouched when the ledger is offline", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { payments, store } = world.ctx.ports;
+    const [payment] = await store.list("payment");
+    vi.spyOn(payments, "readReceipt")
+      .mockResolvedValueOnce({ key: payment.id, amountCents: payment.amountCents, state: "released", standIn: true })
+      .mockRejectedValue(new Error("offline"));
+    expect(await mySession(world.ctx, id)).toMatchObject({ value: { phase: "upcoming", payment } });
+    expect(await mySession(world.ctx, id)).toMatchObject({ value: { phase: "upcoming", payment } });
+    expect(await cancelSession(world.ctx, id)).toEqual({ ok: false, error: "not-confirmed" });
+    expect(await store.get("payment", payment.id)).toEqual(payment);
+    expect(standInState(world)).toEqual(["held"]);
+  });
+
+  it("rejects an array masquerading as a stored session state", async () => {
+    const world = testWorld();
+    const id = await booked(world);
+    const { store } = world.ctx.ports;
+    const [session] = await store.list("session");
+    await store.put("session", { ...session, state: JSON.parse('["confirmed"]') });
+    expect(await mySession(world.ctx, id)).toEqual({ ok: false, error: "not-yours" });
+  });
 });
 
 describe.each([
@@ -223,7 +298,8 @@ describe.each([
   });
 
   it("recovers when the provider succeeded but the local save failed", async () => {
-    const { world, store, session, payment, run } = await ready();
+    const { world, store, payments, session, payment, run } = await ready();
+    const request = vi.spyOn(payments, method);
     vi.spyOn(store, "transaction").mockRejectedValueOnce(new Error("save failed"));
     await expect(run()).rejects.toThrow("save failed");
     expect(standInState(world)).toEqual([target]);
@@ -231,6 +307,73 @@ describe.each([
     expect(await store.get("payment", payment.id)).toEqual(payment);
     expect(await run()).toMatchObject({ ok: true, value: { phase, payment: { state: target } } });
     expect(standInState(world)).toEqual([target]);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("repairs a lost reply for either participant on detail open, never on a list read", async () => {
+    const { world, store, payments, session, payment, run } = await ready();
+    const command = payments[method].bind(payments);
+    const request = vi.spyOn(payments, method).mockImplementationOnce(async (key) => {
+      await command(key);
+      throw new Error("lost reply");
+    });
+    await expect(run()).rejects.toThrow("lost reply");
+    world.advance(DAY + 30);
+    const read = vi.spyOn(payments, "readReceipt");
+    await myEarnings(world.ctx);
+    await mySessions(world.ctx);
+    await as(world, "walter@example.com");
+    expect(await mySession(world.ctx, session.id)).toEqual({ ok: false, error: "not-yours" });
+    await as(world, "sam@example.com");
+    expect(await markSessionHeld(world.ctx, session.id)).toEqual({ ok: false, error: "not-yours" });
+    expect(read).not.toHaveBeenCalled();
+    expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { phase, payment: { state: target } } });
+    expect(await store.get("session", session.id)).toEqual({ ...session, state: phase });
+    expect(await store.get("payment", payment.id)).toEqual({ ...payment, state: target });
+    await as(world, "ruth@example.com");
+    await mySession(world.ctx, session.id);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(await myEarnings(world.ctx)).toMatchObject({ value: { pendingCents: 0, paidCents: method === "release" ? 15_000 : 0 } });
+  });
+
+  it.each([null, { key: "wrong" }, { amountCents: 1 }, { standIn: false }, { state: "unknown" }])(
+    "keeps detail readable and refuses to settle with an unverified ledger (%j)", async (change) => {
+      const { world, store, payments, session, payment, run } = await ready();
+      const receipt = { key: payment.id, amountCents: payment.amountCents, state: target, standIn: true };
+      vi.spyOn(payments, "readReceipt").mockResolvedValue(change && { ...receipt, ...change } as typeof receipt);
+      const request = vi.spyOn(payments, method);
+      expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: true, value: { session, payment } });
+      expect(await run()).toMatchObject({ ok: false });
+      expect(request).not.toHaveBeenCalled();
+      expect(await store.get("payment", payment.id)).toEqual(payment);
+    },
+  );
+
+  it("does not restore a deleted payment after a slow receipt lookup", async () => {
+    const { world, store, payments, session, payment } = await ready();
+    await payments[method](payment.id);
+    const read = payments.readReceipt.bind(payments);
+    vi.spyOn(payments, "readReceipt").mockImplementationOnce(async (key) => {
+      await store.remove("payment", key);
+      return read(key);
+    });
+    expect(await mySession(world.ctx, session.id)).toMatchObject({ ok: false });
+    expect(await store.get("payment", payment.id)).toBeNull();
+    expect(await store.get("session", session.id)).toEqual(session);
+  });
+
+  it("leaves a changed booking alone when its requested settlement returns", async () => {
+    const { store, payments, session, payment, run } = await ready();
+    const command = payments[method].bind(payments);
+    const changed = { ...session, expertId: "replacement" };
+    vi.spyOn(payments, method).mockImplementationOnce(async (key) => {
+      await store.put("session", changed);
+      return command(key);
+    });
+    expect(await run()).toMatchObject({ ok: false });
+    expect(await store.get("session", session.id)).toEqual(changed);
+    expect(await store.get("payment", payment.id)).toEqual(payment);
   });
 });
 

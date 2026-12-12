@@ -1,29 +1,35 @@
 import { canSettleAt } from "../model/booking";
 import { compareStartTimes } from "../model/times";
-import type { Payment, Session } from "../model/types";
+import type { Payment } from "../model/types";
 import { type Result, ok, refuse } from "../model/types";
-import { type SessionView, mySession, sessionView } from "./booking";
+import { type SessionView, ownedSession, sessionView } from "./booking";
 import { type AccessError, type Context, actingAccount } from "./context";
-import { matchesReceipt } from "./payment";
+import { matchesReceipt, reconcileSettlement, saveSettlement } from "./payment";
 
-/** Persist the verified decision together. A retry can reuse the provider receipt after a failed save. */
-async function settle(ctx: Context, view: SessionView, state: "cancelled" | "held"): Promise<Result<SessionView, "not-confirmed">> {
-  const { payments, store } = ctx.ports;
-  const { payment } = view;
-  const usingStandIn = !payments.status.connected;
-  if (payment.standIn !== usingStandIn) return refuse("not-confirmed");
-  const target = state === "cancelled" ? "lifted" : "released";
+/** Recover a completed decision first. The deadline only governs starting a new command. */
+async function settle<E extends "already-started" | "not-finished">(
+  ctx: Context, view: SessionView, target: "lifted" | "released", timingError: E,
+): Promise<Result<SessionView, "not-confirmed" | E>> {
+  const { session, payment, interval } = view;
+  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
+  const checked = await reconcileSettlement(ctx, view);
+  if (checked.ok && checked.value.payment.state !== "held") {
+    return checked.value.payment.state === target ? checked : refuse("not-confirmed");
+  }
+  if (!checked.ok && checked.error === "changed") return refuse("not-confirmed");
+  // A missing ledger cannot prove a prior decision. Keep the deadline message once it passes.
+  const now = ctx.now().getTime();
+  if (!Number.isFinite(now)) return refuse("not-confirmed");
+  if (!canSettleAt(target, interval, now)) return refuse(timingError);
+  if (!checked.ok) return refuse("not-confirmed");
+
+  const { payments } = ctx.ports;
   const result = target === "lifted" ? await payments.lift(payment.id) : await payments.release(payment.id);
   if (!matchesReceipt(result, { key: payment.id, amountCents: payment.amountCents, state: target, standIn: payment.standIn })) {
     return refuse("not-confirmed");
   }
-  const session: Session = { ...view.session, state };
-  const settled: Payment = { ...payment, state: target };
-  await store.transaction(async (tx) => {
-    await tx.put("session", session);
-    await tx.put("payment", settled);
-  });
-  return ok({ ...view, session, payment: settled, phase: state });
+  const saved = await saveSettlement(ctx, view, target);
+  return saved ? ok(saved) : refuse("not-confirmed");
 }
 
 /**
@@ -31,14 +37,8 @@ async function settle(ctx: Context, view: SessionView, state: "cancelled" | "hel
  * not charged (FR-018). Afterwards the expert's time is free again.
  */
 export async function cancelSession(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "already-started">> {
-  const found = await mySession(ctx, id);
-  if (!found.ok) return found;
-  const { session, interval } = found.value;
-  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
-  const now = ctx.now().getTime();
-  if (!Number.isFinite(now)) return refuse("not-confirmed");
-  if (!canSettleAt("lifted", interval, now)) return refuse("already-started");
-  return settle(ctx, found.value, "cancelled");
+  const found = await ownedSession(ctx, id);
+  return found.ok ? settle(ctx, found.value, "lifted", "already-started") : found;
 }
 
 /**
@@ -46,15 +46,9 @@ export async function cancelSession(ctx: Context, id: string): Promise<Result<Se
  * expert is owed after Agely's fee is recorded (FR-018, FR-019). Saying it again changes nothing.
  */
 export async function markSessionHeld(ctx: Context, id: string): Promise<Result<SessionView, AccessError | "not-confirmed" | "not-finished">> {
-  const found = await mySession(ctx, id, "expert");
-  if (!found.ok) return found;
-  const { session, interval } = found.value;
-  if (session.state === "held") return found;
-  if (session.state !== "confirmed" || !interval) return refuse("not-confirmed");
-  const now = ctx.now().getTime();
-  if (!Number.isFinite(now)) return refuse("not-confirmed");
-  if (!canSettleAt("released", interval, now)) return refuse("not-finished");
-  return settle(ctx, found.value, "held");
+  const found = await ownedSession(ctx, id, "expert");
+  if (!found.ok || found.value.session.state === "held") return found;
+  return settle(ctx, found.value, "released", "not-finished");
 }
 
 export interface Earnings {

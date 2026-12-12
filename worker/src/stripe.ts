@@ -64,11 +64,16 @@ function storedIntent(env: WorkerEnv, key: string): Promise<StoredIntent | null>
 }
 
 function storedReceipt(row: StoredIntent, key: string, amountCents: number, buyerId: string): HoldResult {
-  if (row.buyer_id !== buyerId || !row.stripe_intent_id.trim()) return unavailable;
+  if (row.buyer_id !== buyerId || typeof row.stripe_intent_id !== "string" || !row.stripe_intent_id.trim()) return unavailable;
   if (row.amount_cents !== amountCents) return { ok: false, error: "amount-mismatch" };
   const state = row.state;
   if (state !== "held" && state !== "released" && state !== "lifted") return unavailable;
   return { ok: true, payment: { key, amountCents, state, standIn: false } };
+}
+
+export async function readStoredReceipt(env: WorkerEnv, key: string, amountCents: number, buyerId: string): Promise<HoldResult> {
+  const row = await storedIntent(env, key);
+  return row ? storedReceipt(row, key, amountCents, buyerId) : unavailable;
 }
 
 function matchesIntent(body: Record<string, unknown>, key: string, amountCents: number): boolean {
@@ -82,10 +87,7 @@ export async function holdPayment(
 ): Promise<HoldResult> {
   if (!Number.isSafeInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
   if (!key.trim() || !buyerId.trim()) return unavailable;
-  if (!allowCreate) {
-    const row = await storedIntent(env, key);
-    return row ? storedReceipt(row, key, amountCents, buyerId) : unavailable;
-  }
+  if (!allowCreate) return readStoredReceipt(env, key, amountCents, buyerId);
   const map = holdMapFor(env.DB);
   const pending = map.get(key);
   if (pending) {

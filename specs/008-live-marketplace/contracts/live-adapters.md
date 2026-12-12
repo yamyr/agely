@@ -29,6 +29,10 @@
     The Worker reads the buyer and saved method from storage. A new hold requires a waiting
     proposal with a valid future start. An accepted proposal can only return an existing receipt.
     Neither party can change the buyer, expert, brief, price, duration or start on a sent proposal.
+  - `POST /api/payments/receipt` `{ key }` → `{ payment: PaymentRecord | null }`. Either participant
+    can read a matching ledger receipt for the accepted booking. The Worker checks the booking
+    and buyer before returning the key, amount, state and payment mode. It makes no provider
+    call. Deploy this endpoint before a client that requires it for settlement.
   - `POST /api/payments/release` `{ key }` → `SettleResult` (calls Stripe `capture`)
   - `POST /api/payments/lift` `{ key }` → `SettleResult` (calls Stripe `cancel`)
   - To settle a hold, the Worker requires one confirmed session for the accepted proposal.

@@ -11,7 +11,7 @@ import { type ScreenProps, StandIn } from "./shared";
 /** Stories 3 and 4: one session, for its buyer and its expert only (FR-004, FR-017, FR-018). */
 export function SessionScreen({ ctx, account, params }: ScreenProps) {
   const { locale, t } = useI18n();
-  const [view, setView] = useState<SessionView | null | undefined>(undefined);
+  const [view, setView] = useState<SessionView | "failed" | null | undefined>(undefined);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<"cancel" | "mark-held" | "already-started" | null>(null);
   const submitting = useRef(false);
@@ -19,7 +19,12 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    void mySession(ctx, params.id ?? "").then((result) => setView(result.ok ? result.value : null));
+    let current = true;
+    void mySession(ctx, params.id ?? "").then(
+      (result) => { if (current) setView(result.ok ? result.value : null); },
+      () => { if (current) setView("failed"); },
+    );
+    return () => { current = false; };
   }, [ctx, params.id]);
 
   // Keep the feedback beside the focused retry button, including in a short window.
@@ -28,6 +33,15 @@ export function SessionScreen({ ctx, account, params }: ScreenProps) {
   }, [error]);
 
   if (view === undefined) return <p className="lead">{t("Opening your session…")}</p>;
+  if (view === "failed") {
+    return (
+      <div>
+        <h2 tabIndex={-1}>{t("Session")}</h2>
+        <p className="notice notice--error" role="alert">{t("Your changes could not be saved. Please try again.")}</p>
+        <button type="button" className="primary" onClick={() => window.location.reload()}>{t("Try again")}</button>
+      </div>
+    );
+  }
   if (view === null) {
     return (
       <div>

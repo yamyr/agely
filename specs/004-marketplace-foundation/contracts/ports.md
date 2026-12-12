@@ -94,6 +94,7 @@ Behaviour:
 ```ts
 interface PaymentsPort {
   hold(key: string, amountCents: number): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "declined" | "unavailable" | "amount-mismatch" | "invalid-amount" }>;
+  readReceipt(key: string): Promise<PaymentRecord | null>;
   release(key: string): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "not-held" }>;
   lift(key: string): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "not-held" }>;
   readonly status: ServiceStatus;
@@ -110,6 +111,8 @@ Behaviour:
 - A `PaymentRecord` is `{ key, amountCents, state, standIn }`. The fee and the amount owed are
   not the provider's business; they are computed in `src/product/model/money.ts` and stored on
   the `Payment` entity.
+- `readReceipt` returns a copy of the existing ledger record. Missing, invalid or inaccessible
+  receipts return `null`. A lookup never creates a hold or asks a provider to settle one.
 - `release` and `lift` succeed only from `held`, and each is safe to repeat.
 - A released payment cannot be lifted, and the reverse.
 - Amounts must be positive integers.

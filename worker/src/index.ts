@@ -6,7 +6,7 @@ import { draftBriefLive, draftProfileLive, suggestPriceLive } from "./agent";
 import type { WorkerEnv } from "./env";
 import { createMeetingRoom } from "./meetings";
 import { applyStoreOps, getEntity, isKind, listEntities, type StoreOp } from "./store";
-import { holdForProposal, settleForProposal } from "./payments";
+import { holdForProposal, receiptForProposal, settleForProposal } from "./payments";
 import { createSetupIntent, handleStripeWebhook } from "./stripe";
 
 export interface WorkerHandlerOptions {
@@ -170,6 +170,11 @@ export function createWorkerHandler(env: WorkerEnv, options: WorkerHandlerOption
         }
       }
 
+      if (request.method === "POST" && path === "/api/payments/receipt") {
+        const body = await request.json().catch(() => null) as { key?: unknown } | null;
+        const payment = await receiptForProposal(env, session.accountId, body?.key);
+        return jsonResponse(request, env, { payment });
+      }
       if (request.method === "POST" && path === "/api/payments/hold") {
         const body = await request.json() as { key?: unknown; amountCents?: unknown } | null;
         const result = await holdForProposal(env, session.accountId, body?.key, body?.amountCents);

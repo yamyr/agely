@@ -4,12 +4,12 @@ import { makeMemoryD1 } from "../../../worker/src/testing/memoryD1";
 import { memory } from "../standins/kv";
 import { makeBrowserVoice } from "../standins/voice";
 import { chooseRole, signIn } from "../usecases/account";
-import { acceptProposal, mySessions, sendProposal } from "../usecases/booking";
+import { acceptProposal, mySession, mySessions, sendProposal } from "../usecases/booking";
 import { confirmBrief, draftBriefFromConversation } from "../usecases/brief";
 import type { Context } from "../usecases/context";
 import { runMatch, selectMatchExpert } from "../usecases/match";
 import { confirmPrice, draftProfileFromInterview, publishProfile } from "../usecases/profile";
-import { markSessionHeld, myEarnings } from "../usecases/session";
+import { cancelSession, markSessionHeld, myEarnings } from "../usecases/session";
 import { makeRemoteAgent } from "./agent";
 import { makeRemoteAuth } from "./auth";
 import { createApiClient } from "./client";
@@ -18,7 +18,9 @@ import { makeRemotePayments } from "./payments";
 import { makeRemoteStore } from "./store";
 
 describe("cross-device live marketplace booking flow", () => {
-  it.each([false, true])("runs both devices through matching, booking and earnings (retry room request: %s)", async (failFirstRoom) => {
+  it.each(["normal", "room retry", "lost lift", "lost release"])("runs both devices through matching, booking and earnings (%s)", async (scenario) => {
+    const failFirstRoom = scenario === "room retry";
+    const commands: string[] = [];
     const rooms: string[] = [];
     const db = makeMemoryD1();
     const codes = new Map<string, string>();
@@ -53,6 +55,10 @@ describe("cross-device live marketplace booking flow", () => {
           stripeOps.push("capture:pi_flow_1");
           return Response.json({ ...intent(), status: "succeeded", amount_capturable: 0, amount_received: 15_000 });
         }
+        if (url === "https://api.stripe.com/v1/payment_intents/pi_flow_1/cancel") {
+          stripeOps.push("cancel:pi_flow_1");
+          return Response.json({ ...intent(), status: "canceled", amount_capturable: 0, amount_received: 0 });
+        }
         return new Response("Not found", { status: 404 });
       },
     });
@@ -64,7 +70,13 @@ describe("cross-device live marketplace booking flow", () => {
         fetchImpl: async (input, init) => {
           const request = input instanceof Request ? input : new Request(String(input), init);
           const response = await handler(request);
-          if (new URL(request.url).pathname === "/api/meetings") {
+          const path = new URL(request.url).pathname;
+          if (path === "/api/payments/lift" || path === "/api/payments/release") {
+            const command = path.slice("/api/payments/".length);
+            commands.push(command);
+            if (scenario === `lost ${command}`) throw new Error("lost reply");
+          }
+          if (path === "/api/meetings") {
             const room = await response.clone().json() as { url: string };
             rooms.push(room.url);
             // Even a valid-looking body cannot confirm a failed request.
@@ -164,6 +176,26 @@ describe("cross-device live marketplace booking flow", () => {
     // Device B sees confirmed session with Jitsi room.
     const samSessions = await mySessions(samCtx);
     expect(samSessions.ok && samSessions.value[0]?.session.meeting.url).toBe(accepted.value.session.meeting.url);
+
+    // Lose the reply on one device. The other participant can save the receipt after the deadline.
+    if (scenario === "lost lift" || scenario === "lost release") {
+      const cancelling = scenario === "lost lift";
+      const id = accepted.value.session.id;
+      if (!cancelling) time += 120 * 60_000;
+      const action = cancelling ? cancelSession(samCtx, id) : markSessionHeld(ruthCtx, id);
+      await expect(action).rejects.toThrow("lost reply");
+      expect(await ruthCtx.ports.store.get("session", id)).toMatchObject({ state: "confirmed" });
+      time += 120 * 60_000;
+      const phase = cancelling ? "cancelled" : "held";
+      const state = cancelling ? "lifted" : "released";
+      expect(await mySession(cancelling ? ruthCtx : samCtx, id)).toMatchObject({ ok: true, value: { phase, payment: { state } } });
+      expect(await samCtx.ports.store.get("session", id)).toMatchObject({ state: phase });
+      expect(await ruthCtx.ports.store.get("payment", sent.value.id)).toMatchObject({ state });
+      expect(await myEarnings(ruthCtx)).toMatchObject({ value: { pendingCents: 0, owedCents: cancelling ? 0 : 13_500 } });
+      expect(commands).toEqual([cancelling ? "lift" : "release"]);
+      expect(stripeOps.slice(1)).toEqual([cancelling ? "cancel:pi_flow_1" : "capture:pi_flow_1"]);
+      return;
+    }
 
     // Advance past session end; Device A marks held -> Stripe captures & updates earnings.
     time += 120 * 60_000;

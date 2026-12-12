@@ -206,6 +206,10 @@ function remotePaymentsHarness() {
         if (result.ok && result.payment.state === "held") await booking?.confirm();
         return result;
       },
+      async readReceipt(key: string) {
+        await ensureSigned();
+        return payments.readReceipt(key);
+      },
       async release(key: string) {
         await ensureSigned();
         await bookings.get(key)?.advanceToEnd();
