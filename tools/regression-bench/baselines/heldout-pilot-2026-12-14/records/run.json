@@ -1,0 +1,29 @@
+{
+  "label": "pilot-heldout",
+  "set": "validation",
+  "overlay": [
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "vite.config.ts",
+    "e2e/tsconfig.json",
+    "e2e/visual.spec.ts",
+    "e2e/visual-baselines"
+  ],
+  "base": "b9f06f6",
+  "detectors": [
+    "typecheck",
+    "e2e-typecheck",
+    "unit",
+    "catalogues",
+    "native-assets",
+    "build",
+    "visual",
+    "e2e"
+  ],
+  "source": {
+    "head": "092f3d9",
+    "dirty": true
+  },
+  "started": "2026-12-14T09:17:45.845Z",
+  "node": "v25.2.1"
+}

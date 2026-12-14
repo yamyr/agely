@@ -1,0 +1,62 @@
+{
+  "mode": "targeted",
+  "reasons": [],
+  "states": [],
+  "stateTitles": [],
+  "unitFiles": [],
+  "e2e": [
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and keyboard retry at the start"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and reload after the end"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "after the session, the expert marks it as held and sees what she is owed"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session date preserves released earnings and the completed booking"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-sweep.spec.ts",
+      "title": "every product page is honest about its stand-ins and meets the Older Adults First rules"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and keyboard retry at the start"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and reload after the end"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "after the session, the expert marks it as held and sees what she is owed"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session date preserves released earnings and the completed booking"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-sweep.spec.ts",
+      "title": "every product page is honest about its stand-ins and meets the Older Adults First rules"
+    }
+  ],
+  "touched": [
+    "src/product/screens/ExpertEarningsScreen.tsx"
+  ]
+}

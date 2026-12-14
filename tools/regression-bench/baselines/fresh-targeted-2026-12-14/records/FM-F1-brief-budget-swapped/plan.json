@@ -1,0 +1,196 @@
+{
+  "mode": "targeted",
+  "reasons": [],
+  "states": [
+    "brief--invalid-budget-revisited"
+  ],
+  "stateTitles": [
+    "visual walkthrough: brief / invalid-budget-revisited"
+  ],
+  "unitFiles": [],
+  "e2e": [
+    {
+      "project": "desktop-1440x900",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "refuses a brief that asks for legal advice"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "shows an honest no-match when Margaret drops the needed skill"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "cancelling a language change preserves edits; confirming restarts"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US2 — live brief chat and debrief › Dev's chat and Margaret's debrief run live in the right voice"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    },
+    {
+      "project": "min-960x640",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "refuses a brief that asks for legal advice"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "shows an honest no-match when Margaret drops the needed skill"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "cancelling a language change preserves edits; confirming restarts"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 10 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US2 — live brief chat and debrief › Dev's chat and Margaret's debrief run live in the right voice"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    }
+  ],
+  "touched": [
+    "src/demo/screens/BriefScreen.tsx"
+  ]
+}

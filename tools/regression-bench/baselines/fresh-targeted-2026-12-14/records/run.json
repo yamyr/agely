@@ -1,0 +1,35 @@
+{
+  "label": "fresh-targeted",
+  "set": "fastmode",
+  "overlay": [
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "vite.config.ts",
+    "e2e/tsconfig.json",
+    "e2e/visual.spec.ts",
+    "e2e/visual-baselines",
+    "e2e/visualStates.ts",
+    "e2e/diagnostics.ts",
+    "e2e/evidence.ts"
+  ],
+  "base": "b9f06f6",
+  "detectors": [
+    "impact",
+    "plan",
+    "typecheck",
+    "e2e-typecheck",
+    "unit-targeted",
+    "catalogues",
+    "native-assets",
+    "build",
+    "visual-targeted",
+    "e2e-targeted",
+    "localise"
+  ],
+  "source": {
+    "head": "cac29dc",
+    "dirty": false
+  },
+  "started": "2026-12-14T12:47:10.988Z",
+  "node": "v25.2.1"
+}

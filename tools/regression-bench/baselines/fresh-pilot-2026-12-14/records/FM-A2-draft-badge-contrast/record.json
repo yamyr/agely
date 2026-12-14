@@ -1,0 +1,273 @@
+{
+  "id": "FM-A2-draft-badge-contrast",
+  "worktree": "$TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.255,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.096,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 4.067,
+      "failed": false,
+      "tail": " ✓ site/i18n/site.test.js (9 tests) 120ms\n ✓ site/simulator/engine.test.js (21 tests) 89ms\n ✓ worker/src/payments.test.ts (30 tests) 30ms\n ✓ src/product/standins/standins.test.ts (63 tests) 59ms\n ✓ src/product/usecases/sweep.test.ts (3 tests) 1391ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1286ms\n ✓ src/demo/domain/price.test.ts (19 tests) 18ms\n ✓ site/i18n/core.test.js (12 tests) 35ms\n ✓ worker/tests/calendar.test.js (1 test) 57ms\n ✓ src/demo/state/reducer.test.ts (66 tests) 44ms\n ✓ worker/src/store.test.ts (32 tests) 14ms\n ✓ src/demo/domain/match.test.ts (20 tests) 38ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 21ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 82ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 85ms\n ✓ src/product/model/times.test.ts (13 tests) 20ms\n ✓ src/product/model/money.test.ts (10 tests) 39ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 60ms\n ✓ src/product/adapters/store.test.ts (12 tests) 25ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 43ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 249ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 16ms\n ✓ src/demo/state/dates.test.ts (3 tests) 16ms\n ✓ worker/src/stripe.test.ts (44 tests) 24ms\n ✓ src/product/usecases/account.test.ts (8 tests) 14ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 10ms\n ✓ src/product/routes.test.ts (12 tests) 4ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 5ms\n ✓ src/i18n/seeds.test.ts (6 tests) 7ms\n ✓ src/product/standins/store.test.ts (7 tests) 7ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 8ms\n ✓ site/costs/costs.test.js (4 tests) 5ms\n ✓ src/demo/live/state.test.ts (13 tests) 7ms\n ✓ src/governance.test.ts (7 tests) 5ms\n ✓ src/product/copy.test.ts (1 test) 3ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 67ms\n ✓ scripts/i18n-check.test.js (7 tests) 4ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 3ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 8ms\n ✓ src/product/standins/payments.test.ts (7 tests) 4ms\n ✓ src/manifestVersions.test.ts (1 test) 3ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 4ms\n ✓ src/demo/live/client.test.ts (4 tests) 4ms\n ✓ scripts/site-check-url.test.js (2 tests) 2ms\n ✓ src/lib/errors.test.ts (5 tests) 2ms\n ✓ scripts/desktop-messages.test.js (3 tests) 4ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  18:23:10\n   Duration  3.66s (tests 37%, transform 35%, import 20%, environment 7%, worker 1%)\n\n    Isolate  60 workers spawned · ~117ms startup each (spawn + environment, per file)\n             at least ~885ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to $SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.147,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.103,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.556,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-lNFG8yub.css              15.63 kB │ gzip:   3.67 kB\ndist/assets/index-BL5AJgr5.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 125ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-lNFG8yub.css              15.63 kB │ gzip:   3.67 kB\ndist/assets/index-BL5AJgr5.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 125ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 1,
+      "signal": null,
+      "secs": 4.086,
+      "failed": true,
+      "tail": "\n    Call log:\n      - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 496 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 496 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      39 |     });\n      40 |\n    > 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n         |                        ^\n      42 |       fullPage: true,\n      43 |       animations: \"disabled\",\n      44 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/visual.spec.ts:41:24\n\n    attachment #1: pricing (image/png) ─────────────────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/pricing.png\n    Received: ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-actual.png\n    Diff:     ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-A2-draft-badge-contrast/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[6/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ─────────────────────\n    [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ──────────────────────────\n  4 passed (3.8s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:80535) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  496 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 496 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 496 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/visual.spec.ts:41:24\n"
+        },
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  487 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 487 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 487 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/visual.spec.ts:41:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T10:23:15.394Z",
+        "duration": 3774.563,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 1,
+      "signal": null,
+      "secs": 216.141,
+      "failed": true,
+      "tail": "(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80597) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80633) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80683) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80693) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80733) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80853) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80862) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80889) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80914) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:80948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81029) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81073) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81117) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81157) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81397) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:81464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "every step passes axe's WCAG 2.1 AA checks",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "a11y.spec.ts",
+          "line": 8,
+          "error": "Error: accessibility violations on “What should Margaret charge?”\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: Elements must meet minimum color contrast ratio thresholds (.badge)\",\n+ ]\n\n  12 |     const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  13 |     const summary = violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(\" \")).join(\", \")})`);\n> 14 |     expect(summary, `accessibility violations on “${step}”`).toEqual([]);\n     |                                                              ^\n  15 |   });\n  16 |   // Guards the guard: if a step is added or the walk breaks, this fails instead of passing quietly.\n  17 |   expect(new Set(visited).size, `distinct steps visited: ${visited.join(\" | \")}`).toBe(13);\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/a11y.spec.ts:14:62\n    at visitEveryStep ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/helpers.ts:49:5)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/a11y.spec.ts:10:3\n"
+        },
+        {
+          "title": "every step passes axe's WCAG 2.1 AA checks",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "a11y.spec.ts",
+          "line": 8,
+          "error": "Error: accessibility violations on “What should Margaret charge?”\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: Elements must meet minimum color contrast ratio thresholds (.badge)\",\n+ ]\n\n  12 |     const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  13 |     const summary = violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(\" \")).join(\", \")})`);\n> 14 |     expect(summary, `accessibility violations on “${step}”`).toEqual([]);\n     |                                                              ^\n  15 |   });\n  16 |   // Guards the guard: if a step is added or the walk breaks, this fails instead of passing quietly.\n  17 |   expect(new Set(visited).size, `distinct steps visited: ${visited.join(\" | \")}`).toBe(13);\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/a11y.spec.ts:14:62\n    at visitEveryStep ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/helpers.ts:49:5)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/a11y.spec.ts:10:3\n"
+        },
+        {
+          "title": "de screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "de screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "fi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "fi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "uk screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "uk screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "ta screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "ta screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "hi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "hi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast\",\n+ ]\n\n  129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n      |                                                           ^\n  132 |     });\n  133 |   }\n  134 | }\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/i18n.spec.ts:131:59\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: accessibility on brief review\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-buyer.spec.ts:106:3\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: accessibility on brief review\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-buyer.spec.ts:106:3\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: accessibility on profile draft\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-expert.spec.ts:57:3\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: accessibility on profile draft\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-expert.spec.ts:57:3\n"
+        },
+        {
+          "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 223,
+          "error": "Error: accessibility on voice drafted profile\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-expert.spec.ts:269:3\n"
+        },
+        {
+          "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 223,
+          "error": "Error: accessibility on voice drafted profile\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"color-contrast: span\",\n+ ]\n\n   at productHelpers.ts:17\n\n  15 | export async function productAudit(page: Page, where: string): Promise<void> {\n  16 |   const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n> 17 |   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(\" \")).join(\", \")}`), `accessibility on ${where}`).toEqual([]);\n     |                                                                                                                               ^\n  18 |   const tooSmall = await page.evaluate(() =>\n  19 |     Array.from(document.body.querySelectorAll<HTMLElement>(\"*\"))\n  20 |       // Elements that show text: those with a text node, and form controls, whose text is not a node.\n    at productAudit ($TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/productHelpers.ts:17:127)\n    at $TMPDIR/agely-bench-fm-a2-draft-badge-contrast-q8w9cB/agely/e2e/product-expert.spec.ts:269:3\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T10:23:19.423Z",
+        "duration": 215859.567,
+        "expected": 410,
+        "skipped": 0,
+        "unexpected": 20,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 225.722
+}

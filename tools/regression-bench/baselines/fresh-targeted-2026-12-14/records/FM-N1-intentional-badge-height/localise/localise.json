@@ -1,0 +1,2142 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@desktop-1440x900",
+    "title": "visual walkthrough: profile / draft",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "text": "Draft — not published",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 210,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 448,
+          "w": 896,
+          "h": 88
+        },
+        {
+          "x": 288,
+          "y": 528,
+          "w": 272,
+          "h": 40
+        },
+        {
+          "x": 296,
+          "y": 576,
+          "w": 632,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 624,
+          "w": 576,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 664,
+          "w": 72,
+          "h": 40
+        },
+        {
+          "x": 296,
+          "y": 720,
+          "w": 784,
+          "h": 88
+        },
+        {
+          "x": 288,
+          "y": 816,
+          "w": 864,
+          "h": 16
+        },
+        {
+          "x": 296,
+          "y": 840,
+          "w": 520,
+          "h": 88
+        },
+        {
+          "x": 288,
+          "y": 936,
+          "w": 864,
+          "h": 16
+        },
+        {
+          "x": 296,
+          "y": 960,
+          "w": 432,
+          "h": 96
+        },
+        {
+          "x": 288,
+          "y": 1064,
+          "w": 864,
+          "h": 112
+        },
+        {
+          "x": 296,
+          "y": 1176,
+          "w": 568,
+          "h": 72
+        },
+        {
+          "x": 296,
+          "y": 1224,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 320,
+          "y": 1256,
+          "w": 472,
+          "h": 64
+        },
+        {
+          "x": 296,
+          "y": 1256,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 296,
+          "y": 1296,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 272,
+          "y": 1312,
+          "w": 896,
+          "h": 120
+        },
+        {
+          "x": 272,
+          "y": 1440,
+          "w": 680,
+          "h": 200
+        },
+        {
+          "x": 272,
+          "y": 1664,
+          "w": 240,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 1720,
+          "w": 224,
+          "h": 24
+        },
+        {
+          "x": 304,
+          "y": 1736,
+          "w": 168,
+          "h": 32
+        },
+        {
+          "x": 528,
+          "y": 1736,
+          "w": 232,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 1760,
+          "w": 224,
+          "h": 24
+        },
+        {
+          "x": 232,
+          "y": 1768,
+          "w": 976,
+          "h": 120
+        },
+        {
+          "x": 48,
+          "y": 1912,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1948
+        ],
+        "actual": [
+          1440,
+          1956
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 68,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@min-960x640",
+    "title": "visual walkthrough: profile / draft",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "text": "Draft — not published",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 210,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 56,
+          "y": 448,
+          "w": 216,
+          "h": 48
+        },
+        {
+          "x": 56,
+          "y": 504,
+          "w": 848,
+          "h": 64
+        },
+        {
+          "x": 72,
+          "y": 576,
+          "w": 640,
+          "h": 32
+        },
+        {
+          "x": 72,
+          "y": 616,
+          "w": 576,
+          "h": 32
+        },
+        {
+          "x": 72,
+          "y": 664,
+          "w": 80,
+          "h": 32
+        },
+        {
+          "x": 72,
+          "y": 720,
+          "w": 792,
+          "h": 88
+        },
+        {
+          "x": 72,
+          "y": 816,
+          "w": 816,
+          "h": 16
+        },
+        {
+          "x": 72,
+          "y": 840,
+          "w": 520,
+          "h": 88
+        },
+        {
+          "x": 72,
+          "y": 936,
+          "w": 816,
+          "h": 16
+        },
+        {
+          "x": 72,
+          "y": 960,
+          "w": 432,
+          "h": 88
+        },
+        {
+          "x": 72,
+          "y": 1056,
+          "w": 816,
+          "h": 16
+        },
+        {
+          "x": 72,
+          "y": 1080,
+          "w": 440,
+          "h": 88
+        },
+        {
+          "x": 72,
+          "y": 1176,
+          "w": 568,
+          "h": 104
+        },
+        {
+          "x": 56,
+          "y": 1288,
+          "w": 848,
+          "h": 352
+        },
+        {
+          "x": 56,
+          "y": 1656,
+          "w": 240,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1712,
+          "w": 224,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1736,
+          "w": 224,
+          "h": 48
+        },
+        {
+          "x": 312,
+          "y": 1736,
+          "w": 232,
+          "h": 32
+        },
+        {
+          "x": 16,
+          "y": 1768,
+          "w": 928,
+          "h": 112
+        },
+        {
+          "x": 32,
+          "y": 1912,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1945
+        ],
+        "actual": [
+          960,
+          1953
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 69,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@desktop-1440x900",
+    "title": "visual walkthrough: pricing",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "text": "Not confirmed yet",
+        "box": {
+          "x": 655,
+          "y": 1159,
+          "w": 179,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 296,
+          "y": 1152,
+          "w": 544,
+          "h": 56
+        },
+        {
+          "x": 272,
+          "y": 1208,
+          "w": 896,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 1248,
+          "w": 224,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 1272,
+          "w": 224,
+          "h": 48
+        },
+        {
+          "x": 232,
+          "y": 1304,
+          "w": 976,
+          "h": 112
+        },
+        {
+          "x": 248,
+          "y": 1368,
+          "w": 104,
+          "h": 48
+        },
+        {
+          "x": 48,
+          "y": 1448,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1481
+        ],
+        "actual": [
+          1440,
+          1489
+        ]
+      },
+      "firstRow": 1152
+    },
+    "otherChanges": {
+      "moved": 18,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@min-960x640",
+    "title": "visual walkthrough: pricing",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "text": "Not confirmed yet",
+        "box": {
+          "x": 437,
+          "y": 1183,
+          "w": 179,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 1176,
+          "w": 544,
+          "h": 56
+        },
+        {
+          "x": 56,
+          "y": 1232,
+          "w": 848,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1272,
+          "w": 216,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1296,
+          "w": 216,
+          "h": 48
+        },
+        {
+          "x": 16,
+          "y": 1328,
+          "w": 928,
+          "h": 112
+        },
+        {
+          "x": 32,
+          "y": 1472,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1505
+        ],
+        "actual": [
+          960,
+          1513
+        ]
+      },
+      "firstRow": 1176
+    },
+    "otherChanges": {
+      "moved": 18,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@desktop-1440x900",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Draft — check and confirm",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 251,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 448,
+          "w": 264,
+          "h": 56
+        },
+        {
+          "x": 272,
+          "y": 512,
+          "w": 896,
+          "h": 80
+        },
+        {
+          "x": 272,
+          "y": 616,
+          "w": 896,
+          "h": 64
+        },
+        {
+          "x": 296,
+          "y": 688,
+          "w": 168,
+          "h": 32
+        },
+        {
+          "x": 744,
+          "y": 688,
+          "w": 120,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 736,
+          "w": 264,
+          "h": 32
+        },
+        {
+          "x": 744,
+          "y": 736,
+          "w": 200,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 776,
+          "w": 896,
+          "h": 120
+        },
+        {
+          "x": 272,
+          "y": 896,
+          "w": 896,
+          "h": 80
+        },
+        {
+          "x": 272,
+          "y": 984,
+          "w": 216,
+          "h": 72
+        },
+        {
+          "x": 232,
+          "y": 1032,
+          "w": 976,
+          "h": 120
+        },
+        {
+          "x": 248,
+          "y": 1120,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 48,
+          "y": 1176,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1213
+        ],
+        "actual": [
+          1440,
+          1221
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 35,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@min-960x640",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Draft — check and confirm",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 251,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 56,
+          "y": 448,
+          "w": 256,
+          "h": 48
+        },
+        {
+          "x": 56,
+          "y": 504,
+          "w": 848,
+          "h": 80
+        },
+        {
+          "x": 56,
+          "y": 616,
+          "w": 848,
+          "h": 24
+        },
+        {
+          "x": 56,
+          "y": 648,
+          "w": 416,
+          "h": 24
+        },
+        {
+          "x": 488,
+          "y": 648,
+          "w": 416,
+          "h": 24
+        },
+        {
+          "x": 72,
+          "y": 688,
+          "w": 176,
+          "h": 32
+        },
+        {
+          "x": 504,
+          "y": 688,
+          "w": 120,
+          "h": 32
+        },
+        {
+          "x": 72,
+          "y": 728,
+          "w": 272,
+          "h": 32
+        },
+        {
+          "x": 504,
+          "y": 728,
+          "w": 200,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 768,
+          "w": 416,
+          "h": 32
+        },
+        {
+          "x": 488,
+          "y": 768,
+          "w": 416,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 808,
+          "w": 848,
+          "h": 160
+        },
+        {
+          "x": 56,
+          "y": 976,
+          "w": 216,
+          "h": 72
+        },
+        {
+          "x": 16,
+          "y": 1032,
+          "w": 928,
+          "h": 112
+        },
+        {
+          "x": 32,
+          "y": 1176,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1211
+        ],
+        "actual": [
+          960,
+          1219
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 35,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/booked-payment-held@desktop-1440x900",
+    "title": "visual walkthrough: session / booked-payment-held",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "text": "Demo link — not a real meeting",
+        "box": {
+          "x": 895,
+          "y": 597,
+          "w": 250,
+          "h": 70
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 592,
+          "w": 896,
+          "h": 128
+        },
+        {
+          "x": 296,
+          "y": 728,
+          "w": 296,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 776,
+          "w": 368,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 816,
+          "w": 896,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 856,
+          "w": 288,
+          "h": 48
+        },
+        {
+          "x": 272,
+          "y": 896,
+          "w": 288,
+          "h": 32
+        },
+        {
+          "x": 232,
+          "y": 904,
+          "w": 976,
+          "h": 96
+        },
+        {
+          "x": 280,
+          "y": 976,
+          "w": 48,
+          "h": 24
+        },
+        {
+          "x": 248,
+          "y": 992,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 1088,
+          "y": 992,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 48,
+          "y": 1048,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1086
+        ],
+        "actual": [
+          1440,
+          1094
+        ]
+      },
+      "firstRow": 592
+    },
+    "otherChanges": {
+      "moved": 23,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / booked-payment-held\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/booked-payment-held@min-960x640",
+    "title": "visual walkthrough: session / booked-payment-held",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "text": "Demo link — not a real meeting",
+        "box": {
+          "x": 78,
+          "y": 770,
+          "w": 287,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 56,
+          "y": 768,
+          "w": 848,
+          "h": 96
+        },
+        {
+          "x": 72,
+          "y": 872,
+          "w": 304,
+          "h": 40
+        },
+        {
+          "x": 72,
+          "y": 920,
+          "w": 376,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 960,
+          "w": 848,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1000,
+          "w": 288,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1024,
+          "w": 288,
+          "h": 48
+        },
+        {
+          "x": 16,
+          "y": 1056,
+          "w": 928,
+          "h": 112
+        },
+        {
+          "x": 32,
+          "y": 1120,
+          "w": 104,
+          "h": 48
+        },
+        {
+          "x": 32,
+          "y": 1192,
+          "w": 208,
+          "h": 40
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1232
+        ],
+        "actual": [
+          960,
+          1240
+        ]
+      },
+      "firstRow": 768
+    },
+    "otherChanges": {
+      "moved": 21,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / booked-payment-held\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@desktop-1440x900",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "text": "Demo link — not a real meeting",
+        "box": {
+          "x": 895,
+          "y": 597,
+          "w": 250,
+          "h": 70
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 592,
+          "w": 896,
+          "h": 128
+        },
+        {
+          "x": 296,
+          "y": 728,
+          "w": 296,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 776,
+          "w": 184,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 816,
+          "w": 896,
+          "h": 32
+        },
+        {
+          "x": 232,
+          "y": 824,
+          "w": 976,
+          "h": 96
+        },
+        {
+          "x": 280,
+          "y": 896,
+          "w": 48,
+          "h": 24
+        },
+        {
+          "x": 1112,
+          "y": 896,
+          "w": 56,
+          "h": 24
+        },
+        {
+          "x": 248,
+          "y": 912,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 1088,
+          "y": 912,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 48,
+          "y": 968,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1006
+        ],
+        "actual": [
+          1440,
+          1014
+        ]
+      },
+      "firstRow": 592
+    },
+    "otherChanges": {
+      "moved": 20,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / held-payment-released\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@min-960x640",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "text": "Demo link — not a real meeting",
+        "box": {
+          "x": 78,
+          "y": 770,
+          "w": 287,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:3>span.badge.badge--demo",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 56,
+          "y": 768,
+          "w": 848,
+          "h": 96
+        },
+        {
+          "x": 72,
+          "y": 872,
+          "w": 304,
+          "h": 40
+        },
+        {
+          "x": 72,
+          "y": 920,
+          "w": 192,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 960,
+          "w": 848,
+          "h": 32
+        },
+        {
+          "x": 16,
+          "y": 976,
+          "w": 928,
+          "h": 96
+        },
+        {
+          "x": 32,
+          "y": 1040,
+          "w": 104,
+          "h": 48
+        },
+        {
+          "x": 824,
+          "y": 1040,
+          "w": 104,
+          "h": 48
+        },
+        {
+          "x": 32,
+          "y": 1112,
+          "w": 208,
+          "h": 40
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1152
+        ],
+        "actual": [
+          960,
+          1160
+        ]
+      },
+      "firstRow": 768
+    },
+    "otherChanges": {
+      "moved": 18,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / held-payment-released\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/workflow/proposed@desktop-1440x900",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Proposed",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 107,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 448,
+          "w": 120,
+          "h": 56
+        },
+        {
+          "x": 272,
+          "y": 512,
+          "w": 896,
+          "h": 168
+        },
+        {
+          "x": 296,
+          "y": 656,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 296,
+          "y": 688,
+          "w": 656,
+          "h": 128
+        },
+        {
+          "x": 296,
+          "y": 688,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 288,
+          "y": 824,
+          "w": 472,
+          "h": 128
+        },
+        {
+          "x": 296,
+          "y": 824,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 320,
+          "y": 960,
+          "w": 368,
+          "h": 64
+        },
+        {
+          "x": 296,
+          "y": 960,
+          "w": 16,
+          "h": 24
+        },
+        {
+          "x": 296,
+          "y": 1000,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 272,
+          "y": 1016,
+          "w": 896,
+          "h": 32
+        },
+        {
+          "x": 272,
+          "y": 1056,
+          "w": 272,
+          "h": 72
+        },
+        {
+          "x": 232,
+          "y": 1104,
+          "w": 976,
+          "h": 120
+        },
+        {
+          "x": 248,
+          "y": 1192,
+          "w": 104,
+          "h": 32
+        },
+        {
+          "x": 48,
+          "y": 1248,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1285
+        ],
+        "actual": [
+          1440,
+          1293
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 33,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: workflow / proposed\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/workflow/proposed@min-960x640",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Proposed",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 107,
+          "h": 43
+        },
+        "changes": [
+          {
+            "property": "padding-top",
+            "before": "4px",
+            "after": "8px"
+          },
+          {
+            "property": "padding-bottom",
+            "before": "4px",
+            "after": "8px"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          138,
+          138
+        ],
+        "line": 138,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-top changed 4px → 8px",
+          "src/demo/demo.css:138 sets padding on “.badge”, which matches this element; padding-bottom changed 4px → 8px"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  padding: var(--space-1) var(--space-3);\n+  padding: var(--space-2) var(--space-3);",
+        "remediation": "restore: padding: var(--space-1) var(--space-3);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 56,
+          "y": 448,
+          "w": 112,
+          "h": 48
+        },
+        {
+          "x": 56,
+          "y": 512,
+          "w": 832,
+          "h": 64
+        },
+        {
+          "x": 56,
+          "y": 584,
+          "w": 848,
+          "h": 128
+        },
+        {
+          "x": 72,
+          "y": 720,
+          "w": 416,
+          "h": 56
+        },
+        {
+          "x": 80,
+          "y": 784,
+          "w": 656,
+          "h": 64
+        },
+        {
+          "x": 72,
+          "y": 856,
+          "w": 408,
+          "h": 56
+        },
+        {
+          "x": 80,
+          "y": 920,
+          "w": 464,
+          "h": 64
+        },
+        {
+          "x": 56,
+          "y": 992,
+          "w": 848,
+          "h": 48
+        },
+        {
+          "x": 56,
+          "y": 1048,
+          "w": 272,
+          "h": 32
+        },
+        {
+          "x": 56,
+          "y": 1072,
+          "w": 272,
+          "h": 48
+        },
+        {
+          "x": 16,
+          "y": 1104,
+          "w": 928,
+          "h": 112
+        },
+        {
+          "x": 32,
+          "y": 1248,
+          "w": 208,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1282
+        ],
+        "actual": [
+          960,
+          1290
+        ]
+      },
+      "firstRow": 448
+    },
+    "otherChanges": {
+      "moved": 33,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: workflow / proposed\""
+  }
+]

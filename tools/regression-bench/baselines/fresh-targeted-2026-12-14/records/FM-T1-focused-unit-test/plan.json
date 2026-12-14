@@ -1,0 +1,11 @@
+{
+  "mode": "full",
+  "reasons": [
+    "test or config changed: src/demo/domain/price.test.ts"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": []
+}

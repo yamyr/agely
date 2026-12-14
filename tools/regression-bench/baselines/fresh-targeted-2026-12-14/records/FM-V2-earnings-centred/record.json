@@ -1,0 +1,112 @@
+{
+  "id": "FM-V2-earnings-centred",
+  "worktree": "$TMPDIR/agely-bench-fm-v2-earnings-centred-59icc1/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.1,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 0 of 19 visual states selected.\n- src/product/product.css:225 [css] → no captured state\n    src/product/product.css:225: .earnings is used by src/product/screens/ExpertEarningsScreen.tsx\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 0 of 19 visual states selected.\n- src/product/product.css:225 [css] → no captured state\n    src/product/product.css:225: .earnings is used by src/product/screens/ExpertEarningsScreen.tsx\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 0,
+        "unitFiles": 0,
+        "e2e": 10
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.258,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.097,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.213,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.103,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.508,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DGwr-ltS.css              15.65 kB │ gzip:   3.66 kB\ndist/assets/index-CjHXpBcK.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 104ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DGwr-ltS.css              15.65 kB │ gzip:   3.66 kB\ndist/assets/index-CjHXpBcK.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 104ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 13.221,
+      "failed": false,
+      "tail": "\n[WebServer] 8:54:39 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 208 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1512/\n\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 10 tests using 4 workers\n\n\n\n\n\n[1/10] [desktop-1440x900] › e2e/product-booking.spec.ts:682:1 › an unreadable session date preserves released earnings and the completed booking\n[2/10] [min-960x640] › e2e/product-booking.spec.ts:682:1 › an unreadable session date preserves released earnings and the completed booking\n[3/10] [min-960x640] › e2e/product-sweep.spec.ts:100:1 › every product page is honest about its stand-ins and meets the Older Adults First rules\n[4/10] [desktop-1440x900] › e2e/product-sweep.spec.ts:100:1 › every product page is honest about its stand-ins and meets the Older Adults First rules\n[5/10] [min-960x640] › e2e/product-booking.spec.ts:771:3 › a completed lift survives a failed save and keyboard retry at the start\n[6/10] [desktop-1440x900] › e2e/product-booking.spec.ts:771:3 › a completed lift survives a failed save and keyboard retry at the start\n[7/10] [min-960x640] › e2e/product-booking.spec.ts:771:3 › a completed lift survives a failed save and reload after the end\n[8/10] [desktop-1440x900] › e2e/product-booking.spec.ts:771:3 › a completed lift survives a failed save and reload after the end\n[9/10] [min-960x640] › e2e/product-booking.spec.ts:871:1 › after the session, the expert marks it as held and sees what she is owed\n[10/10] [desktop-1440x900] › e2e/product-booking.spec.ts:871:1 › after the session, the expert marks it as held and sees what she is owed\n  10 passed (12.9s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:68029) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68031) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T12:54:38.854Z",
+        "duration": 12933.243,
+        "expected": 10,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 10
+    },
+    "localise": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "skipped": true,
+      "output": ""
+    }
+  },
+  "secs": 14.676
+}

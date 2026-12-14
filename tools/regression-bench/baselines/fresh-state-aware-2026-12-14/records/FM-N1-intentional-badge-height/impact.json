@@ -1,0 +1,136 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "interview--completed": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/live/LiveConversation.tsx"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/ProfileScreen.tsx"
+    ],
+    "pricing": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/PriceScreen.tsx"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/live/LiveConversation.tsx"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/BriefScreen.tsx"
+    ],
+    "session--booked": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/SessionScreen.tsx"
+    ],
+    "session--released": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/SessionScreen.tsx"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/live/LiveConversation.tsx"
+    ],
+    "workflow--proposed": [
+      "src/demo/demo.css:138: .badge rendered by src/demo/screens/WorkflowScreen.tsx"
+    ]
+  },
+  "titles": {
+    "welcome": "visual walkthrough: welcome",
+    "interview--completed": "visual walkthrough: interview / completed",
+    "profile--draft": "visual walkthrough: profile / draft",
+    "pricing": "visual walkthrough: pricing",
+    "brief-chat--completed": "visual walkthrough: briefChat / completed",
+    "brief--invalid-budget-revisited": "visual walkthrough: brief / invalid-budget-revisited",
+    "expert-matching": "visual walkthrough: expert-matching",
+    "match--other-expert": "visual walkthrough: match / other-expert",
+    "match--other-expert-after-booking": "visual walkthrough: match / other-expert-after-booking",
+    "proposal--default": "visual walkthrough: proposal / default",
+    "proposal--out-of-range-sent": "visual walkthrough: proposal / out-of-range-after-send",
+    "proposal--declined": "visual walkthrough: proposal / declined",
+    "proposal--accepted-readonly": "visual walkthrough: proposal / accepted-readonly",
+    "accept--pending": "visual walkthrough: accept / pending",
+    "session--booked": "visual walkthrough: session / booked-payment-held",
+    "session--released": "visual walkthrough: session / held-payment-released",
+    "debrief--completed": "visual walkthrough: debrief / completed",
+    "workflow--proposed": "visual walkthrough: workflow / proposed",
+    "engine--completed": "visual walkthrough: engine / completed"
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        138
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:138: .badge is used by src/demo/live/LiveConversation.tsx, src/demo/screens/BriefScreen.tsx, src/demo/screens/PriceScreen.tsx, src/demo/screens/ProfileScreen.tsx, src/demo/screens/SessionScreen.tsx, src/demo/screens/WorkflowScreen.tsx, src/product/screens/BuyerBriefScreen.tsx, src/product/screens/BuyerMatchScreen.tsx, src/product/screens/ExpertPriceScreen.tsx, src/product/screens/ExpertProfileScreen.tsx"
+      ],
+      "states": [
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed"
+      ],
+      "components": [
+        "src/demo/live/LiveConversation.tsx",
+        "src/demo/screens/BriefScreen.tsx",
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/product/screens/BuyerBriefScreen.tsx",
+        "src/product/screens/BuyerMatchScreen.tsx",
+        "src/product/screens/ExpertPriceScreen.tsx",
+        "src/product/screens/ExpertProfileScreen.tsx"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "profile--draft",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "pricing",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "brief--invalid-budget-revisited",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "session--booked",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "session--released",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "workflow--proposed",
+      "candidates": [
+        "src/demo/demo.css:138"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

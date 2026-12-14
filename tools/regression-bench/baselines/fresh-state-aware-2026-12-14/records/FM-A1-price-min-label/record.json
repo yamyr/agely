@@ -1,0 +1,147 @@
+{
+  "id": "FM-A1-price-min-label",
+  "worktree": "$TMPDIR/agely-bench-fm-a1-price-min-label-Ie8jrF/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.305,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.107,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 4.304,
+      "failed": false,
+      "tail": "   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1101ms\n ✓ site/i18n/tools.test.js (5 tests) 146ms\n ✓ src/product/standins/standins.test.ts (63 tests) 77ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 116ms\n ✓ scripts/site-check-server.test.mjs (4 tests) 136ms\n ✓ src/demo/state/reducer.test.ts (66 tests) 159ms\n ✓ worker/tests/calendar.test.js (1 test) 61ms\n ✓ site/i18n/core.test.js (12 tests) 46ms\n ✓ src/product/model/times.test.ts (13 tests) 36ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 96ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 84ms\n ✓ src/demo/domain/match.test.ts (20 tests) 75ms\n ✓ worker/src/payments.test.ts (30 tests) 44ms\n ✓ src/demo/domain/price.test.ts (19 tests) 49ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 35ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 26ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 47ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 248ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 26ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 6ms\n ✓ src/product/adapters/store.test.ts (12 tests) 35ms\n ✓ src/product/model/money.test.ts (10 tests) 29ms\n ✓ src/demo/state/dates.test.ts (3 tests) 21ms\n ✓ worker/src/stripe.test.ts (44 tests) 21ms\n ✓ src/demo/live/client.test.ts (4 tests) 6ms\n ✓ src/i18n/seeds.test.ts (6 tests) 8ms\n ✓ worker/src/store.test.ts (32 tests) 17ms\n ✓ src/demo/live/state.test.ts (13 tests) 5ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 12ms\n ✓ src/product/standins/store.test.ts (7 tests) 11ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 4ms\n ✓ src/governance.test.ts (7 tests) 6ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 4ms\n ✓ src/product/standins/payments.test.ts (7 tests) 4ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 29ms\n ✓ src/product/usecases/account.test.ts (8 tests) 13ms\n ✓ src/product/copy.test.ts (1 test) 4ms\n ✓ src/product/routes.test.ts (12 tests) 4ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 3ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 5ms\n ✓ site/costs/costs.test.js (4 tests) 6ms\n ✓ src/manifestVersions.test.ts (1 test) 5ms\n ✓ src/lib/errors.test.ts (5 tests) 2ms\n ✓ scripts/i18n-check.test.js (7 tests) 13ms\n ✓ scripts/site-check-url.test.js (2 tests) 2ms\n ✓ scripts/desktop-messages.test.js (3 tests) 4ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  20:22:12\n   Duration  3.92s (transform 35%, tests 34%, import 21%, environment 8%, worker 1%)\n\n    Isolate  60 workers spawned · ~126ms startup each (spawn + environment, per file)\n             at least ~956ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to $SCRATCH/frozen/tools/regression-bench/results/fresh-full-2026-12-14T11-54-53-424Z/FM-A1-price-min-label/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.165,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.111,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.739,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-D3xE0eb0.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 132ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-D3xE0eb0.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 132ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 0,
+      "signal": null,
+      "secs": 15.51,
+      "failed": false,
+      "tail": "\n[WebServer] 8:22:17 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 216 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1511/\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 38 tests using 2 workers\n\n\n\n[1/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: welcome\n[2/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: welcome\n[3/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: interview / completed\n[4/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: interview / completed\n[5/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: profile / draft\n[6/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: profile / draft\n[7/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: pricing\n[8/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: pricing\n[9/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: briefChat / completed\n[10/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: briefChat / completed\n[11/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: brief / invalid-budget-revisited\n[12/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: brief / invalid-budget-revisited\n[13/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: expert-matching\n[14/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: expert-matching\n[15/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: match / other-expert\n[16/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: match / other-expert\n[17/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: match / other-expert-after-booking\n[18/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: match / other-expert-after-booking\n[19/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / default\n[20/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / default\n[21/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / out-of-range-after-send\n[22/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / out-of-range-after-send\n[23/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / declined\n[24/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / declined\n[25/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / accepted-readonly\n[26/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / accepted-readonly\n[27/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: accept / pending\n[28/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: accept / pending\n[29/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[30/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[31/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n[32/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n[33/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: debrief / completed\n[34/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: debrief / completed\n[35/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: workflow / proposed\n[36/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: workflow / proposed\n[37/38] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed\n[38/38] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed\n  38 passed (15.1s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:51787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:51786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T12:22:17.621Z",
+        "duration": 15058.791,
+        "expected": 38,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 1,
+      "signal": null,
+      "secs": 167.746,
+      "failed": true,
+      "tail": "\n      177 |\n      178 |     await page.getByText(\"Or type your own range\").click();\n    > 179 |     await page.getByLabel(\"Lowest price per 15 minutes ($)\").fill(\"80\");\n          |                                                              ^\n      180 |     await page.getByLabel(\"Highest price per 15 minutes ($)\").fill(\"90\");\n      181 |     await page.getByRole(\"button\", { name: \"Use this range\" }).click();\n      182 |     await page.getByRole(\"button\", { name: \"Confirm my price\" }).press(\"Enter\");\n        at $TMPDIR/agely-bench-fm-a1-price-min-label-Ie8jrF/agely/e2e/walkthrough.spec.ts:179:62\n\n    Error Context: ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-full-2026-12-14T11-54-53-424Z/FM-A1-price-min-label/e2e-results/walkthrough-US3-—-book-pay-164a4-changes-her-confirmed-price-min-960x640/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-full-2026-12-14T11-54-53-424Z/FM-A1-price-min-label/e2e-results/walkthrough-US3-—-book-pay-164a4-changes-her-confirmed-price-min-960x640/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-full-2026-12-14T11-54-53-424Z/FM-A1-price-min-label/e2e-results/walkthrough-US3-—-book-pay-164a4-changes-her-confirmed-price-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[429/430] [min-960x640] › e2e/walkthrough.spec.ts:197:3 › US3 — book, pay, debrief, engine › an oversized proposal stays unsent and can be corrected after going back\n[430/430] [min-960x640] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n  4 failed\n    [desktop-1440x900] › e2e/edgecases.spec.ts:4:1 › explains a price range whose minimum is above its maximum \n    [desktop-1440x900] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price \n    [min-960x640] › e2e/edgecases.spec.ts:4:1 › explains a price range whose minimum is above its maximum \n    [min-960x640] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price \n  426 passed (2.8m)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:51951) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:51953) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:51952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:51950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52342) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52481) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52707) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:52842) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 170,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 170,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T12:22:33.001Z",
+        "duration": 167433.983,
+        "expected": 426,
+        "skipped": 0,
+        "unexpected": 4,
+        "flaky": 0
+      }
+    },
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.111,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:43 [import-graph] → pricing\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:43 [import-graph] → pricing\n",
+      "reportOnly": true
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 2.932,
+      "failed": false,
+      "tail": "## e2e: 4 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"explains a price range whose minimum is above its maximum\"\n  error: [desktop-1440x900] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.\n  error: [min-960x640] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.\n  [confirmed] src/demo/screens/PriceScreen.tsx:43-43 — src/demo/screens/PriceScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## e2e: 4 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"explains a price range whose minimum is above its maximum\"\n  error: [desktop-1440x900] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.\n  error: [min-960x640] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.\n  [confirmed] src/demo/screens/PriceScreen.tsx:43-43 — src/demo/screens/PriceScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 192.233
+}

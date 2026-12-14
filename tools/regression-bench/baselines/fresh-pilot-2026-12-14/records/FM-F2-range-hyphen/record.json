@@ -1,0 +1,379 @@
+{
+  "id": "FM-F2-range-hyphen",
+  "worktree": "$TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.245,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.091,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 1,
+      "signal": null,
+      "secs": 4.145,
+      "failed": true,
+      "tail": "    187|   });\n    188| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯\n\n FAIL  src/demo/domain/price.test.ts > formatRange > formats as dollars with an en dash\nAssertionError: expected '$60-$90' to be '$60–$90' // Object.is equality\n\nExpected: \"$60–$90\"\nReceived: \"$60-$90\"\n\n ❯ src/demo/domain/price.test.ts:79:47\n     77| describe(\"formatRange\", () => {\n     78|   it(\"formats as dollars with an en dash\", () => {\n     79|     expect(formatRange({ min: 60, max: 90 })).toBe(\"$60–$90\");\n       |                                               ^\n     80|     expect(formatRange({ min: 1000, max: 1500 })).toBe(\"$1,000–$1,500\"…\n     81|   });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯\n\n FAIL  src/demo/domain/proposal.test.ts > validateProposal > flags a price outside the shared range and names the range\nAssertionError: expected '$95 is outside the range you and Marg…' to match /\\$95.*\\$60–\\$90/\n\n- Expected:\n/\\$95.*\\$60–\\$90/\n\n+ Received:\n\"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\n\n ❯ src/demo/domain/proposal.test.ts:35:44\n     33|     const result = validateProposal({ units: 2, pricePerUnit: 95 }, OV…\n     34|     expect(result.ok).toBe(false);\n     35|     if (!result.ok) expect(result.message).toMatch(/\\$95.*\\$60–\\$90/);\n       |                                            ^\n     36|   });\n     37|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯\n\n FAIL  src/demo/state/reducer.test.ts > US3: book, pay, debrief, engine > starts the proposal at 2 × $75 and refuses prices outside the overlap\nAssertionError: expected '$95 is outside the range you and Marg…' to match /\\$60–\\$90/\n\n- Expected:\n/\\$60–\\$90/\n\n+ Received:\n\"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\n\n ❯ src/demo/state/reducer.test.ts:363:34\n    361|     const tooHigh = run(state, { type: \"setProposalPrice\", pricePerUni…\n    362|     expect(tooHigh.proposal.sent).toBe(false);\n    363|     expect(tooHigh.notice?.text).toMatch(/\\$60–\\$90/);\n       |                                  ^\n    364|   });\n    365|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯\n\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "matchBrief matches Margaret on competency and price overlap, and explains why",
+          "file": "src/demo/domain/match.test.ts",
+          "error": "AssertionError: expected 'Margaret lists “Contract manufacturin…' to contain '$60–$90'\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/src/demo/domain/match.test.ts:67:42\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "title": "matchBrief reports a price gap when the competency exists but the prices do not overlap",
+          "file": "src/demo/domain/match.test.ts",
+          "error": "AssertionError: expected 'Experts with “Contract manufacturing …' to contain '$50–$100'\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/src/demo/domain/match.test.ts:186:60\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "title": "formatRange formats as dollars with an en dash",
+          "file": "src/demo/domain/price.test.ts",
+          "error": "AssertionError: expected '$60-$90' to be '$60–$90' // Object.is equality\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/src/demo/domain/price.test.ts:79:47\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "title": "validateProposal flags a price outside the shared range and names the range",
+          "file": "src/demo/domain/proposal.test.ts",
+          "error": "AssertionError: expected '$95 is outside the range you and Marg…' to match /\\$95.*\\$60–\\$90/\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/src/demo/domain/proposal.test.ts:35:44\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        },
+        {
+          "title": "US3: book, pay, debrief, engine starts the proposal at 2 × $75 and refuses prices outside the overlap",
+          "file": "src/demo/state/reducer.test.ts",
+          "error": "AssertionError: expected '$95 is outside the range you and Marg…' to match /\\$60–\\$90/\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/src/demo/state/reducer.test.ts:363:34\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file://~/Desktop/agely/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+        }
+      ],
+      "stats": {
+        "total": 923,
+        "failed": 5,
+        "passed": 918
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.146,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.102,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.579,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-BdTZrhh5.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 118ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-BdTZrhh5.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 118ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 1,
+      "signal": null,
+      "secs": 4.6,
+      "failed": true,
+      "tail": "\n    Call log:\n      - Expect \"toHaveScreenshot(expert-matching.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 8643 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 8643 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      39 |     });\n      40 |\n    > 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n         |                        ^\n      42 |       fullPage: true,\n      43 |       animations: \"disabled\",\n      44 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/visual.spec.ts:41:24\n\n    attachment #1: expert-matching (image/png) ─────────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/expert-matching.png\n    Received: ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-F2-range-hyphen/visual-results/visual-visual-walkthrough-expert-matching-desktop-1440x900/expert-matching-actual.png\n    Diff:     ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-F2-range-hyphen/visual-results/visual-visual-walkthrough-expert-matching-desktop-1440x900/expert-matching-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-F2-range-hyphen/visual-results/visual-visual-walkthrough-expert-matching-desktop-1440x900/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-F2-range-hyphen/visual-results/visual-visual-walkthrough-expert-matching-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../..$SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-F2-range-hyphen/visual-results/visual-visual-walkthrough-expert-matching-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  4 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ─────────────────────\n    [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching ─────────────\n    [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ──────────────────────────\n    [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching ──────────────────\n  2 passed (4.3s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:76813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:76812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:76824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:76826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  5128 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 5128 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 5128 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/visual.spec.ts:41:24\n"
+        },
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  5069 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 5069 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 5069 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/visual.spec.ts:41:24\n"
+        },
+        {
+          "title": "visual walkthrough: expert-matching",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  8643 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: expert-matching.png\n\nCall log:\n  - Expect \"toHaveScreenshot(expert-matching.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 8643 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 8643 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/visual.spec.ts:41:24\n"
+        },
+        {
+          "title": "visual walkthrough: expert-matching",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  8412 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: expert-matching.png\n\nCall log:\n  - Expect \"toHaveScreenshot(expert-matching.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 8412 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 8412 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/visual.spec.ts:41:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T10:12:03.338Z",
+        "duration": 4300.4490000000005,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 4,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 1,
+      "signal": null,
+      "secs": 225.709,
+      "failed": true,
+      "tail": "(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77047) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77071) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77102) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77383) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77446) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77535) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77923) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77943) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:77969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:78035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:78063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('strong').filter({ hasText: '$60–$90 per 15 minutes' }) with timeout 5000ms\n  - waiting for locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\n\n\n  10 |   await expect(page.getByRole(\"alert\")).toContainText(\"The lowest price ($95) is higher than the highest ($65)\");\n  11 |   // Margaret's current price is unchanged by the rejected range.\n> 12 |   await expect(page.locator(\"strong\", { hasText: \"$60–$90 per 15 minutes\" })).toBeVisible();\n     |                                                                               ^\n  13 | });\n  14 |\n  15 | test(\"refuses a brief that asks for legal advice\", async ({ page }) => {\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/edgecases.spec.ts:12:79\n"
+        },
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('strong').filter({ hasText: '$60–$90 per 15 minutes' }) with timeout 5000ms\n  - waiting for locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\n\n\n  10 |   await expect(page.getByRole(\"alert\")).toContainText(\"The lowest price ($95) is higher than the highest ($65)\");\n  11 |   // Margaret's current price is unchanged by the rejected range.\n> 12 |   await expect(page.locator(\"strong\", { hasText: \"$60–$90 per 15 minutes\" })).toBeVisible();\n     |                                                                               ^\n  13 | });\n  14 |\n  15 | test(\"refuses a brief that asks for legal advice\", async ({ page }) => {\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/edgecases.spec.ts:12:79\n"
+        },
+        {
+          "title": "shows an honest no-match when Margaret drops the needed skill",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 35,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText(/charge outside your budget of \\$50–\\$100/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText(/charge outside your budget of \\$50–\\$100/) with timeout 5000ms\n  - waiting for getByText(/charge outside your budget of \\$50–\\$100/)\n\n\n  49 |   await next(page);\n  50 |   await expect(page.getByRole(\"heading\", { name: \"No match yet\" })).toBeVisible();\n> 51 |   await expect(page.getByText(/charge outside your budget of \\$50–\\$100/)).toBeVisible();\n     |                                                                            ^\n  52 |   await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeDisabled();\n  53 | });\n  54 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/edgecases.spec.ts:51:76\n"
+        },
+        {
+          "title": "shows an honest no-match when Margaret drops the needed skill",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 35,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText(/charge outside your budget of \\$50–\\$100/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText(/charge outside your budget of \\$50–\\$100/) with timeout 5000ms\n  - waiting for getByText(/charge outside your budget of \\$50–\\$100/)\n\n\n  49 |   await next(page);\n  50 |   await expect(page.getByRole(\"heading\", { name: \"No match yet\" })).toBeVisible();\n> 51 |   await expect(page.getByText(/charge outside your budget of \\$50–\\$100/)).toBeVisible();\n     |                                                                            ^\n  52 |   await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeDisabled();\n  53 | });\n  54 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/edgecases.spec.ts:51:76\n"
+        },
+        {
+          "title": "a buyer proposes, the expert accepts, and both see a confirmed session with a held payment and a link",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-booking.spec.ts",
+          "line": 337,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.') with timeout 5000ms\n  - waiting for getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.')\n\n\n  338 |   test.slow();\n  339 |   await page.getByRole(\"link\", { name: \"Propose a session\" }).click();\n> 340 |   await expect(page.getByText(\"You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.\")).toBeVisible();\n      |                                                                                                       ^\n  341 |   await expect(page.getByText(\"Nothing is booked or charged until Ruth Adeyemi accepts.\")).toBeVisible();\n  342 |   await productAudit(page, \"proposal form\");\n  343 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-booking.spec.ts:340:103\n"
+        },
+        {
+          "title": "a buyer proposes, the expert accepts, and both see a confirmed session with a held payment and a link",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-booking.spec.ts",
+          "line": 337,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.') with timeout 5000ms\n  - waiting for getByText('You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.')\n\n\n  338 |   test.slow();\n  339 |   await page.getByRole(\"link\", { name: \"Propose a session\" }).click();\n> 340 |   await expect(page.getByText(\"You and Ruth Adeyemi share a price range of $60–$90 per 15 minutes.\")).toBeVisible();\n      |                                                                                                       ^\n  341 |   await expect(page.getByText(\"Nothing is booked or charged until Ruth Adeyemi accepts.\")).toBeVisible();\n  342 |   await productAudit(page, \"proposal form\");\n  343 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-booking.spec.ts:340:103\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Price overlap: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Price overlap: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Price overlap: $60–$90 per 15 minutes')\n\n\n  116 |   await expect(page).toHaveURL(/#\\/app\\/buyer\\/match$/);\n  117 |   await expect(page.getByRole(\"heading\", { name: \"Agely matched you with Ruth Adeyemi\" })).toBeVisible();\n> 118 |   await expect(page.getByText(\"Price overlap: $60–$90 per 15 minutes\")).toBeVisible();\n      |                                                                         ^\n  119 |   await expect(page.getByText(/covers what you need/)).toBeVisible();\n  120 |   await expect(page.getByText(/Credentials are self-declared/)).toBeVisible();\n  121 |   await expect(page.getByRole(\"heading\", { name: \"Why not the others\" })).toBeVisible();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:118:73\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Price overlap: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Price overlap: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Price overlap: $60–$90 per 15 minutes')\n\n\n  116 |   await expect(page).toHaveURL(/#\\/app\\/buyer\\/match$/);\n  117 |   await expect(page.getByRole(\"heading\", { name: \"Agely matched you with Ruth Adeyemi\" })).toBeVisible();\n> 118 |   await expect(page.getByText(\"Price overlap: $60–$90 per 15 minutes\")).toBeVisible();\n      |                                                                         ^\n  119 |   await expect(page.getByText(/covers what you need/)).toBeVisible();\n  120 |   await expect(page.getByText(/Credentials are self-declared/)).toBeVisible();\n  121 |   await expect(page.getByRole(\"heading\", { name: \"Why not the others\" })).toBeVisible();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:118:73\n"
+        },
+        {
+          "title": "when nobody fits, the buyer is told whether the gap is price or skill",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 133,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText(/charge outside your budget of \\$20–\\$30/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText(/charge outside your budget of \\$20–\\$30/) with timeout 5000ms\n  - waiting for getByText(/charge outside your budget of \\$20–\\$30/)\n\n\n  138 |   await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n  139 |   await expect(page.getByRole(\"heading\", { name: \"No match yet\" })).toBeVisible();\n> 140 |   await expect(page.getByText(/charge outside your budget of \\$20–\\$30/)).toBeVisible();\n      |                                                                           ^\n  141 |   await productAudit(page, \"no match\");\n  142 |\n  143 |   await page.getByRole(\"link\", { name: \"Start a new brief\" }).click();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:140:75\n"
+        },
+        {
+          "title": "when nobody fits, the buyer is told whether the gap is price or skill",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 133,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText(/charge outside your budget of \\$20–\\$30/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText(/charge outside your budget of \\$20–\\$30/) with timeout 5000ms\n  - waiting for getByText(/charge outside your budget of \\$20–\\$30/)\n\n\n  138 |   await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n  139 |   await expect(page.getByRole(\"heading\", { name: \"No match yet\" })).toBeVisible();\n> 140 |   await expect(page.getByText(/charge outside your budget of \\$20–\\$30/)).toBeVisible();\n      |                                                                           ^\n  141 |   await productAudit(page, \"no match\");\n  142 |\n  143 |   await page.getByRole(\"link\", { name: \"Start a new brief\" }).click();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:140:75\n"
+        },
+        {
+          "title": "when multiple experts fit, the buyer sees up to three matches and can choose who to propose to",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 165,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.') with timeout 5000ms\n  - waiting for getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.')\n\n\n  200 |   await expect(page).toHaveURL(/#\\/app\\/buyer\\/proposal$/);\n  201 |   await expect(page.getByRole(\"heading\", { name: \"Propose a session to Nadia Silva\" })).toBeVisible();\n> 202 |   await expect(page.getByText(\"You and Nadia Silva share a price range of $92–$100 per 15 minutes.\")).toBeVisible();\n      |                                                                                                       ^\n  203 |   await page.reload();\n  204 |   await expect(page.getByRole(\"heading\", { name: \"Propose a session to Nadia Silva\" })).toBeVisible();\n  205 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:202:103\n"
+        },
+        {
+          "title": "when multiple experts fit, the buyer sees up to three matches and can choose who to propose to",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 165,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.') with timeout 5000ms\n  - waiting for getByText('You and Nadia Silva share a price range of $92–$100 per 15 minutes.')\n\n\n  200 |   await expect(page).toHaveURL(/#\\/app\\/buyer\\/proposal$/);\n  201 |   await expect(page.getByRole(\"heading\", { name: \"Propose a session to Nadia Silva\" })).toBeVisible();\n> 202 |   await expect(page.getByText(\"You and Nadia Silva share a price range of $92–$100 per 15 minutes.\")).toBeVisible();\n      |                                                                                                       ^\n  203 |   await page.reload();\n  204 |   await expect(page.getByRole(\"heading\", { name: \"Propose a session to Nadia Silva\" })).toBeVisible();\n  205 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-buyer.spec.ts:202:103\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $60–$90 per 15 minutes')\n\n\n  83 |   await page.getByLabel(\"Highest price per 15 minutes\").fill(\"90\");\n  84 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n> 85 |   await expect(page.getByText(\"Confirmed: $60–$90 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  86 |\n  87 |   // Close and come back: reload, sign out, sign in again.\n  88 |   await page.reload();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:85:69\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $60–$90 per 15 minutes')\n\n\n  83 |   await page.getByLabel(\"Highest price per 15 minutes\").fill(\"90\");\n  84 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n> 85 |   await expect(page.getByText(\"Confirmed: $60–$90 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  86 |\n  87 |   // Close and come back: reload, sign out, sign in again.\n  88 |   await page.reload();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:85:69\n"
+        },
+        {
+          "title": "an expert can confirm a price entered with Devanagari and Tamil decimal digits",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 159,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $60–$90 per 15 minutes')\n\n\n  168 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n  169 |\n> 170 |   await expect(page.getByText(\"Confirmed: $60–$90 per 15 minutes\")).toBeVisible();\n      |                                                                     ^\n  171 | });\n  172 |\n  173 | test(\"an untouched skill field follows the language while a typed edit is kept\", async ({ page }) => {\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:170:69\n"
+        },
+        {
+          "title": "an expert can confirm a price entered with Devanagari and Tamil decimal digits",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 159,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $60–$90 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $60–$90 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $60–$90 per 15 minutes')\n\n\n  168 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n  169 |\n> 170 |   await expect(page.getByText(\"Confirmed: $60–$90 per 15 minutes\")).toBeVisible();\n      |                                                                     ^\n  171 | });\n  172 |\n  173 | test(\"an untouched skill field follows the language while a typed edit is kept\", async ({ page }) => {\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:170:69\n"
+        },
+        {
+          "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 223,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $65–$95 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $65–$95 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $65–$95 per 15 minutes')\n\n\n  275 |   await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n  276 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n> 277 |   await expect(page.getByText(\"Confirmed: $65–$95 per 15 minutes\")).toBeVisible();\n      |                                                                     ^\n  278 | });\n  279 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:277:69\n"
+        },
+        {
+          "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 223,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Confirmed: $65–$95 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Confirmed: $65–$95 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Confirmed: $65–$95 per 15 minutes')\n\n\n  275 |   await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n  276 |   await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n> 277 |   await expect(page.getByText(\"Confirmed: $65–$95 per 15 minutes\")).toBeVisible();\n      |                                                                     ^\n  278 | });\n  279 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/product-expert.spec.ts:277:69\n"
+        },
+        {
+          "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 5,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('$60–$90 per 15 minutes').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('$60–$90 per 15 minutes').first() with timeout 5000ms\n  - waiting for getByText('$60–$90 per 15 minutes').first()\n\n\n  26 |\n  27 |     await expect(page.getByRole(\"heading\", { name: \"What should Margaret charge?\" })).toBeVisible();\n> 28 |     await expect(page.getByText(\"$60–$90 per 15 minutes\").first()).toBeVisible();\n     |                                                                    ^\n  29 |     await page.getByRole(\"button\", { name: /I'd rather charge \\$65–\\$95/ }).click();\n  30 |     await expect(page.getByText(\"$65–$95 per 15 minutes\", { exact: true })).toBeVisible();\n  31 |     await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:28:68\n"
+        },
+        {
+          "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 5,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('$60–$90 per 15 minutes').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('$60–$90 per 15 minutes').first() with timeout 5000ms\n  - waiting for getByText('$60–$90 per 15 minutes').first()\n\n\n  26 |\n  27 |     await expect(page.getByRole(\"heading\", { name: \"What should Margaret charge?\" })).toBeVisible();\n> 28 |     await expect(page.getByText(\"$60–$90 per 15 minutes\").first()).toBeVisible();\n     |                                                                    ^\n  29 |     await page.getByRole(\"button\", { name: /I'd rather charge \\$65–\\$95/ }).click();\n  30 |     await expect(page.getByText(\"$65–$95 per 15 minutes\", { exact: true })).toBeVisible();\n  31 |     await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:28:68\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 50,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Budget: $50–$100 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Budget: $50–$100 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Budget: $50–$100 per 15 minutes')\n\n\n  64 |     await highest.fill(\"１００\");\n  65 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n> 66 |     await expect(page.getByText(\"Budget: $50–$100 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  67 |     await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeEnabled();\n  68 |   });\n  69 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:66:69\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 50,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Budget: $50–$100 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Budget: $50–$100 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Budget: $50–$100 per 15 minutes')\n\n\n  64 |     await highest.fill(\"１００\");\n  65 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n> 66 |     await expect(page.getByText(\"Budget: $50–$100 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  67 |     await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeEnabled();\n  68 |   });\n  69 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:66:69\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 70,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Budget: $50–$100 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Budget: $50–$100 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Budget: $50–$100 per 15 minutes')\n\n\n  77 |     await expect(page.getByLabel(\"The problem, in one sentence\")).toHaveValue(/commercial terms/);\n  78 |     await expect(page.getByText(\"30 minutes (2 × 15 min)\")).toBeVisible();\n> 79 |     await expect(page.getByText(\"Budget: $50–$100 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  80 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n  81 |     await next(page);\n  82 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:79:69\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 70,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Budget: $50–$100 per 15 minutes')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Budget: $50–$100 per 15 minutes') with timeout 5000ms\n  - waiting for getByText('Budget: $50–$100 per 15 minutes')\n\n\n  77 |     await expect(page.getByLabel(\"The problem, in one sentence\")).toHaveValue(/commercial terms/);\n  78 |     await expect(page.getByText(\"30 minutes (2 × 15 min)\")).toBeVisible();\n> 79 |     await expect(page.getByText(\"Budget: $50–$100 per 15 minutes\")).toBeVisible();\n     |                                                                     ^\n  80 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n  81 |     await next(page);\n  82 |\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:79:69\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 170,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('alert')\nExpected substring: \"$75 is outside the range you and Margaret share ($80–$90)\"\nReceived string:    \"$75 is outside the range you and Margaret share ($80-$90). Choose a price in that range.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" getByRole('alert') with timeout 5000ms\n  - waiting for getByRole('alert')\n    13 × locator resolved to <p role=\"alert\" class=\"notice notice--error\">$75 is outside the range you and Margaret share (…</p>\n       - unexpected value \"$75 is outside the range you and Margaret share ($80-$90). Choose a price in that range.\"\n\n\n  185 |     await expect(page.getByRole(\"button\", { name: \"Send proposal to Margaret\" })).toBeVisible();\n  186 |     await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeDisabled();\n> 187 |     await expect(page.getByRole(\"alert\")).toContainText(\"$75 is outside the range you and Margaret share ($80–$90)\");\n      |                                           ^\n  188 |     await page.getByLabel(/Price per 15 minutes/).fill(\"80\");\n  189 |     await page.getByRole(\"button\", { name: \"Send proposal to Margaret\" }).press(\"Enter\");\n  190 |     await next(page);\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:187:43\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 170,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('alert')\nExpected substring: \"$75 is outside the range you and Margaret share ($80–$90)\"\nReceived string:    \"$75 is outside the range you and Margaret share ($80-$90). Choose a price in that range.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" getByRole('alert') with timeout 5000ms\n  - waiting for getByRole('alert')\n    14 × locator resolved to <p role=\"alert\" class=\"notice notice--error\">$75 is outside the range you and Margaret share (…</p>\n       - unexpected value \"$75 is outside the range you and Margaret share ($80-$90). Choose a price in that range.\"\n\n\n  185 |     await expect(page.getByRole(\"button\", { name: \"Send proposal to Margaret\" })).toBeVisible();\n  186 |     await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toBeDisabled();\n> 187 |     await expect(page.getByRole(\"alert\")).toContainText(\"$75 is outside the range you and Margaret share ($80–$90)\");\n      |                                           ^\n  188 |     await page.getByLabel(/Price per 15 minutes/).fill(\"80\");\n  189 |     await page.getByRole(\"button\", { name: \"Send proposal to Margaret\" }).press(\"Enter\");\n  190 |     await next(page);\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:187:43\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 218,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('alert')\nExpected substring: \"$95 is outside the range you and Margaret share ($60–$90)\"\nReceived string:    \"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" getByRole('alert') with timeout 5000ms\n  - waiting for getByRole('alert')\n    14 × locator resolved to <p role=\"alert\" class=\"notice notice--error\">$95 is outside the range you and Margaret share (…</p>\n       - unexpected value \"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\n\n\n  222 |     const price = page.getByLabel(/Price per 15 minutes/);\n  223 |     await price.fill(\"95\");\n> 224 |     await expect(page.getByRole(\"alert\")).toContainText(\"$95 is outside the range you and Margaret share ($60–$90)\");\n      |                                           ^\n  225 |     await price.fill(\"75\");\n  226 |     await expect(page.getByText(\"Total: $150 for 30 minutes\")).toBeVisible();\n  227 |     await page.getByRole(\"button\", { name: \"Send proposal to Margaret\" }).click();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:224:43\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 218,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: getByRole('alert')\nExpected substring: \"$95 is outside the range you and Margaret share ($60–$90)\"\nReceived string:    \"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" getByRole('alert') with timeout 5000ms\n  - waiting for getByRole('alert')\n    14 × locator resolved to <p role=\"alert\" class=\"notice notice--error\">$95 is outside the range you and Margaret share (…</p>\n       - unexpected value \"$95 is outside the range you and Margaret share ($60-$90). Choose a price in that range.\"\n\n\n  222 |     const price = page.getByLabel(/Price per 15 minutes/);\n  223 |     await price.fill(\"95\");\n> 224 |     await expect(page.getByRole(\"alert\")).toContainText(\"$95 is outside the range you and Margaret share ($60–$90)\");\n      |                                           ^\n  225 |     await price.fill(\"75\");\n  226 |     await expect(page.getByText(\"Total: $150 for 30 minutes\")).toBeVisible();\n  227 |     await page.getByRole(\"button\", { name: \"Send proposal to Margaret\" }).click();\n    at $TMPDIR/agely-bench-fm-f2-range-hyphen-nXVHT5/agely/e2e/walkthrough.spec.ts:224:43\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T10:12:07.903Z",
+        "duration": 225417.712,
+        "expected": 402,
+        "skipped": 0,
+        "unexpected": 28,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 235.787
+}

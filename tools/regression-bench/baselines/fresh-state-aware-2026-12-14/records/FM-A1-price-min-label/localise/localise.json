@@ -1,0 +1,33 @@
+[
+  {
+    "check": "e2e",
+    "id": "4 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.",
+      "[min-960x640] explains a price range whose minimum is above its maximum: Test timeout of 30000ms exceeded.",
+      "[desktop-1440x900] requires a new explicit proposal after Margaret changes her confirmed price: Test timeout of 30000ms exceeded.",
+      "[min-960x640] requires a new explicit proposal after Margaret changes her confirmed price: Test timeout of 30000ms exceeded."
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "lines": [
+          43,
+          43
+        ],
+        "line": 43,
+        "evidence": [
+          "src/demo/screens/PriceScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-            <label htmlFor=\"price-min\">{t(\"Lowest price per 15 minutes ($)\")}</label>\n+            <label htmlFor=\"price-low\">{t(\"Lowest price per 15 minutes ($)\")}</label>",
+        "remediation": "restore: <label htmlFor=\"price-min\">{t(\"Lowest price per 15 minutes ($)\")}</label>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"explains a price range whose minimum is above its maximum\""
+  }
+]

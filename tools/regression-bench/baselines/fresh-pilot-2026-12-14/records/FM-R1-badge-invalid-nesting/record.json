@@ -1,0 +1,95 @@
+{
+  "id": "FM-R1-badge-invalid-nesting",
+  "worktree": "$TMPDIR/agely-bench-fm-r1-badge-invalid-nesting-aBzRka/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.238,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.086,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.36,
+      "failed": false,
+      "tail": " ✓ src/product/adapters/adapters.test.ts (61 tests) 267ms\n ✓ src/product/adapters/crossDeviceFlow.test.ts (8 tests) 816ms\n ✓ src/product/adapters/store.test.ts (12 tests) 30ms\n ✓ worker/src/index.test.ts (20 tests) 228ms\n ✓ worker/tests/calendar.test.js (1 test) 49ms\n ✓ site/i18n/tools.test.js (5 tests) 139ms\n ✓ src/product/usecases/sweep.test.ts (3 tests) 1173ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1110ms\n ✓ site/i18n/core.test.js (12 tests) 29ms\n ✓ scripts/site-check-server.test.mjs (4 tests) 38ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 30ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 36ms\n ✓ src/product/standins/standins.test.ts (63 tests) 50ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 61ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 72ms\n ✓ src/product/model/money.test.ts (10 tests) 18ms\n ✓ src/product/model/times.test.ts (13 tests) 22ms\n ✓ worker/src/stripe.test.ts (44 tests) 17ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 17ms\n ✓ src/demo/state/dates.test.ts (3 tests) 22ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 229ms\n ✓ worker/src/payments.test.ts (30 tests) 33ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 38ms\n ✓ src/demo/live/state.test.ts (13 tests) 6ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 8ms\n ✓ worker/src/store.test.ts (32 tests) 11ms\n ✓ src/i18n/seeds.test.ts (6 tests) 6ms\n ✓ src/product/usecases/account.test.ts (8 tests) 7ms\n ✓ site/costs/costs.test.js (4 tests) 7ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 7ms\n ✓ src/product/standins/store.test.ts (7 tests) 5ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 3ms\n ✓ src/demo/live/client.test.ts (4 tests) 8ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 4ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 34ms\n ✓ src/product/routes.test.ts (12 tests) 9ms\n ✓ src/governance.test.ts (7 tests) 10ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 4ms\n ✓ src/lib/errors.test.ts (5 tests) 5ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 7ms\n ✓ scripts/i18n-check.test.js (7 tests) 4ms\n ✓ src/product/standins/payments.test.ts (7 tests) 3ms\n ✓ scripts/desktop-messages.test.js (3 tests) 3ms\n ✓ src/product/copy.test.ts (1 test) 2ms\n ✓ src/manifestVersions.test.ts (1 test) 2ms\n ✓ scripts/site-check-url.test.js (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  18:15:54\n   Duration  3.01s (tests 40%, transform 30%, import 21%, environment 8%, worker 1%)\n\n    Isolate  60 workers spawned · ~99ms startup each (spawn + environment, per file)\n             at least ~749ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to $SCRATCH/pilotwt/tools/regression-bench/results/pilot-fastmode-2026-12-14T09-58-48-634Z/FM-R1-badge-invalid-nesting/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.145,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.105,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.525,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-X-HczE2x.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 114ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-X-HczE2x.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 114ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.15,
+      "failed": false,
+      "tail": "[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret s...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"en\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n[WebServer] 6:16:00 PM [vite] (client) [console.error] In HTML, <div> cannot be a descendant of <p>.\n[WebServer] This will cause a hydration error.\n[WebServer] \n[WebServer]   ...\n[WebServer]     <I18nProvider>\n[WebServer]       <App>\n[WebServer]         <div className=\"app\">\n[WebServer]           <header>\n[WebServer]           <main className=\"app-main\">\n[WebServer]             <LanguageSelector>\n[WebServer]             <DemoApp>\n[WebServer]               <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                 <div className=\"demo\">\n[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret s...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"en\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T10:15:58.356Z",
+        "duration": 2850.549,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 0,
+      "signal": null,
+      "secs": 200.351,
+      "failed": false,
+      "tail": "[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret अ...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"hi\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"hi\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n[WebServer] 6:19:20 PM [vite] (client) [console.error] In HTML, <div> cannot be a descendant of <p>.\n[WebServer] This will cause a hydration error.\n[WebServer] \n[WebServer]   ...\n[WebServer]     <I18nProvider>\n[WebServer]       <App>\n[WebServer]         <div className=\"app\">\n[WebServer]           <header>\n[WebServer]           <main className=\"app-main\">\n[WebServer]             <LanguageSelector>\n[WebServer]             <DemoApp>\n[WebServer]               <DemoChrome state={{locale:\"fr\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                 <div className=\"demo\">\n[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret f...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"fr\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"fr\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T10:16:01.462Z",
+        "duration": 200056.249,
+        "expected": 430,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 208.109
+}
