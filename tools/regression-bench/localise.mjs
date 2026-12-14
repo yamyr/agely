@@ -15,7 +15,8 @@
 //   unknown    nothing in the change explains the failure
 // File proximity, coverage and correlation never raise a suspect above "possible".
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -305,7 +306,11 @@ function recheck(finding) {
   return false;
 }
 
-if (!args["no-confirm"]) {
+// Confirmation reverts hunks in place, so it only runs in a disposable worktree under the system
+// temp folder (bench.mjs makes one per case). Anywhere else it never touches the files.
+const disposable = [os.tmpdir(), realpathSync(os.tmpdir())].some((t) => REPO.startsWith(`${t}${path.sep}`));
+if (!args["no-confirm"] && !disposable) console.error(`Not confirming by revert: ${REPO} is not a disposable worktree. Suspects stay likely or possible.`);
+if (!args["no-confirm"] && disposable) {
   const tried = new Map();
   for (const finding of findings) {
     const order = [...new Map(finding.suspects.sort((p, q) => (p.cls === "likely" ? 0 : 1) - (q.cls === "likely" ? 0 : 1)).map((s) => [s.hunk.id, s])).values()].slice(0, 3);

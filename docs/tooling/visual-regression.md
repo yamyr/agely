@@ -102,3 +102,116 @@ The final functional and accessibility run passed all 430 Playwright tests, and 
 This pilot covers one scripted English state per selected screen. Existing layout, keyboard and axe checks provide the accessibility assertions. Exact image comparison depends on the rendering environment, and the macOS GitHub Actions runner has yet to be calibrated against these references.
 
 Extend the walkthrough using `visitEveryStep()` and stable scenario names. Pin the browser clock for date-bearing states and add explicit keyboard-focus captures for critical controls. Then verify the full set on the `macos-15` runner before enabling an advisory CI job that compares against target-branch baselines and uploads reports for review.
+
+## State-aware capture (phase 2)
+
+`e2e/visualStates.ts` lists 19 walkthrough states, each with a stable checkpoint identity
+(`app/screen/state` plus the viewport), the scenario that reaches it, the components that render
+it and why it matters. They include blocked, validation, read-only and other-expert states that
+the pilot's three captures never reached. The pilot's three titles and images are unchanged.
+
+Each capture attaches three things to the Playwright report:
+
+| Attachment | Contents |
+| --- | --- |
+| `visual-state.json` | App, screen, state, scenario, viewport, locale, renderer (browser, platform, architecture, OS), commit, components, alerts, runtime diagnostics with source-mapped lines |
+| `evidence.json` | Every visible element's stable key, box in screenshot coordinates, text, field value and a fixed set of computed styles, read after animations finish |
+| screenshot triplet on failure | Expected, actual and diff images |
+
+A state fails when it cannot be reached, when an alert appears where none is expected (or is
+missing where one is), when the page logs an error, throws or a request fails, or when a pixel
+differs. The clock is fixed so booked-session dates do not move.
+
+### Reviewing references
+
+`e2e/visual-baselines/manifest.json` describes every reference image and records its SHA-256.
+New entries start with `"reviewed": null`. Recording a reviewer is a person's action after
+looking at the image. No tool in this repository sets it.
+
+```sh
+node tools/regression-bench/visual-manifest.mjs check   # 0 all reviewed, 3 some unreviewed, 1 changed/missing/undescribed
+```
+
+The 32 references added for the new states were captured at `092f3d9` and await review.
+
+## Toolchain
+
+The repository pins Bun in `package.json` and CI. The lockfile pins Playwright, which fixes the
+Chromium revision. CI uses stable Rust and installs `cargo-deny`. To check a machine:
+
+```sh
+node tools/regression-bench/doctor.mjs
+```
+
+It compares the installed tools with those pins and prints install commands. It installs
+nothing. Install commands for a fresh macOS machine:
+
+```sh
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.3.10"
+bunx playwright install chromium
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -c rustfmt,clippy
+cargo install --locked cargo-deny@0.22.3
+bun install --frozen-lockfile
+```
+
+## Benchmark, impact and fault localisation
+
+`tools/regression-bench/` measures what the checks catch. See its README for the details. It
+runs 25 controlled cases and historical revisions in disposable worktrees. It estimates which
+states a change can reach (`impact.mjs`). For each failing check it traces changed pixels to
+elements, changed CSS properties and tokens to diff hunks, and exceptions to source lines
+(`localise.mjs`). A suspect is **confirmed** only when reverting that one hunk in a throwaway
+worktree makes the failing check pass. `report.mjs` assembles one report from a run. Its checks
+follow `/gstack-verify` and its gate findings follow `/gstack-review` Step 4. Nothing in these
+tools calls a model, updates a reference or edits application code outside a throwaway worktree.
+
+## Proposed advisory CI job
+
+This is a proposal only. It is not in `.github/workflows/`. It adds no blocking gate and changes
+no existing job. It uses the same runner and pins as the e2e job:
+
+```yaml
+  visual:
+    name: visual states (advisory)
+    runs-on: macos-15
+    timeout-minutes: 20
+    continue-on-error: true   # advisory until the runner is calibrated
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install chromium
+      - name: reference manifest
+        run: node tools/regression-bench/visual-manifest.mjs check || [ $? -eq 3 ]
+      - name: visual states
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: visual.json
+          GIT_COMMIT: ${{ github.sha }}
+        run: bunx playwright test --config playwright.visual.config.ts --reporter=json,html
+      - name: impact and fault report
+        if: failure()
+        run: |
+          node tools/regression-bench/impact.mjs --base origin/${{ github.base_ref }} --failed visual.json --json impact.json || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: visual-states
+          path: |
+            visual.json
+            impact.json
+            test-results/visual/
+            playwright-report/visual/
+          if-no-files-found: ignore
+```
+
+The job never passes `--update-snapshots`, so it cannot create or replace a reference. Before
+it can become blocking:
+
+1. Calibrate the runner. On a `workflow_dispatch` run, compare the committed references at an
+   unchanged commit several times. The local references come from macOS 15.6 on Apple Silicon.
+   Matching OS and browser labels alone does not prove the runner renders the same pixels.
+2. If they differ, capture runner references in a reviewed pull request instead of loosening
+   the zero-pixel threshold.
+3. Review all 38 manifest entries.

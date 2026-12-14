@@ -144,8 +144,13 @@ export function score(dir) {
     if (!c) continue;
     const detected = fired.length > 0;
     const outcome = rec.error ? "ERROR" : c.defect ? (detected ? "TP" : "FN") : detected ? "FP" : "TN";
+    // Second view, fixed before any state-aware result was read: the gate scan (/gstack-review
+    // Step 4) also counts when impact.mjs exits non-zero (a high or >= 7/10 gate finding).
+    const gate = rec.detectors.impact?.code ? ["gate-scan"] : [];
+    const detectedG = detected || gate.length > 0;
+    const outcomeWithGate = rec.error ? "ERROR" : c.defect ? (detectedG ? "TP" : "FN") : detectedG ? "FP" : "TN";
     rows.push({
-      id, category: c.category, defect: c.defect, outcome, fired,
+      id, category: c.category, defect: c.defect, outcome, outcomeWithGate, gate, fired,
       failing: Object.fromEntries(Object.entries(rec.detectors).filter(([, r]) => r.failed).map(([n, r]) => [n, (r.failures ?? []).map((f) => `${f.project ? `[${f.project}] ` : ""}${f.title}`).slice(0, 6)])),
       localisation: c.defect && detected ? localisation(rec.detectors, c.root_cause) : "n/a",
       rca: c.defect && detected ? rcaClass(path.join(dir, id, "localise", "localise.json"), c.root_cause) : null,
@@ -171,8 +176,11 @@ export function score(dir) {
   const rcaRows = loc.filter((r) => r.rca && r.rca.root !== "not run");
   const rca = rcaRows.length ? Object.fromEntries(["confirmed", "likely", "possible", "unknown"].map((k) => [k, rcaRows.filter((r) => r.rca.root === k).length])) : null;
   if (rca) rca.wrongConfirmed = rcaRows.reduce((s, r) => s + r.rca.wrongConfirmed, 0);
+  const g = (o) => rows.filter((r) => r.outcomeWithGate === o).length;
+  const withGate = rows.some((r) => r.outcomeWithGate !== r.outcome) || rows.some((r) => r.gate.length) ? { tp: g("TP"), fp: g("FP"), fn: g("FN"), tn: g("TN"), precision: g("TP") + g("FP") ? g("TP") / (g("TP") + g("FP")) : null, recall: g("TP") + g("FN") ? g("TP") / (g("TP") + g("FN")) : null } : null;
   return {
     dir: path.relative(REPO, dir),
+    withGate,
     totals: { cases: rows.length, tp, fp, fn, tn, errors: n("ERROR") },
     precision: tp + fp ? tp / (tp + fp) : null,
     recall: tp + fn ? tp / (tp + fn) : null,
@@ -193,6 +201,7 @@ export function report(s) {
     "",
     `Cases ${s.totals.cases}: TP ${s.totals.tp}, FN ${s.totals.fn}, FP ${s.totals.fp}, TN ${s.totals.tn}, errors ${s.totals.errors}`,
     `Precision ${pct(s.precision)} · Recall ${pct(s.recall)}`,
+    ...(s.withGate ? [`With the gate scan counted as a detection: TP ${s.withGate.tp}, FN ${s.withGate.fn}, FP ${s.withGate.fp}, TN ${s.withGate.tn}; precision ${pct(s.withGate.precision)} · recall ${pct(s.withGate.recall)}`] : []),
     `Root cause named by the platform's own output (of ${s.rootCause.detected} detected): exact line ${s.rootCause.line}, file only ${s.rootCause.file}, not named ${s.rootCause.none}`,
     ...(s.rca ? [`Localiser classification of the true root-cause line (${Object.values(s.rca).slice(0, 4).reduce((a, b) => a + b, 0)} detected defects with a report): confirmed ${s.rca.confirmed}, likely ${s.rca.likely}, possible ${s.rca.possible}, unknown ${s.rca.unknown}; wrong confirmations ${s.rca.wrongConfirmed}`] : []),
     `Control (unpatched): detectors failing ${s.control ? s.control.fired.join(", ") || "none" : "not run"}; visual ${s.control?.visual ? `${s.control.visual.tests} comparisons, ${s.control.visual.unexpected} failed, ${s.control.visual.flaky} flaky` : "n/a"}`,
@@ -204,7 +213,7 @@ export function report(s) {
     "",
     "| Case | Outcome | Detectors that failed | Root cause named | Localiser |",
     "| --- | --- | --- | --- | --- |",
-    ...s.rows.map((r) => `| ${r.id} | ${r.outcome} | ${r.fired.join(", ") || "—"} | ${r.localisation} | ${r.rca ? r.rca.root : "—"} |`),
+    ...s.rows.map((r) => `| ${r.id} | ${r.outcome} | ${[...r.fired, ...(r.gate ?? [])].join(", ") || "—"} | ${r.localisation} | ${r.rca ? r.rca.root : "—"} |`),
   ];
   return `${lines.join("\n")}\n`;
 }
