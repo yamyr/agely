@@ -10,6 +10,8 @@ const DEV_SERVER_URL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
+  // The visual pilot uses its own config until the CI renderer is calibrated.
+  testIgnore: "**/visual.spec.ts",
   use: {
     baseURL: DEV_SERVER_URL,
     trace: "retain-on-failure",

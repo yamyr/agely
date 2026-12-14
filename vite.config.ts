@@ -70,7 +70,8 @@ export default defineConfig(async ({ command }) => ({
     port: 1420,
     strictPort: true,
     watch: {
-      ignored: ["**/desktop/target/**"],
+      // Playwright writes HTML trace resources while other browser tests are running.
+      ignored: ["**/desktop/target/**", "**/test-results/**", "**/playwright-report/**"],
     },
   },
 }));
