@@ -1,0 +1,33 @@
+[
+  {
+    "check": "e2e",
+    "id": "4 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] shows an honest no-match when Margaret drops the needed skill: Test timeout of 30000ms exceeded.",
+      "[min-960x640] shows an honest no-match when Margaret drops the needed skill: Test timeout of 30000ms exceeded.",
+      "[desktop-1440x900] can also type a change as the alternative to talking: Test timeout of 30000ms exceeded.",
+      "[min-960x640] can also type a change as the alternative to talking: Test timeout of 30000ms exceeded."
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/ProfileScreen.tsx",
+        "lines": [
+          23,
+          23
+        ],
+        "line": 23,
+        "evidence": [
+          "src/demo/screens/ProfileScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-        <label htmlFor={inputId}>{t(\"Rename “{0}”\", competency.label)}</label>\n+        <label>{t(\"Rename “{0}”\", competency.label)}</label>",
+        "remediation": "restore: <label htmlFor={inputId}>{t(\"Rename “{0}”\", competency.label)}</label>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"shows an honest no-match when Margaret drops the needed skill\""
+  }
+]

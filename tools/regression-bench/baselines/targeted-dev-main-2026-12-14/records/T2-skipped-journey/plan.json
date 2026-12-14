@@ -1,0 +1,11 @@
+{
+  "mode": "full",
+  "reasons": [
+    "test or config changed: e2e/edgecases.spec.ts"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": []
+}

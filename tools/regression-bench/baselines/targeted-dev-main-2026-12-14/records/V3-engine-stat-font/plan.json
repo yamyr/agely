@@ -1,0 +1,196 @@
+{
+  "mode": "targeted",
+  "reasons": [],
+  "states": [
+    "engine--completed"
+  ],
+  "stateTitles": [
+    "visual walkthrough: engine / completed"
+  ],
+  "unitFiles": [],
+  "e2e": [
+    {
+      "project": "desktop-1440x900",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "runs fully offline: no requests leave the local dev server (SC-005)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "navigation.spec.ts",
+      "title": "jumps between chapters and restarts in one action (SC-002)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    },
+    {
+      "project": "min-960x640",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 13 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 8 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "runs fully offline: no requests leave the local dev server (SC-005)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "navigation.spec.ts",
+      "title": "jumps between chapters and restarts in one action (SC-002)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    }
+  ],
+  "touched": [
+    "src/demo/screens/EngineScreen.tsx"
+  ]
+}

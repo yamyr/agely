@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { DEFAULT_DETECTORS, DETECTORS, STATE_AWARE_DETECTORS } from "./detectors.mjs";
+import { DEFAULT_DETECTORS, DETECTORS, STATE_AWARE_DETECTORS, TARGETED_DETECTORS } from "./detectors.mjs";
 import { applyPatch, BENCH_DIR, PILOT_OVERLAY, createWorktree, git, overlay, readJson, removeWorktree, REPO, writeJson } from "./lib.mjs";
 
 const { values: args } = parseArgs({
@@ -17,6 +17,8 @@ const { values: args } = parseArgs({
     cases: { type: "string" },
     detectors: { type: "string" },
     "control-repeat": { type: "string", default: "5" },
+    // Fast mode: the e2e coverage map built by e2e-map.mjs at the cases' base commit.
+    "e2e-map": { type: "string" },
     "no-control": { type: "boolean", default: false },
     score: { type: "string" },
     keep: { type: "boolean", default: false },
@@ -38,7 +40,7 @@ if (args.score) {
 
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 const outRoot = path.join(BENCH_DIR, "results", `${args.label}-${stamp}`);
-const detectors = args.detectors ? args.detectors.split(",") : args.profile === "state-aware" ? STATE_AWARE_DETECTORS : DEFAULT_DETECTORS;
+const detectors = args.detectors ? args.detectors.split(",") : args.profile === "targeted" ? TARGETED_DETECTORS : args.profile === "state-aware" ? STATE_AWARE_DETECTORS : DEFAULT_DETECTORS;
 const wanted = args.cases ? new Set(args.cases.split(",")) : null;
 const cases = manifest.cases.filter((c) => !wanted || wanted.has(c.id));
 const source = { head: git(["rev-parse", "--short", "HEAD"]), dirty: git(["status", "--porcelain"]) !== "" };
@@ -70,9 +72,10 @@ for (const c of queue) {
     overlay(dir);
     if (c.patch) applyPatch(dir, path.join(caseDir, c.patch));
     for (const name of detectors) {
-      const opts = c.id === "CONTROL" && name === "visual" ? { repeat: Number(args["control-repeat"]) } : {};
+      const opts = c.id === "CONTROL" && name.replace(/-targeted$/, "") === "visual" ? { repeat: Number(args["control-repeat"]) } : {};
       process.stdout.write(`${c.id} ${name} … `);
-      const result = DETECTORS[name](dir, out, { ...opts, record: record.detectors, baseEvidence: existsSync(baseEvidenceFile) ? baseEvidenceFile : null });
+      // The unpatched control always runs the full suites: it measures the environment.
+      const result = DETECTORS[c.id === "CONTROL" ? name.replace(/-targeted$/, "") : name](dir, out, { ...opts, record: record.detectors, baseEvidence: existsSync(baseEvidenceFile) ? baseEvidenceFile : null, e2eMap: args["e2e-map"] ? path.resolve(args["e2e-map"]) : null });
       record.detectors[name] = result;
       console.log(`${result.failed ? "FAIL" : "pass"} ${result.secs.toFixed(1)}s${result.failures ? ` (${result.failures.length} failing)` : ""}`);
     }

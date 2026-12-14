@@ -1,0 +1,141 @@
+{
+  "id": "R1-missing-list-key",
+  "worktree": "$TMPDIR/agely-bench-r1-missing-list-key-w3Bpzg/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.085,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/EngineScreen.tsx:51 [import-graph] → engine--completed\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/EngineScreen.tsx:51 [import-graph] → engine--completed\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 1,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.187,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.087,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.23,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.107,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.531,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-B-2lulEp.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 116ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-B-2lulEp.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 116ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 1.941,
+      "failed": true,
+      "tail": "        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R1-missing-list-key/visual-results/visual-visual-walkthrough-engine-completed-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2) [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ─────────\n\n    Error: runtime errors while reaching this state\n\n    expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 9\n\n    - Array []\n    + Array [\n    +   Object {\n    +     \"kind\": \"console.error\",\n    +     \"text\": \"Each child in a list should have a unique \\\"key\\\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n    +\n    + Check the render method of `EngineScreen`. \",\n    +     \"where\": \"/@vite/client:363\",\n    +   },\n    + ]\n\n      67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n      68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n    > 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n         |                                                                                       ^\n      70 |\n      71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n      72 |       fullPage: true,\n        at $TMPDIR/agely-bench-r1-missing-list-key-w3Bpzg/agely/e2e/visual.spec.ts:69:87\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R1-missing-list-key/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/error-context.md\n\n    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R1-missing-list-key/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R1-missing-list-key/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ──────────\n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ───────────────\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:5688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] 7:10:42 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:42 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 9\n\n- Array []\n+ Array [\n+   Object {\n+     \"kind\": \"console.error\",\n+     \"text\": \"Each child in a list should have a unique \\\"key\\\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n+\n+ Check the render method of `EngineScreen`. \",\n+     \"where\": \"/@vite/client:363\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-r1-missing-list-key-w3Bpzg/agely/e2e/visual.spec.ts:69:87\n"
+        },
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 9\n\n- Array []\n+ Array [\n+   Object {\n+     \"kind\": \"console.error\",\n+     \"text\": \"Each child in a list should have a unique \\\"key\\\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n+\n+ Check the render method of `EngineScreen`. \",\n+     \"where\": \"/@vite/client:363\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-r1-missing-list-key-w3Bpzg/agely/e2e/visual.spec.ts:69:87\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:10:41.221Z",
+        "duration": 1609.2269999999999,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 1
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 20.136,
+      "failed": false,
+      "tail": "[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:52 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:52 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:53 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:53 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:54 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:54 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:54 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:54 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:55 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:55 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:55 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:55 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:57 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:57 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:58 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:10:59 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:11:00 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:11:00 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 7:11:02 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:10:43.085Z",
+        "duration": 19865.271,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.596,
+      "failed": false,
+      "tail": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity low · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render m\n  [confirmed] src/demo/screens/EngineScreen.tsx:51-51 — React names EngineScreen in “Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/…”; src/demo/screens/EngineScreen.tsx defines it and changed at 51 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity low · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render m\n  [confirmed] src/demo/screens/EngineScreen.tsx:51-51 — React names EngineScreen in “Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/…”; src/demo/screens/EngineScreen.tsx defines it and changed at 51 (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity low · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render m\n  [confirmed] src/demo/screens/EngineScreen.tsx:51-51 — React names EngineScreen in “Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/…”; src/demo/screens/EngineScreen.tsx defines it and changed at 51 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity low · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/link/warning-keys for more information. \n\nCheck the render m\n  [confirmed] src/demo/screens/EngineScreen.tsx:51-51 — React names EngineScreen in “Each child in a list should have a unique \"key\" prop.%s%s See https://react.dev/…”; src/demo/screens/EngineScreen.tsx defines it and changed at 51 (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 27.078
+}

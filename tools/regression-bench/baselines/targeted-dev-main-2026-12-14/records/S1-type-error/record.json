@@ -1,0 +1,206 @@
+{
+  "id": "S1-type-error",
+  "worktree": "$TMPDIR/agely-bench-s1-type-error-mrRNJR/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.072,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:61 [import-graph] → pricing\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:61 [import-graph] → pricing\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 1,
+        "unitFiles": 0,
+        "e2e": 48
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 1,
+      "signal": null,
+      "secs": 0.221,
+      "failed": true,
+      "tail": "src/demo/screens/PriceScreen.tsx(61,86): error TS2345: Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n",
+      "output": "src/demo/screens/PriceScreen.tsx(61,86): error TS2345: Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n"
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.091,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.22,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.103,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 1,
+      "signal": null,
+      "secs": 0.183,
+      "failed": true,
+      "tail": "src/demo/screens/PriceScreen.tsx(61,86): error TS2345: Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n$ tsc && vite build\nerror: script \"build\" exited with code 1\n",
+      "output": "src/demo/screens/PriceScreen.tsx(61,86): error TS2345: Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n$ tsc && vite build\nerror: script \"build\" exited with code 1\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 2.444,
+      "failed": true,
+      "tail": "  2) [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: pricing ────────────────────\n\n    Error: expect(page).toHaveScreenshot(expected) failed\n\n      3263 pixels (ratio 0.01 of all image pixels) are different.\n\n      Snapshot: pricing.png\n\n    Call log:\n      - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 3263 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 3263 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n      70 |\n    > 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n         |                        ^\n      72 |       fullPage: true,\n      73 |       animations: \"disabled\",\n      74 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/visual.spec.ts:71:24\n\n    attachment #3: pricing (image/png) ─────────────────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/pricing.png\n    Received: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-actual.png\n    Diff:     ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: pricing ─────────────────────\n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: pricing ──────────────────────────\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:4522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  3263 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 3263 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 3263 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/visual.spec.ts:71:24\n"
+        },
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  3342 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 3342 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 3342 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/visual.spec.ts:71:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:09:28.307Z",
+        "duration": 2123.228,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 1
+    },
+    "e2e-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 36.718,
+      "failed": true,
+      "tail": "      147 |     await expect(confirmedPrice).toContainText(formatMoney(95, locale));\n      148 |     await page.getByRole(\"button\", { name: t(\"Confirm my price\"), exact: true }).click();\n      149 |     await expect(confirmedPrice).toContainText(t(\"Confirmed\"));\n        at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/i18n.spec.ts:146:34\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/e2e-results/i18n-hi-accepts-native-decimal-digits-as-whole-USD-amounts-min-960x640/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/e2e-results/i18n-hi-accepts-native-decimal-digits-as-whole-USD-amounts-min-960x640/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/S1-type-error/e2e-results/i18n-hi-accepts-native-decimal-digits-as-whole-USD-amounts-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[48/48] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  8 failed\n    [desktop-1440x900] › e2e/edgecases.spec.ts:4:1 › explains a price range whose minimum is above its maximum \n    [desktop-1440x900] › e2e/i18n.spec.ts:137:3 › ta accepts native decimal digits as whole USD amounts \n    [desktop-1440x900] › e2e/i18n.spec.ts:137:3 › hi accepts native decimal digits as whole USD amounts \n    [desktop-1440x900] › e2e/walkthrough.spec.ts:5:3 › US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price \n    [min-960x640] › e2e/edgecases.spec.ts:4:1 › explains a price range whose minimum is above its maximum \n    [min-960x640] › e2e/i18n.spec.ts:137:3 › ta accepts native decimal digits as whole USD amounts ─\n    [min-960x640] › e2e/i18n.spec.ts:137:3 › hi accepts native decimal digits as whole USD amounts ─\n    [min-960x640] › e2e/walkthrough.spec.ts:5:3 › US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price \n  40 passed (36.4s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:4642) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4640) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4643) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4697) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4713) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4735) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4761) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4805) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:4815) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('strong').filter({ hasText: '$60–$90 per 15 minutes' }) with timeout 5000ms\n  - waiting for locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\n\n\n  10 |   await expect(page.getByRole(\"alert\")).toContainText(\"The lowest price ($95) is higher than the highest ($65)\");\n  11 |   // Margaret's current price is unchanged by the rejected range.\n> 12 |   await expect(page.locator(\"strong\", { hasText: \"$60–$90 per 15 minutes\" })).toBeVisible();\n     |                                                                               ^\n  13 | });\n  14 |\n  15 | test(\"refuses a brief that asks for legal advice\", async ({ page }) => {\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/edgecases.spec.ts:12:79\n"
+        },
+        {
+          "title": "explains a price range whose minimum is above its maximum",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 4,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('strong').filter({ hasText: '$60–$90 per 15 minutes' }) with timeout 5000ms\n  - waiting for locator('strong').filter({ hasText: '$60–$90 per 15 minutes' })\n\n\n  10 |   await expect(page.getByRole(\"alert\")).toContainText(\"The lowest price ($95) is higher than the highest ($65)\");\n  11 |   // Margaret's current price is unchanged by the rejected range.\n> 12 |   await expect(page.locator(\"strong\", { hasText: \"$60–$90 per 15 minutes\" })).toBeVisible();\n     |                                                                               ^\n  13 | });\n  14 |\n  15 | test(\"refuses a brief that asks for legal advice\", async ({ page }) => {\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/edgecases.spec.ts:12:79\n"
+        },
+        {
+          "title": "ta accepts native decimal digits as whole USD amounts",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 137,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.demo-stage .card').last()\nExpected substring: \"$65\"\nReceived string:    \"Margaret-இன் விலை: 15 நிமிடங்களுக்கு $NaN–$NaN இன்னும் உறுதிப்படுத்தவில்லை\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.demo-stage .card').last() with timeout 5000ms\n  - waiting for locator('.demo-stage .card').last()\n    14 × locator resolved to <div class=\"card\">…</div>\n       - unexpected value \"Margaret-இன் விலை: 15 நிமிடங்களுக்கு $NaN–$NaN இன்னும் உறுதிப்படுத்தவில்லை\"\n\n\n  144 |     await page.getByRole(\"button\", { name: t(\"Use this range\"), exact: true }).click();\n  145 |     const confirmedPrice = page.locator(\".demo-stage .card\").last();\n> 146 |     await expect(confirmedPrice).toContainText(formatMoney(65, locale));\n      |                                  ^\n  147 |     await expect(confirmedPrice).toContainText(formatMoney(95, locale));\n  148 |     await page.getByRole(\"button\", { name: t(\"Confirm my price\"), exact: true }).click();\n  149 |     await expect(confirmedPrice).toContainText(t(\"Confirmed\"));\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/i18n.spec.ts:146:34\n"
+        },
+        {
+          "title": "ta accepts native decimal digits as whole USD amounts",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 137,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.demo-stage .card').last()\nExpected substring: \"$65\"\nReceived string:    \"Margaret-இன் விலை: 15 நிமிடங்களுக்கு $NaN–$NaN இன்னும் உறுதிப்படுத்தவில்லை\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.demo-stage .card').last() with timeout 5000ms\n  - waiting for locator('.demo-stage .card').last()\n    14 × locator resolved to <div class=\"card\">…</div>\n       - unexpected value \"Margaret-இன் விலை: 15 நிமிடங்களுக்கு $NaN–$NaN இன்னும் உறுதிப்படுத்தவில்லை\"\n\n\n  144 |     await page.getByRole(\"button\", { name: t(\"Use this range\"), exact: true }).click();\n  145 |     const confirmedPrice = page.locator(\".demo-stage .card\").last();\n> 146 |     await expect(confirmedPrice).toContainText(formatMoney(65, locale));\n      |                                  ^\n  147 |     await expect(confirmedPrice).toContainText(formatMoney(95, locale));\n  148 |     await page.getByRole(\"button\", { name: t(\"Confirm my price\"), exact: true }).click();\n  149 |     await expect(confirmedPrice).toContainText(t(\"Confirmed\"));\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/i18n.spec.ts:146:34\n"
+        },
+        {
+          "title": "hi accepts native decimal digits as whole USD amounts",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 137,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.demo-stage .card').last()\nExpected substring: \"$65\"\nReceived string:    \"Margaret की कीमत: प्रति 15 मिनट $NaN–$NaN अभी पुष्टि नहीं हुई\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.demo-stage .card').last() with timeout 5000ms\n  - waiting for locator('.demo-stage .card').last()\n    14 × locator resolved to <div class=\"card\">…</div>\n       - unexpected value \"Margaret की कीमत: प्रति 15 मिनट $NaN–$NaN अभी पुष्टि नहीं हुई\"\n\n\n  144 |     await page.getByRole(\"button\", { name: t(\"Use this range\"), exact: true }).click();\n  145 |     const confirmedPrice = page.locator(\".demo-stage .card\").last();\n> 146 |     await expect(confirmedPrice).toContainText(formatMoney(65, locale));\n      |                                  ^\n  147 |     await expect(confirmedPrice).toContainText(formatMoney(95, locale));\n  148 |     await page.getByRole(\"button\", { name: t(\"Confirm my price\"), exact: true }).click();\n  149 |     await expect(confirmedPrice).toContainText(t(\"Confirmed\"));\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/i18n.spec.ts:146:34\n"
+        },
+        {
+          "title": "hi accepts native decimal digits as whole USD amounts",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 137,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.demo-stage .card').last()\nExpected substring: \"$65\"\nReceived string:    \"Margaret की कीमत: प्रति 15 मिनट $NaN–$NaN अभी पुष्टि नहीं हुई\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.demo-stage .card').last() with timeout 5000ms\n  - waiting for locator('.demo-stage .card').last()\n    14 × locator resolved to <div class=\"card\">…</div>\n       - unexpected value \"Margaret की कीमत: प्रति 15 मिनट $NaN–$NaN अभी पुष्टि नहीं हुई\"\n\n\n  144 |     await page.getByRole(\"button\", { name: t(\"Use this range\"), exact: true }).click();\n  145 |     const confirmedPrice = page.locator(\".demo-stage .card\").last();\n> 146 |     await expect(confirmedPrice).toContainText(formatMoney(65, locale));\n      |                                  ^\n  147 |     await expect(confirmedPrice).toContainText(formatMoney(95, locale));\n  148 |     await page.getByRole(\"button\", { name: t(\"Confirm my price\"), exact: true }).click();\n  149 |     await expect(confirmedPrice).toContainText(t(\"Confirmed\"));\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/i18n.spec.ts:146:34\n"
+        },
+        {
+          "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 5,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('$65–$95 per 15 minutes', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('$65–$95 per 15 minutes', { exact: true }) with timeout 5000ms\n  - waiting for getByText('$65–$95 per 15 minutes', { exact: true })\n\n\n  28 |     await expect(page.getByText(\"$60–$90 per 15 minutes\").first()).toBeVisible();\n  29 |     await page.getByRole(\"button\", { name: /I'd rather charge \\$65–\\$95/ }).click();\n> 30 |     await expect(page.getByText(\"$65–$95 per 15 minutes\", { exact: true })).toBeVisible();\n     |                                                                             ^\n  31 |     await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n  32 |     await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n  33 |     await expect(page.getByText(\"Confirmed\", { exact: true })).toBeVisible();\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/walkthrough.spec.ts:30:77\n"
+        },
+        {
+          "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 5,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('$65–$95 per 15 minutes', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('$65–$95 per 15 minutes', { exact: true }) with timeout 5000ms\n  - waiting for getByText('$65–$95 per 15 minutes', { exact: true })\n\n\n  28 |     await expect(page.getByText(\"$60–$90 per 15 minutes\").first()).toBeVisible();\n  29 |     await page.getByRole(\"button\", { name: /I'd rather charge \\$65–\\$95/ }).click();\n> 30 |     await expect(page.getByText(\"$65–$95 per 15 minutes\", { exact: true })).toBeVisible();\n     |                                                                             ^\n  31 |     await expect(page.getByText(\"Not confirmed yet\")).toBeVisible();\n  32 |     await page.getByRole(\"button\", { name: \"Confirm my price\" }).click();\n  33 |     await expect(page.getByText(\"Confirmed\", { exact: true })).toBeVisible();\n    at $TMPDIR/agely-bench-s1-type-error-mrRNJR/agely/e2e/walkthrough.spec.ts:30:77\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:09:30.692Z",
+        "duration": 36444.968,
+        "expected": 40,
+        "skipped": 0,
+        "unexpected": 8,
+        "flaky": 0
+      },
+      "selected": 48
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 8.065,
+      "failed": false,
+      "tail": "## visual: walkthrough/price/suggested-unconfirmed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=1152; image 1440×1481 → 1440×1481\n  element div.card:3>p>strong “$NaN–$NaN per 15 minutes”:  text “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — text changed “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”; src/demo/screens/PriceScreen.tsx renders this state and changed at 61 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/price/suggested-unconfirmed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=1176; image 960×1505 → 960×1505\n  element div.card:3>p>strong “$NaN–$NaN per 15 minutes”:  text “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — text changed “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”; src/demo/screens/PriceScreen.tsx renders this state and changed at 61 (reverting this hunk alone makes the failing check pass)\n## typecheck: src/demo/screens/PriceScreen.tsx:61\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx tsc --noEmit\n  error: TS2345 Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — tsc TS2345 at src/demo/screens/PriceScreen.tsx:61, inside changed lines 61–61 (reverting this hunk alone makes the failing check pass)\n## e2e: 8 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"explains a price range whose minimum is above its maximum\"\n  error: [desktop-1440x900] explains a price range whose minimum is above its maximum: Error: expect(locator).toBeVisible() failed\n  error: [min-960x640] explains a price range whose minimum is above its maximum: Error: expect(locator).toBeVisible() failed\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — src/demo/screens/PriceScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/price/suggested-unconfirmed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=1152; image 1440×1481 → 1440×1481\n  element div.card:3>p>strong “$NaN–$NaN per 15 minutes”:  text “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — text changed “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”; src/demo/screens/PriceScreen.tsx renders this state and changed at 61 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/price/suggested-unconfirmed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=1176; image 960×1505 → 960×1505\n  element div.card:3>p>strong “$NaN–$NaN per 15 minutes”:  text “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — text changed “$60–$90 per 15 minutes” → “$NaN–$NaN per 15 minutes”; src/demo/screens/PriceScreen.tsx renders this state and changed at 61 (reverting this hunk alone makes the failing check pass)\n## typecheck: src/demo/screens/PriceScreen.tsx:61\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx tsc --noEmit\n  error: TS2345 Argument of type 'number' is not assignable to parameter of type 'PriceRange'.\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — tsc TS2345 at src/demo/screens/PriceScreen.tsx:61, inside changed lines 61–61 (reverting this hunk alone makes the failing check pass)\n## e2e: 8 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"explains a price range whose minimum is above its maximum\"\n  error: [desktop-1440x900] explains a price range whose minimum is above its maximum: Error: expect(locator).toBeVisible() failed\n  error: [min-960x640] explains a price range whose minimum is above its maximum: Error: expect(locator).toBeVisible() failed\n  [confirmed] src/demo/screens/PriceScreen.tsx:61-61 — src/demo/screens/PriceScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 48.364
+}

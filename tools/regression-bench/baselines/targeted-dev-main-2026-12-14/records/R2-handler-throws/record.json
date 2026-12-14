@@ -1,0 +1,141 @@
+{
+  "id": "R2-handler-throws",
+  "worktree": "$TMPDIR/agely-bench-r2-handler-throws-Ihaisq/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.085,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:51 [import-graph] → session--booked, session--released\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:51 [import-graph] → session--booked, session--released\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 2,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.226,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.091,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.214,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.105,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.504,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-Dwq6_bPm.js            1,490.34 kB │ gzip: 430.60 kB\n\n✓ built in 106ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-Dwq6_bPm.js            1,490.34 kB │ gzip: 430.60 kB\n\n✓ built in 106ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 2.867,
+      "failed": true,
+      "tail": "      70 |\n      71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n      72 |       fullPage: true,\n        at $TMPDIR/agely-bench-r2-handler-throws-Ihaisq/agely/e2e/visual.spec.ts:69:87\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R2-handler-throws/visual-results/visual-visual-walkthrough-session-held-payment-released-desktop-1440x900/error-context.md\n\n    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R2-handler-throws/visual-results/visual-visual-walkthrough-session-held-payment-released-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/R2-handler-throws/visual-results/visual-visual-walkthrough-session-held-payment-released-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released \n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released ──\n  2 passed (2.5s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:6402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:6401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] 7:11:10 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'track')\n[WebServer]  > onClick src/demo/screens/SessionScreen.tsx:51:197\n[WebServer]     49 |        {!held && (\n[WebServer]     50 |          <div className=\"actions\">\n[WebServer]     51 |  ...Analytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button\n[WebServer]        |                                                                 ^\n[WebServer]     52 |          </div>\n[WebServer]     53 |        )}\n[WebServer]  > executeDispatch ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20804:8\n[WebServer]  > runWithFiberInDEV ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:1045:29\n[WebServer]  > processDispatchQueue ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20854:18\n[WebServer]  > ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21423:8\n[WebServer]  > batchedUpdates$1 ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:3437:39\n[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n[WebServer] 7:11:10 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'track')\n[WebServer]  > onClick src/demo/screens/SessionScreen.tsx:51:197\n[WebServer]     49 |        {!held && (\n[WebServer]     50 |          <div className=\"actions\">\n[WebServer]     51 |  ...Analytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button\n[WebServer]        |                                                                 ^\n[WebServer]     52 |          </div>\n[WebServer]     53 |        )}\n[WebServer]  > executeDispatch ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20804:8\n[WebServer]  > runWithFiberInDEV ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:1045:29\n[WebServer]  > processDispatchQueue ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20854:18\n[WebServer]  > ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21423:8\n[WebServer]  > batchedUpdates$1 ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:3437:39\n[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: session / held-payment-released",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 17\n\n- Array []\n+ Array [\n+   Object {\n+     \"frame\": Object {\n+       \"column\": 28,\n+       \"line\": 162,\n+       \"url\": \"http://localhost:1511/src/demo/screens/SessionScreen.tsx\",\n+     },\n+     \"kind\": \"pageerror\",\n+     \"source\": Object {\n+       \"column\": 198,\n+       \"file\": \"src/demo/screens/SessionScreen.tsx\",\n+       \"line\": 51,\n+     },\n+     \"text\": \"TypeError: Cannot read properties of undefined (reading 'track')\",\n+     \"where\": \"at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-r2-handler-throws-Ihaisq/agely/e2e/visual.spec.ts:69:87\n"
+        },
+        {
+          "title": "visual walkthrough: session / held-payment-released",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 17\n\n- Array []\n+ Array [\n+   Object {\n+     \"frame\": Object {\n+       \"column\": 28,\n+       \"line\": 162,\n+       \"url\": \"http://localhost:1511/src/demo/screens/SessionScreen.tsx\",\n+     },\n+     \"kind\": \"pageerror\",\n+     \"source\": Object {\n+       \"column\": 198,\n+       \"file\": \"src/demo/screens/SessionScreen.tsx\",\n+       \"line\": 51,\n+     },\n+     \"text\": \"TypeError: Cannot read properties of undefined (reading 'track')\",\n+     \"where\": \"at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-r2-handler-throws-Ihaisq/agely/e2e/visual.spec.ts:69:87\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:11:08.354Z",
+        "duration": 2530.477,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 2
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 25.293,
+      "failed": false,
+      "tail": "[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n(node:6589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:6608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] 7:11:25 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'track')\n[WebServer]  > onClick src/demo/screens/SessionScreen.tsx:51:197\n[WebServer]     49 |        {!held && (\n[WebServer]     50 |          <div className=\"actions\">\n[WebServer]     51 |  ...Analytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button\n[WebServer]        |                                                                 ^\n[WebServer]     52 |          </div>\n[WebServer]     53 |        )}\n[WebServer]  > executeDispatch ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20804:8\n[WebServer]  > runWithFiberInDEV ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:1045:29\n[WebServer]  > processDispatchQueue ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20854:18\n[WebServer]  > ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21423:8\n[WebServer]  > batchedUpdates$1 ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:3437:39\n[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n[WebServer] 7:11:30 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'track')\n[WebServer]  > onClick src/demo/screens/SessionScreen.tsx:51:197\n[WebServer]     49 |        {!held && (\n[WebServer]     50 |          <div className=\"actions\">\n[WebServer]     51 |  ...Analytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button\n[WebServer]        |                                                                 ^\n[WebServer]     52 |          </div>\n[WebServer]     53 |        )}\n[WebServer]  > executeDispatch ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20804:8\n[WebServer]  > runWithFiberInDEV ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:1045:29\n[WebServer]  > processDispatchQueue ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20854:18\n[WebServer]  > ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21423:8\n[WebServer]  > batchedUpdates$1 ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:3437:39\n[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n[WebServer] 7:11:35 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of undefined (reading 'track')\n[WebServer]  > onClick src/demo/screens/SessionScreen.tsx:51:197\n[WebServer]     49 |        {!held && (\n[WebServer]     50 |          <div className=\"actions\">\n[WebServer]     51 |  ...Analytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button\n[WebServer]        |                                                                 ^\n[WebServer]     52 |          </div>\n[WebServer]     53 |        )}\n[WebServer]  > executeDispatch ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20804:8\n[WebServer]  > runWithFiberInDEV ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:1045:29\n[WebServer]  > processDispatchQueue ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:20854:18\n[WebServer]  > ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21423:8\n[WebServer]  > batchedUpdates$1 ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:3437:39\n[WebServer]  > dispatchEventForPluginEventSystem ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:21008:6\n[WebServer]  > dispatchEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26142:10\n[WebServer]  > dispatchDiscreteEvent ../../../../../../../..~/Desktop/agely/node_modules/react-dom/cjs/react-dom-client.development.js:26110:10\n[WebServer] \n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:11:11.143Z",
+        "duration": 25020.923,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.95,
+      "failed": false,
+      "tail": "## visual: walkthrough/session/held-payment-released@desktop-1440x900\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / held-payment-released\"\n  error: Error: runtime errors while reaching this state\n  runtime pageerror: TypeError: Cannot read properties of undefined (reading 'track') @ src/demo/screens/SessionScreen.tsx:51\n  [confirmed] src/demo/screens/SessionScreen.tsx:51-51 — pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/session/held-payment-released@min-960x640\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / held-payment-released\"\n  error: Error: runtime errors while reaching this state\n  runtime pageerror: TypeError: Cannot read properties of undefined (reading 'track') @ src/demo/screens/SessionScreen.tsx:51\n  [confirmed] src/demo/screens/SessionScreen.tsx:51-51 — pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51 (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/session/held-payment-released@desktop-1440x900\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / held-payment-released\"\n  error: Error: runtime errors while reaching this state\n  runtime pageerror: TypeError: Cannot read properties of undefined (reading 'track') @ src/demo/screens/SessionScreen.tsx:51\n  [confirmed] src/demo/screens/SessionScreen.tsx:51-51 — pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/session/held-payment-released@min-960x640\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / held-payment-released\"\n  error: Error: runtime errors while reaching this state\n  runtime pageerror: TypeError: Cannot read properties of undefined (reading 'track') @ src/demo/screens/SessionScreen.tsx:51\n  [confirmed] src/demo/screens/SessionScreen.tsx:51-51 — pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51 (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 33.509
+}

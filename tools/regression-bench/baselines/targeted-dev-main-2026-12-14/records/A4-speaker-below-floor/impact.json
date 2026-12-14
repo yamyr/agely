@@ -1,0 +1,69 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "interview--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "pricing": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ]
+  },
+  "titles": {
+    "welcome": "visual walkthrough: welcome",
+    "interview--completed": "visual walkthrough: interview / completed",
+    "profile--draft": "visual walkthrough: profile / draft",
+    "pricing": "visual walkthrough: pricing",
+    "brief-chat--completed": "visual walkthrough: briefChat / completed",
+    "brief--invalid-budget-revisited": "visual walkthrough: brief / invalid-budget-revisited",
+    "expert-matching": "visual walkthrough: expert-matching",
+    "match--other-expert": "visual walkthrough: match / other-expert",
+    "match--other-expert-after-booking": "visual walkthrough: match / other-expert-after-booking",
+    "proposal--default": "visual walkthrough: proposal / default",
+    "proposal--out-of-range-sent": "visual walkthrough: proposal / out-of-range-after-send",
+    "proposal--declined": "visual walkthrough: proposal / declined",
+    "proposal--accepted-readonly": "visual walkthrough: proposal / accepted-readonly",
+    "accept--pending": "visual walkthrough: accept / pending",
+    "session--booked": "visual walkthrough: session / booked-payment-held",
+    "session--released": "visual walkthrough: session / held-payment-released",
+    "debrief--completed": "visual walkthrough: debrief / completed",
+    "workflow--proposed": "visual walkthrough: workflow / proposed",
+    "engine--completed": "visual walkthrough: engine / completed"
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        262
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:262: .turn__speaker is used by src/demo/chrome/Conversation.tsx, src/product/screens/shared.tsx"
+      ],
+      "states": [
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "debrief--completed"
+      ],
+      "components": [
+        "src/demo/chrome/Conversation.tsx",
+        "src/product/screens/shared.tsx"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}

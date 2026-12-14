@@ -1,0 +1,34 @@
+{
+  "label": "heldout",
+  "set": "validation",
+  "overlay": [
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "vite.config.ts",
+    "e2e/tsconfig.json",
+    "e2e/visual.spec.ts",
+    "e2e/visual-baselines",
+    "e2e/visualStates.ts",
+    "e2e/diagnostics.ts",
+    "e2e/evidence.ts"
+  ],
+  "base": "b9f06f6",
+  "detectors": [
+    "typecheck",
+    "e2e-typecheck",
+    "unit",
+    "catalogues",
+    "native-assets",
+    "build",
+    "visual",
+    "e2e",
+    "impact",
+    "localise"
+  ],
+  "source": {
+    "head": "dec1e9e",
+    "dirty": false
+  },
+  "started": "2026-12-14T08:35:54.356Z",
+  "node": "v25.2.1"
+}

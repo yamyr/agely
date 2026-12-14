@@ -214,6 +214,7 @@ for (const [file, c] of changed) {
     entry.rule = "uncertain";
     markAll(entry, "no mapping rule for this file type; run everything");
   }
+  entry.states = [...new Set(entry.states)]; // one entry per state, however many rules reach it
   report.files.push(entry);
 }
 
@@ -227,6 +228,7 @@ function cssImpact(selector, origin, entry) {
     const comps = componentsUsingClass(cls);
     entry.reasons.push(`${origin}: .${cls} is used by ${comps.length ? comps.join(", ") : "no component (dynamic class or unused)"}`);
     if (!comps.length) return markAll(entry, `.${cls} has no static user`);
+    entry.components = [...new Set([...(entry.components ?? []), ...comps])];
     for (const st of ALL) {
       const hit = comps.find((comp) => st.reach.has(comp));
       if (hit) { entry.states.push(st.snapshot); select(st, `${origin}: .${cls} rendered by ${hit}`); }
@@ -259,6 +261,8 @@ const result = {
   base: report.base,
   states: ALL.length,
   selected: Object.fromEntries(Object.entries(report.selectedStates).map(([k, v]) => [k, [...v]])),
+  // Visual test title of every catalogued state, for running a selection by name.
+  titles: Object.fromEntries(ALL.map((st) => [st.snapshot, ["welcome", "pricing", "expert-matching"].includes(st.snapshot) ? `visual walkthrough: ${st.snapshot}` : `visual walkthrough: ${st.screen} / ${st.state}`])),
   uncertain: report.uncertain,
   files: report.files,
   unitTests: [...report.unitTests].sort(),

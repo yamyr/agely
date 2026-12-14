@@ -1,0 +1,141 @@
+{
+  "id": "V3-engine-stat-font",
+  "worktree": "$TMPDIR/agely-bench-v3-engine-stat-font-CATTB2/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.092,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/demo.css:228 [css] → engine--completed\n    src/demo/demo.css:228: .stat__value is used by src/demo/screens/EngineScreen.tsx\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/demo.css:228 [css] → engine--completed\n    src/demo/demo.css:228: .stat__value is used by src/demo/screens/EngineScreen.tsx\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 1,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.222,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.091,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.218,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.104,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.523,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-CMsDH9TD.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-D1ML1jYf.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 106ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-CMsDH9TD.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-D1ML1jYf.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 106ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 2.322,
+      "failed": true,
+      "tail": "  2) [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ─────────\n\n    Error: expect(page).toHaveScreenshot(expected) failed\n\n      925 pixels (ratio 0.01 of all image pixels) are different.\n\n      Snapshot: engine--completed.png\n\n    Call log:\n      - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 925 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 925 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n      70 |\n    > 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n         |                        ^\n      72 |       fullPage: true,\n      73 |       animations: \"disabled\",\n      74 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-v3-engine-stat-font-CATTB2/agely/e2e/visual.spec.ts:71:24\n\n    attachment #3: engine--completed (image/png) ───────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/engine--completed.png\n    Received: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/V3-engine-stat-font/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/engine--completed-actual.png\n    Diff:     ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/V3-engine-stat-font/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/engine--completed-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/V3-engine-stat-font/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/V3-engine-stat-font/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/V3-engine-stat-font/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ──────────\n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ───────────────\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:96093) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  925 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: engine--completed.png\n\nCall log:\n  - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 925 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 925 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-v3-engine-stat-font-CATTB2/agely/e2e/visual.spec.ts:71:24\n"
+        },
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  875 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: engine--completed.png\n\nCall log:\n  - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 875 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 875 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-v3-engine-stat-font-CATTB2/agely/e2e/visual.spec.ts:71:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T10:58:17.098Z",
+        "duration": 1988.727,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 1
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 17.497,
+      "failed": false,
+      "tail": "\n\n\n\n[1/36] [desktop-1440x900] › e2e/navigation.spec.ts:22:1 › jumps between chapters and restarts in one action (SC-002)\n[2/36] [desktop-1440x900] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[3/36] [desktop-1440x900] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n[4/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 8 keeps accessible names, readable text and fits the window\n[5/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[6/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 13 keeps accessible names, readable text and fits the window\n[7/36] [desktop-1440x900] › e2e/layout.spec.ts:27:1 › runs fully offline: no requests leave the local dev server (SC-005)\n[8/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 8 keeps accessible names, readable text and fits the window\n\n[9/36] [min-960x640] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n\n[10/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 13 keeps accessible names, readable text and fits the window\n[11/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 8 keeps accessible names, readable text and fits the window\n[12/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 8 keeps accessible names, readable text and fits the window\n[13/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 13 keeps accessible names, readable text and fits the window\n[14/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 13 keeps accessible names, readable text and fits the window\n[15/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 8 keeps accessible names, readable text and fits the window\n\n[16/36] [min-960x640] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[17/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 8 keeps accessible names, readable text and fits the window\n[18/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 13 keeps accessible names, readable text and fits the window\n[19/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 8 keeps accessible names, readable text and fits the window\n[20/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 13 keeps accessible names, readable text and fits the window\n[21/36] [min-960x640] › e2e/layout.spec.ts:27:1 › runs fully offline: no requests leave the local dev server (SC-005)\n[22/36] [min-960x640] › e2e/navigation.spec.ts:22:1 › jumps between chapters and restarts in one action (SC-002)\n[23/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 13 keeps accessible names, readable text and fits the window\n[24/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 8 keeps accessible names, readable text and fits the window\n[25/36] [min-960x640] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[26/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 8 keeps accessible names, readable text and fits the window\n[27/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 13 keeps accessible names, readable text and fits the window\n[28/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 13 keeps accessible names, readable text and fits the window\n[29/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 8 keeps accessible names, readable text and fits the window\n[30/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 8 keeps accessible names, readable text and fits the window\n[31/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 13 keeps accessible names, readable text and fits the window\n[32/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 13 keeps accessible names, readable text and fits the window\n[33/36] [desktop-1440x900] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n[34/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 8 keeps accessible names, readable text and fits the window\n[35/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 13 keeps accessible names, readable text and fits the window\n[36/36] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  36 passed (17.2s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:96217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96215) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96246) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:96283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T10:58:19.337Z",
+        "duration": 17233.98,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.539,
+      "failed": false,
+      "tail": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 3 changed region(s), first at y=552; image 1440×1180 → 1440×1180\n  element div.stat-row:1>div.stat:1>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:2>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$150”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  [confirmed] src/demo/demo.css:228-228 — src/demo/demo.css:228 sets font-family on “.stat__value”, which matches this element; font-family changed Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 3 changed region(s), first at y=552; image 960×1175 → 960×1175\n  element div.stat-row:1>div.stat:1>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:2>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$150”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  [confirmed] src/demo/demo.css:228-228 — src/demo/demo.css:228 sets font-family on “.stat__value”, which matches this element; font-family changed Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 3 changed region(s), first at y=552; image 1440×1180 → 1440×1180\n  element div.stat-row:1>div.stat:1>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:2>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$150”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  [confirmed] src/demo/demo.css:228-228 — src/demo/demo.css:228 sets font-family on “.stat__value”, which matches this element; font-family changed Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 3 changed region(s), first at y=552; image 960×1175 → 960×1175\n  element div.stat-row:1>div.stat:1>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:2>span.stat__value:1 “1”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$150”: font-family Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif\n  [confirmed] src/demo/demo.css:228-228 — src/demo/demo.css:228 sets font-family on “.stat__value”, which matches this element; font-family changed Fraunces, Georgia, \"Times New Roman\", serif → system-ui, -apple-system, \"Segoe UI\", Helvetica, Arial, sans-serif (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 24.778
+}

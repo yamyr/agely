@@ -1,0 +1,124 @@
+{
+  "id": "S2-unused-import",
+  "worktree": "$TMPDIR/agely-bench-s2-unused-import-ch7OBU/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.089,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:3 [import-graph] → session--booked, session--released\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:3 [import-graph] → session--booked, session--released\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 2,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 1,
+      "signal": null,
+      "secs": 0.186,
+      "failed": true,
+      "tail": "src/demo/screens/SessionScreen.tsx(3,10): error TS6133: 'formatRange' is declared but its value is never read.\n",
+      "output": "src/demo/screens/SessionScreen.tsx(3,10): error TS6133: 'formatRange' is declared but its value is never read.\n"
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.088,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.218,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.104,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 1,
+      "signal": null,
+      "secs": 0.184,
+      "failed": true,
+      "tail": "src/demo/screens/SessionScreen.tsx(3,10): error TS6133: 'formatRange' is declared but its value is never read.\n$ tsc && vite build\nerror: script \"build\" exited with code 1\n",
+      "output": "src/demo/screens/SessionScreen.tsx(3,10): error TS6133: 'formatRange' is declared but its value is never read.\n$ tsc && vite build\nerror: script \"build\" exited with code 1\n"
+    },
+    "visual-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 2.833,
+      "failed": false,
+      "tail": "\n[WebServer] 7:10:16 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 213 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1511/\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 4 tests using 2 workers\n\n\n\n[1/4] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[2/4] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[3/4] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n[4/4] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n  4 passed (2.5s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:5284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5285) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:10:16.694Z",
+        "duration": 2500.9289999999996,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 2
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 19.834,
+      "failed": false,
+      "tail": "\n\n\n\n[1/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back\n[2/36] [desktop-1440x900] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[3/36] [desktop-1440x900] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n[4/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 11 keeps accessible names, readable text and fits the window\n[5/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 12 keeps accessible names, readable text and fits the window\n[6/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n\n[7/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 11 keeps accessible names, readable text and fits the window\n[8/36] [min-960x640] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n[9/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[10/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 12 keeps accessible names, readable text and fits the window\n[11/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 11 keeps accessible names, readable text and fits the window\n\n[12/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 11 keeps accessible names, readable text and fits the window\n[13/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 12 keeps accessible names, readable text and fits the window\n[14/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 12 keeps accessible names, readable text and fits the window\n\n[15/36] [min-960x640] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[16/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 11 keeps accessible names, readable text and fits the window\n[17/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 11 keeps accessible names, readable text and fits the window\n[18/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 12 keeps accessible names, readable text and fits the window\n[19/36] [min-960x640] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back\n[20/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 12 keeps accessible names, readable text and fits the window\n[21/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 11 keeps accessible names, readable text and fits the window\n[22/36] [min-960x640] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n[23/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 11 keeps accessible names, readable text and fits the window\n[24/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 12 keeps accessible names, readable text and fits the window\n[25/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 12 keeps accessible names, readable text and fits the window\n[26/36] [min-960x640] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[27/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 11 keeps accessible names, readable text and fits the window\n[28/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 11 keeps accessible names, readable text and fits the window\n[29/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n[30/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 12 keeps accessible names, readable text and fits the window\n[31/36] [desktop-1440x900] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n[32/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 11 keeps accessible names, readable text and fits the window\n[33/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 12 keeps accessible names, readable text and fits the window\n[34/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 11 keeps accessible names, readable text and fits the window\n[35/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n[36/36] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  36 passed (19.6s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:5403) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5426) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5447) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:5465) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:10:19.449Z",
+        "duration": 19565.8,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.41,
+      "failed": false,
+      "tail": "## typecheck: src/demo/screens/SessionScreen.tsx:3\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx tsc --noEmit\n  error: TS6133 'formatRange' is declared but its value is never read.\n  [confirmed] src/demo/screens/SessionScreen.tsx:3-3 — tsc TS6133 at src/demo/screens/SessionScreen.tsx:3, inside changed lines 3–3 (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## typecheck: src/demo/screens/SessionScreen.tsx:3\nRoot cause: confirmed · severity high · confidence high\nReproduce: bunx tsc --noEmit\n  error: TS6133 'formatRange' is declared but its value is never read.\n  [confirmed] src/demo/screens/SessionScreen.tsx:3-3 — tsc TS6133 at src/demo/screens/SessionScreen.tsx:3, inside changed lines 3–3 (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 24.162
+}

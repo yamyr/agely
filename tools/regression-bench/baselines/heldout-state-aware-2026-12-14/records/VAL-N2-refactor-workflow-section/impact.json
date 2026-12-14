@@ -1,0 +1,27 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "workflow--proposed": [
+      "src/demo/screens/WorkflowScreen.tsx is in the import closure of src/demo/screens/WorkflowScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/WorkflowScreen.tsx",
+      "lines": [
+        4,
+        9
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "workflow--proposed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}
