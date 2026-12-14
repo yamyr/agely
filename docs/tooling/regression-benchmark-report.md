@@ -6,6 +6,9 @@ set written for the change-aware fast mode. Every number here comes from an exec
 records are in `tools/regression-bench/baselines/`. Nothing here changes CI: `.github/workflows/`
 is untouched, and fast mode is benchmark tooling only.
 
+Commit hashes below are the ones that ran, from before the branch history was sanitised; see
+[history-sanitisation.md](history-sanitisation.md) for the rewritten equivalents.
+
 ## Datasets and runs
 
 | Set | Cases | Written | Used for |
