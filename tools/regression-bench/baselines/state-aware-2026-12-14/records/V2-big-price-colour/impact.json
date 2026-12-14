@@ -1,0 +1,106 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "pricing": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/PriceScreen.tsx"
+    ],
+    "expert-matching": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert-after-booking": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "proposal--default": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/demo.css:240: .big-price rendered by src/demo/screens/ProposalScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        240
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:240: .big-price is used by src/demo/screens/MatchScreen.tsx, src/demo/screens/PriceScreen.tsx, src/demo/screens/ProposalScreen.tsx, src/product/screens/BuyerMatchScreen.tsx, src/product/screens/ExpertEarningsScreen.tsx, src/product/screens/ExpertPriceScreen.tsx"
+      ],
+      "states": [
+        "pricing",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "pricing",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "expert-matching",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "match--other-expert",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "match--other-expert-after-booking",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "proposal--default",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "proposal--out-of-range-sent",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "proposal--declined",
+      "candidates": [
+        "src/demo/demo.css:240"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

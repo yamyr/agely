@@ -1,0 +1,36 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "engine--completed": [
+      "src/demo/demo.css:228: .stat__value rendered by src/demo/screens/EngineScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        228
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:228: .stat__value is used by src/demo/screens/EngineScreen.tsx"
+      ],
+      "states": [
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "engine--completed",
+      "candidates": [
+        "src/demo/demo.css:228"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

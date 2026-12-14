@@ -1,0 +1,398 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/session/booked-payment-held@desktop-1440x900",
+    "title": "visual walkthrough: session / booked-payment-held",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "text": "60 minutes",
+        "box": {
+          "x": 295,
+          "y": 597,
+          "w": 250,
+          "h": 27
+        },
+        "changes": [],
+        "textBefore": "30 minutes",
+        "textAfter": "60 minutes"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          29,
+          29
+        ],
+        "line": 29,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "evidence": [
+          "text changed “30 minutes” → “60 minutes”; src/demo/screens/SessionScreen.tsx renders this state and changed at 29"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <p>{t(\"{0} minutes\", session.units * 15)}</p>\n+          <p>{t(\"{0} minutes\", session.units * 30)}</p>",
+        "remediation": "restore: <p>{t(\"{0} minutes\", session.units * 15)}</p>"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 296,
+          "y": 600,
+          "w": 16,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1086
+        ],
+        "actual": [
+          1440,
+          1086
+        ]
+      },
+      "firstRow": 600
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / booked-payment-held\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/booked-payment-held@min-960x640",
+    "title": "visual walkthrough: session / booked-payment-held",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "text": "60 minutes",
+        "box": {
+          "x": 78,
+          "y": 567,
+          "w": 377,
+          "h": 27
+        },
+        "changes": [],
+        "textBefore": "30 minutes",
+        "textAfter": "60 minutes"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          29,
+          29
+        ],
+        "line": 29,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "evidence": [
+          "text changed “30 minutes” → “60 minutes”; src/demo/screens/SessionScreen.tsx renders this state and changed at 29"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <p>{t(\"{0} minutes\", session.units * 15)}</p>\n+          <p>{t(\"{0} minutes\", session.units * 30)}</p>",
+        "remediation": "restore: <p>{t(\"{0} minutes\", session.units * 15)}</p>"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 568,
+          "w": 16,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1232
+        ],
+        "actual": [
+          960,
+          1232
+        ]
+      },
+      "firstRow": 568
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / booked-payment-held\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@desktop-1440x900",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "text": "60 minutes",
+        "box": {
+          "x": 295,
+          "y": 597,
+          "w": 250,
+          "h": 27
+        },
+        "changes": [],
+        "textBefore": "30 minutes",
+        "textAfter": "60 minutes"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          29,
+          29
+        ],
+        "line": 29,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "evidence": [
+          "text changed “30 minutes” → “60 minutes”; src/demo/screens/SessionScreen.tsx renders this state and changed at 29"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <p>{t(\"{0} minutes\", session.units * 15)}</p>\n+          <p>{t(\"{0} minutes\", session.units * 30)}</p>",
+        "remediation": "restore: <p>{t(\"{0} minutes\", session.units * 15)}</p>"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 296,
+          "y": 600,
+          "w": 16,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1006
+        ],
+        "actual": [
+          1440,
+          1006
+        ]
+      },
+      "firstRow": 600
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / held-payment-released\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@min-960x640",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "text": "60 minutes",
+        "box": {
+          "x": 78,
+          "y": 567,
+          "w": 377,
+          "h": 27
+        },
+        "changes": [],
+        "textBefore": "30 minutes",
+        "textAfter": "60 minutes"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          29,
+          29
+        ],
+        "line": 29,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.cards:1>div.card:1>p:3",
+        "evidence": [
+          "text changed “30 minutes” → “60 minutes”; src/demo/screens/SessionScreen.tsx renders this state and changed at 29"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <p>{t(\"{0} minutes\", session.units * 15)}</p>\n+          <p>{t(\"{0} minutes\", session.units * 30)}</p>",
+        "remediation": "restore: <p>{t(\"{0} minutes\", session.units * 15)}</p>"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 568,
+          "w": 16,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1152
+        ],
+        "actual": [
+          960,
+          1152
+        ]
+      },
+      "firstRow": 568
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / held-payment-released\""
+  }
+]

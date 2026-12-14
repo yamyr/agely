@@ -15,17 +15,23 @@ import path from "node:path";
 const dir = path.resolve(process.argv[2]);
 const read = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null);
 const rows = [];
+// Titles of the catalogued states, for impact.json files written before impact.mjs listed them.
+const CATALOGUE = Object.fromEntries([...readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "../../e2e/visualStates.ts"), "utf8")
+  .matchAll(/snapshot: "([^"]+)"[^\n]*?screen: "([^"]+)", state: "([^"]+)"/g)]
+  .map(([, snap, screen, state]) => [snap, ["welcome", "pricing", "expert-matching"].includes(snap) ? `visual walkthrough: ${snap}` : `visual walkthrough: ${screen} / ${state}`]));
 
 for (const id of readdirSync(dir).sort()) {
   const impact = read(path.join(dir, id, "impact.json"));
   const visual = read(path.join(dir, id, "visual.json"));
-  if (!impact || !visual || id === "CONTROL") continue;
+  if (!impact || !visual || id === "CONTROL" || id.includes(".")) continue; // ".overloaded" etc. are set-aside records
   const all = new Set(), affected = new Map();
+  // A state that was never reached fails before attaching its manifest: map its title back.
+  const byTitle = Object.fromEntries(Object.entries(impact.titles ?? CATALOGUE).map(([snap, title]) => [title, snap]));
   const walk = (s) => {
     for (const sp of s.specs ?? []) for (const t of sp.tests ?? []) {
       const r = t.results[t.results.length - 1];
       const meta = (r.attachments ?? []).find((a) => a.name === "visual-state.json");
-      const snap = meta ? JSON.parse(meta.body ? Buffer.from(meta.body, "base64").toString("utf8") : readFileSync(meta.path, "utf8")).snapshot : sp.title.replace(/^visual walkthrough: /, "");
+      const snap = meta ? JSON.parse(meta.body ? Buffer.from(meta.body, "base64").toString("utf8") : readFileSync(meta.path, "utf8")).snapshot.replace(/\.png$/, "") : byTitle[sp.title] ?? sp.title.replace(/^visual walkthrough: /, "");
       all.add(snap);
       if (t.status === "unexpected") {
         for (const e of r.errors ?? []) {

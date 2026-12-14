@@ -1,0 +1,32 @@
+[
+  {
+    "check": "unit",
+    "id": "3 failing unit test(s)",
+    "errors": [
+      "../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/domain/match.test.ts › matchBrief ranks a tightly priced specialist ahead of a range-bloating expert (SC-001) and handles single-dollar ranges",
+      "../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/domain/price.test.ts › overlap treats touching ranges as overlapping at one price",
+      "../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/state/reducer.test.ts › US3: book, pay, debrief, engine blocks an unsafe total even inside the shared range and allows a shorter proposal"
+    ],
+    "suspects": [
+      {
+        "classification": "possible",
+        "file": "site/matching/price-fit.js",
+        "lines": [
+          14,
+          14
+        ],
+        "line": 14,
+        "evidence": [
+          "site/matching/price-fit.js changed; a failing unit test exercises the changed behaviour"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-  return min <= max ? { min, max } : null;\n+  return min < max ? { min, max } : null;",
+        "remediation": "restore: return min <= max ? { min, max } : null;"
+      }
+    ],
+    "rootCause": "possible",
+    "severity": "medium",
+    "confidence": "low",
+    "reproduce": "bunx vitest run ../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/domain/match.test.ts ../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/domain/price.test.ts ../../../../../../..$TMPDIR/agely-bench-f1-overlap-touching-CegoIc/agely/src/demo/state/reducer.test.ts"
+  }
+]

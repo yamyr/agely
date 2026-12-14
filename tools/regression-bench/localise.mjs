@@ -29,7 +29,8 @@ const { values: args } = parseArgs({
     "base-evidence": { type: "string" },
   },
 });
-const REPO = path.resolve(args.repo);
+// Real path: tools report resolved paths (/private/var/... for /var/... on macOS).
+const REPO = realpathSync(path.resolve(args.repo));
 const OUT = path.resolve(args.out);
 mkdirSync(OUT, { recursive: true });
 const require = createRequire(path.join(REPO, "package.json"));

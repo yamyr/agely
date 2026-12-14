@@ -1,0 +1,34 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "engine--completed": [
+      "src/demo/screens/EngineScreen.tsx is in the import closure of src/demo/screens/EngineScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/EngineScreen.tsx",
+      "lines": [
+        51
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "engine--completed",
+      "candidates": [
+        "src/demo/screens/EngineScreen.tsx:51"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "proposal--default": [
+      "src/demo/screens/AcceptScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/screens/AcceptScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/screens/AcceptScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/screens/AcceptScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "accept--pending": [
+      "src/demo/screens/AcceptScreen.tsx is in the import closure of src/demo/screens/AcceptScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/AcceptScreen.tsx",
+      "lines": [
+        47
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "proposal--declined",
+      "candidates": [
+        "src/demo/screens/AcceptScreen.tsx:47"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

@@ -1,0 +1,700 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/default@desktop-1440x900",
+    "title": "visual walkthrough: proposal / default",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "default",
+      "scenario": "chapter Book & pay",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--default.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Length choice, price field and total before sending.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 399,
+          "y": 525,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 392,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1019
+        ],
+        "actual": [
+          1440,
+          1019
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / default\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/default@min-960x640",
+    "title": "visual walkthrough: proposal / default",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "default",
+      "scenario": "chapter Book & pay",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--default.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Length choice, price field and total before sending.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 181,
+          "y": 523,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 176,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1016
+        ],
+        "actual": [
+          960,
+          1016
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / default\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/out-of-range-after-send@desktop-1440x900",
+    "title": "visual walkthrough: proposal / out-of-range-after-send",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "out-of-range-after-send",
+      "scenario": "chapter Book & pay, price $95, Send",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--out-of-range-sent.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Validation error after trying to send (v0.2.1 stopped showing it twice).",
+      "alerts": [
+        "$95 is outside the range you and Margaret share ($60–$90). Choose a price in that range."
+      ],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 399,
+          "y": 525,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 392,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1090
+        ],
+        "actual": [
+          1440,
+          1090
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / out-of-range-after-send\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/out-of-range-after-send@min-960x640",
+    "title": "visual walkthrough: proposal / out-of-range-after-send",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "out-of-range-after-send",
+      "scenario": "chapter Book & pay, price $95, Send",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--out-of-range-sent.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Validation error after trying to send (v0.2.1 stopped showing it twice).",
+      "alerts": [
+        "$95 is outside the range you and Margaret share ($60–$90). Choose a price in that range."
+      ],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 181,
+          "y": 523,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 176,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1087
+        ],
+        "actual": [
+          960,
+          1087
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / out-of-range-after-send\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/declined@desktop-1440x900",
+    "title": "visual walkthrough: proposal / declined",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "declined",
+      "scenario": "chapter Book & pay, Send, Next, Decline",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--declined.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Back at the proposal after Margaret declines, with the declined notice.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 399,
+          "y": 525,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 392,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1098
+        ],
+        "actual": [
+          1440,
+          1098
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / declined\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/proposal/declined@min-960x640",
+    "title": "visual walkthrough: proposal / declined",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "declined",
+      "scenario": "chapter Book & pay, Send, Next, Decline",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "proposal--declined.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Back at the proposal after Margaret declines, with the declined notice.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "text": "30 min",
+        "box": {
+          "x": 181,
+          "y": 523,
+          "w": 116,
+          "h": 56
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(255, 255, 255)",
+            "after": "rgb(27, 36, 48)"
+          },
+          {
+            "property": "background-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(255, 255, 255)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(9, 113, 113)",
+            "after": "rgb(228, 222, 212)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          378,
+          380
+        ],
+        "line": 380,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field:1>div.segmented>button:2",
+        "evidence": [
+          "src/demo/demo.css:380 sets color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; color changed rgb(255, 255, 255) → rgb(27, 36, 48)",
+          "src/demo/demo.css:378 sets background on “.segmented button[aria-pressed=\"true\"]”, which matches this element; background-color changed rgb(9, 113, 113) → rgb(255, 255, 255)",
+          "src/demo/demo.css:379 sets border-color on “.segmented button[aria-pressed=\"true\"]”, which matches this element; border-top-color changed rgb(9, 113, 113) → rgb(228, 222, 212)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  background: var(--color-accent-strong);\n-  border-color: var(--color-accent-strong);\n-  color: #ffffff;\n+  background: var(--surface);\n+  border-color: var(--border);\n+  color: var(--text);",
+        "remediation": "restore: background: var(--color-accent-strong); / border-color: var(--color-accent-strong); / color: #ffffff;"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 176,
+          "y": 520,
+          "w": 128,
+          "h": 64
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1095
+        ],
+        "actual": [
+          960,
+          1095
+        ]
+      },
+      "firstRow": 520
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / declined\""
+  }
+]

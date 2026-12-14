@@ -1,0 +1,46 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "proposal--default": [
+      "src/demo/screens/ProposalScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/screens/ProposalScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/screens/ProposalScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/screens/ProposalScreen.tsx is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/ProposalScreen.tsx",
+      "lines": [
+        60
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "proposal--out-of-range-sent",
+      "candidates": [
+        "src/demo/screens/ProposalScreen.tsx:60"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

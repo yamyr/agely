@@ -1,0 +1,182 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@desktop-1440x900",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": [
+        {
+          "kind": "pageerror",
+          "text": "TypeError: Cannot read properties of undefined (reading 'track')",
+          "where": "at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)",
+          "frame": {
+            "url": "http://localhost:1511/src/demo/screens/SessionScreen.tsx",
+            "line": 162,
+            "column": 28
+          },
+          "source": {
+            "file": "src/demo/screens/SessionScreen.tsx",
+            "line": 51,
+            "column": 198
+          }
+        }
+      ]
+    },
+    "errors": [
+      "Error: runtime errors while reaching this state"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [
+      {
+        "kind": "pageerror",
+        "text": "TypeError: Cannot read properties of undefined (reading 'track')",
+        "where": "at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)",
+        "frame": {
+          "url": "http://localhost:1511/src/demo/screens/SessionScreen.tsx",
+          "line": 162,
+          "column": 28
+        },
+        "source": {
+          "file": "src/demo/screens/SessionScreen.tsx",
+          "line": 51,
+          "column": 198
+        }
+      }
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          51,
+          51
+        ],
+        "line": 51,
+        "evidence": [
+          "pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <button type=\"button\" className=\"primary\" onClick={() => dispatch({ type: \"markSessionHeld\" })}>{t(\"Mark the session as held\")}</button>\n+          <button type=\"button\" className=\"primary\" onClick={() => { dispatch({ type: \"markSessionHeld\" }); (window as unknown as { agelyAnalytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button>",
+        "remediation": "restore: <button type=\"button\" className=\"primary\" onClick={() => dispatch({ type: \"markSessionHeld\" })}>{t(\"Mark the session as held\")}</button>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "high",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: session / held-payment-released\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/session/held-payment-released@min-960x640",
+    "title": "visual walkthrough: session / held-payment-released",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "alerts": [],
+      "diagnostics": [
+        {
+          "kind": "pageerror",
+          "text": "TypeError: Cannot read properties of undefined (reading 'track')",
+          "where": "at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)",
+          "frame": {
+            "url": "http://localhost:1511/src/demo/screens/SessionScreen.tsx",
+            "line": 162,
+            "column": 28
+          },
+          "source": {
+            "file": "src/demo/screens/SessionScreen.tsx",
+            "line": 51,
+            "column": 198
+          }
+        }
+      ]
+    },
+    "errors": [
+      "Error: runtime errors while reaching this state"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [
+      {
+        "kind": "pageerror",
+        "text": "TypeError: Cannot read properties of undefined (reading 'track')",
+        "where": "at onClick (http://localhost:1511/src/demo/screens/SessionScreen.tsx:162:28)",
+        "frame": {
+          "url": "http://localhost:1511/src/demo/screens/SessionScreen.tsx",
+          "line": 162,
+          "column": 28
+        },
+        "source": {
+          "file": "src/demo/screens/SessionScreen.tsx",
+          "line": 51,
+          "column": 198
+        }
+      }
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "lines": [
+          51,
+          51
+        ],
+        "line": 51,
+        "evidence": [
+          "pageerror “TypeError: Cannot read properties of undefined (reading 'track')” maps through the source map to src/demo/screens/SessionScreen.tsx:51, inside changed lines 51–51"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <button type=\"button\" className=\"primary\" onClick={() => dispatch({ type: \"markSessionHeld\" })}>{t(\"Mark the session as held\")}</button>\n+          <button type=\"button\" className=\"primary\" onClick={() => { dispatch({ type: \"markSessionHeld\" }); (window as unknown as { agelyAnalytics: { track: (e: string) => void } }).agelyAnalytics.track(\"held\"); }}>{t(\"Mark the session as held\")}</button>",
+        "remediation": "restore: <button type=\"button\" className=\"primary\" onClick={() => dispatch({ type: \"markSessionHeld\" })}>{t(\"Mark the session as held\")}</button>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "high",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: session / held-payment-released\""
+  }
+]

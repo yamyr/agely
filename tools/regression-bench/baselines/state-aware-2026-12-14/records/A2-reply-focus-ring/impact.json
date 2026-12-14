@@ -1,0 +1,220 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "interview--completed": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "pricing": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "expert-matching": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "match--other-expert": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "match--other-expert-after-booking": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "proposal--default": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "proposal--declined": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "accept--pending": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "session--booked": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "session--released": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "workflow--proposed": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ],
+    "engine--completed": [
+      "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+      "src/demo/demo.css:303: rule selector not found"
+    ]
+  },
+  "uncertain": true,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        300,
+        301,
+        302,
+        303
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:300: “.replies button:focus-visible” applies to elements, not one component",
+        "src/demo/demo.css:301: “.replies button:focus-visible” applies to elements, not one component",
+        "src/demo/demo.css:302: “.replies button:focus-visible” applies to elements, not one component",
+        "src/demo/demo.css:303: rule selector not found"
+      ],
+      "states": [
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed",
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed",
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed",
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}

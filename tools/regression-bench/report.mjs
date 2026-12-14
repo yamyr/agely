@@ -74,7 +74,7 @@ const shots = {};
 const walk = (s) => {
   for (const sp of s.specs ?? []) for (const t of sp.tests ?? []) {
     const r = t.results[t.results.length - 1];
-    for (const a of r.attachments ?? []) if (a.contentType === "image/png" && a.path) (shots[`${t.projectName}|${sp.title}`] ??= {})[a.name.replace(/^.*-(expected|actual|diff)\.png$/, "$1")] = a.path;
+    for (const a of r.attachments ?? []) if (a.contentType === "image/png" && a.path) (shots[`${t.projectName}|${sp.title}`] ??= {})[a.name.replace(/^.*-(expected|actual|diff)\.png$/, "$1")] = a.path.replace(/^.*\/(e2e\/visual-baselines\/)/, "$1");
   }
   for (const c of s.suites ?? []) walk(c);
 };
