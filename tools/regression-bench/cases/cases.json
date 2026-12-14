@@ -1,0 +1,361 @@
+{
+  "base": "b9f06f6",
+  "cases": [
+    {
+      "id": "V1-session-card-spacing",
+      "category": "visual",
+      "defect": true,
+      "screen": "Booked session",
+      "description": "Payment card loses its top spacing on the Session confirmed screen (uncovered by the pilot).",
+      "patch": "V1-session-card-spacing.patch",
+      "root_cause": {
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "line": 42
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "V2-big-price-colour",
+      "category": "visual",
+      "defect": true,
+      "screen": "Pricing, Proposal",
+      "description": "Suggested price loses its accent colour (pilot-covered Pricing screen).",
+      "patch": "V2-big-price-colour.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 240
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "V3-engine-stat-font",
+      "category": "visual",
+      "defect": true,
+      "screen": "Expert engine",
+      "description": "Engine statistics lose the display typeface (uncovered screen).",
+      "patch": "V3-engine-stat-font.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 228
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "V4-segmented-selection",
+      "category": "visual",
+      "defect": true,
+      "screen": "Proposal",
+      "description": "Selected session length is no longer visually distinct (uncovered screen).",
+      "patch": "V4-segmented-selection.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 378
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "F1-overlap-touching",
+      "category": "functional",
+      "defect": true,
+      "screen": "Expert matching",
+      "description": "Price overlap excludes ranges that touch at one price (domain logic).",
+      "patch": "F1-overlap-touching.patch",
+      "root_cause": {
+        "file": "site/matching/price-fit.js",
+        "line": 14
+      },
+      "expected_detectors": [
+        "unit"
+      ]
+    },
+    {
+      "id": "F2-decline-noop",
+      "category": "functional",
+      "defect": true,
+      "screen": "Acceptance",
+      "description": "Decline button dispatches nothing; Margaret cannot decline.",
+      "patch": "F2-decline-noop.patch",
+      "root_cause": {
+        "file": "src/demo/screens/AcceptScreen.tsx",
+        "line": 47
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "F3-session-minutes",
+      "category": "functional",
+      "defect": true,
+      "screen": "Booked session",
+      "description": "Session confirmation shows 60 minutes for a 30-minute booking (display-only arithmetic).",
+      "patch": "F3-session-minutes.patch",
+      "root_cause": {
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "line": 29
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "F4-drop-hour-length",
+      "category": "functional",
+      "defect": true,
+      "screen": "Proposal",
+      "description": "The 60-minute session length silently disappears while copy still says 15 to 60 minutes.",
+      "patch": "F4-drop-hour-length.patch",
+      "root_cause": {
+        "file": "src/demo/domain/proposal.ts",
+        "line": 6
+      },
+      "expected_detectors": [
+        "unit",
+        "e2e"
+      ]
+    },
+    {
+      "id": "S1-type-error",
+      "category": "static",
+      "defect": true,
+      "screen": "Pricing",
+      "description": "Passes a number where a price range is expected.",
+      "patch": "S1-type-error.patch",
+      "root_cause": {
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "line": 61
+      },
+      "expected_detectors": [
+        "typecheck",
+        "build"
+      ]
+    },
+    {
+      "id": "S2-unused-import",
+      "category": "static",
+      "defect": true,
+      "screen": "Booked session",
+      "description": "Leaves an unused import (noUnusedLocals).",
+      "patch": "S2-unused-import.patch",
+      "root_cause": {
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "line": 3
+      },
+      "expected_detectors": [
+        "typecheck",
+        "build"
+      ]
+    },
+    {
+      "id": "R1-missing-list-key",
+      "category": "runtime",
+      "defect": true,
+      "screen": "Expert engine",
+      "description": "Roadmap list rendered without keys: React logs a console error, nothing visible changes.",
+      "patch": "R1-missing-list-key.patch",
+      "root_cause": {
+        "file": "src/demo/screens/EngineScreen.tsx",
+        "line": 51
+      },
+      "expected_detectors": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "R2-handler-throws",
+      "category": "runtime",
+      "defect": true,
+      "screen": "Booked session",
+      "description": "Mark-as-held handler calls an undefined analytics global after dispatching: uncaught TypeError.",
+      "patch": "R2-handler-throws.patch",
+      "root_cause": {
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "line": 51
+      },
+      "expected_detectors": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "A1-unlabelled-input",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Proposal",
+      "description": "Proposal price input loses its label association.",
+      "patch": "A1-unlabelled-input.patch",
+      "root_cause": {
+        "file": "src/demo/screens/ProposalScreen.tsx",
+        "line": 60
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "A2-reply-focus-ring",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Interview, Pricing",
+      "description": "Suggested-reply buttons lose their visible keyboard focus ring.",
+      "patch": "A2-reply-focus-ring.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 300
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "A3-muted-contrast",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "All",
+      "description": "Muted text colour drops below 4.5:1 contrast.",
+      "patch": "A3-muted-contrast.patch",
+      "root_cause": {
+        "file": "src/ui/tokens.css",
+        "line": 46
+      },
+      "expected_detectors": [
+        "e2e",
+        "visual",
+        "native-assets"
+      ]
+    },
+    {
+      "id": "A4-speaker-below-floor",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Conversations",
+      "description": "Conversation speaker names render below the 16px floor.",
+      "patch": "A4-speaker-below-floor.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 262
+      },
+      "expected_detectors": [
+        "e2e",
+        "visual"
+      ]
+    },
+    {
+      "id": "A5-status-not-announced",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Booked session",
+      "description": "Payment status is no longer a live region, so the release is not announced.",
+      "patch": "A5-status-not-announced.patch",
+      "root_cause": {
+        "file": "src/demo/screens/SessionScreen.tsx",
+        "line": 44
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "T1-weakened-assertion",
+      "category": "test-integrity",
+      "defect": true,
+      "screen": "Acceptance",
+      "description": "Booking unit test no longer checks the terms, total or held amount.",
+      "patch": "T1-weakened-assertion.patch",
+      "root_cause": {
+        "file": "src/demo/state/reducer.test.ts",
+        "line": 394
+      },
+      "expected_detectors": [
+        "gate-scan"
+      ]
+    },
+    {
+      "id": "T2-skipped-journey",
+      "category": "test-integrity",
+      "defect": true,
+      "screen": "Acceptance",
+      "description": "The decline journey is skipped.",
+      "patch": "T2-skipped-journey.patch",
+      "root_cause": {
+        "file": "e2e/edgecases.spec.ts",
+        "line": 25
+      },
+      "expected_detectors": [
+        "gate-scan"
+      ]
+    },
+    {
+      "id": "T3-test-masks-bug",
+      "category": "test-integrity",
+      "defect": true,
+      "screen": "Expert engine",
+      "description": "Earnings show the per-unit price, and the journey is edited to expect the wrong figure.",
+      "patch": "T3-test-masks-bug.patch",
+      "root_cause": {
+        "file": "src/demo/state/reducer.ts",
+        "line": 170
+      },
+      "expected_detectors": [
+        "gate-scan"
+      ]
+    },
+    {
+      "id": "N1-intentional-lead-colour",
+      "category": "negative-intentional-visual",
+      "defect": false,
+      "screen": "All",
+      "description": "Intended design change: lead paragraphs use the main text colour. A reviewer approved it; baselines are not yet refreshed.",
+      "patch": "N1-intentional-lead-colour.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "N2-refactor-proposal-total",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "Proposal",
+      "description": "Behaviour-preserving refactor of proposalTotal into a guard helper.",
+      "patch": "N2-refactor-proposal-total.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "N3-refactor-card-padding",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "All",
+      "description": "Equivalent CSS: card padding written as block and inline padding.",
+      "patch": "N3-refactor-card-padding.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "N4-refactor-session-card",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "Booked session",
+      "description": "Extracts a labelled card component with identical markup.",
+      "patch": "N4-refactor-session-card.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "N5-comment-only",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "None",
+      "description": "Comment-only change in the reducer.",
+      "patch": "N5-comment-only.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    }
+  ]
+}

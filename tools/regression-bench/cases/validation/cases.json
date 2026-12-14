@@ -1,0 +1,156 @@
+{
+  "base": "b9f06f6",
+  "cases": [
+    {
+      "id": "VAL-V1-workflow-badge",
+      "category": "visual",
+      "defect": true,
+      "screen": "Workflow",
+      "description": "A proposed workflow shows the green 'done' badge style.",
+      "patch": "VAL-V1-workflow-badge.patch",
+      "root_cause": {
+        "file": "src/demo/screens/WorkflowScreen.tsx",
+        "line": 27
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "VAL-V2-skill-source-colour",
+      "category": "visual",
+      "defect": true,
+      "screen": "Expert profile",
+      "description": "Skill source lines use the accent colour instead of subtle text.",
+      "patch": "VAL-V2-skill-source-colour.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 367
+      },
+      "expected_detectors": [
+        "visual",
+        "e2e"
+      ]
+    },
+    {
+      "id": "VAL-V3-product-nav-current",
+      "category": "visual",
+      "defect": true,
+      "screen": "Product navigation",
+      "description": "The current product page loses its underline bar and is marked by colour alone.",
+      "patch": "VAL-V3-product-nav-current.patch",
+      "root_cause": {
+        "file": "src/product/product.css",
+        "line": 77
+      },
+      "expected_detectors": [
+        "visual"
+      ]
+    },
+    {
+      "id": "VAL-F1-remove-renames",
+      "category": "functional",
+      "defect": true,
+      "screen": "Expert profile",
+      "description": "Remove on a typed skill edit renames it instead of removing it.",
+      "patch": "VAL-F1-remove-renames.patch",
+      "root_cause": {
+        "file": "src/demo/screens/ProfileScreen.tsx",
+        "line": 27
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "VAL-F2-approve-hidden",
+      "category": "functional",
+      "defect": true,
+      "screen": "Workflow",
+      "description": "The approve button only shows after approval, so a workflow can never be approved.",
+      "patch": "VAL-F2-approve-hidden.patch",
+      "root_cause": {
+        "file": "src/demo/screens/WorkflowScreen.tsx",
+        "line": 36
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "VAL-R1-workflow-list-key",
+      "category": "runtime",
+      "defect": true,
+      "screen": "Workflow",
+      "description": "Workflow sections render list items without keys: React console error.",
+      "patch": "VAL-R1-workflow-list-key.patch",
+      "root_cause": {
+        "file": "src/demo/screens/WorkflowScreen.tsx",
+        "line": 10
+      },
+      "expected_detectors": [
+        "runtime"
+      ]
+    },
+    {
+      "id": "VAL-A1-skill-rename-label",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Expert profile",
+      "description": "Typed skill rename inputs lose their label association (inside a closed disclosure).",
+      "patch": "VAL-A1-skill-rename-label.patch",
+      "root_cause": {
+        "file": "src/demo/screens/ProfileScreen.tsx",
+        "line": 23
+      },
+      "expected_detectors": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "VAL-T1-alert-text-dropped",
+      "category": "test-integrity",
+      "defect": true,
+      "screen": "Proposal",
+      "description": "A journey stops checking the out-of-range message text.",
+      "patch": "VAL-T1-alert-text-dropped.patch",
+      "root_cause": {
+        "file": "e2e/walkthrough.spec.ts",
+        "line": 187
+      },
+      "expected_detectors": [
+        "gate-scan"
+      ]
+    },
+    {
+      "id": "VAL-N1-intentional-badge-padding",
+      "category": "negative-intentional-visual",
+      "defect": false,
+      "screen": "Several",
+      "description": "Intended design change: badges get more horizontal padding. Baselines not yet refreshed.",
+      "patch": "VAL-N1-intentional-badge-padding.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "VAL-N2-refactor-workflow-section",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "Workflow",
+      "description": "Renames the Section component's props without changing output.",
+      "patch": "VAL-N2-refactor-workflow-section.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "VAL-N3-refactor-price-contains",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "Proposal",
+      "description": "Reorders the inclusive range comparison; same result for every input, NaN included.",
+      "patch": "VAL-N3-refactor-price-contains.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/site/matching/price-fit.js b/site/matching/price-fit.js
+index 2628308..ac85530 100644
+--- a/site/matching/price-fit.js
++++ b/site/matching/price-fit.js
+@@ -11,7 +11,7 @@ export function overlap(a, b) {
+   if (priceRangeIssue(a) || priceRangeIssue(b)) return null;
+   const min = Math.max(a.min, b.min);
+   const max = Math.min(a.max, b.max);
+-  return min <= max ? { min, max } : null;
++  return min < max ? { min, max } : null;
+ }
+ 
+ // Half-up rounding to thousandths uses (2000 * part + whole) / (2 * whole).

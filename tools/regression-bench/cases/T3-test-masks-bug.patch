@@ -1,0 +1,26 @@
+diff --git a/e2e/walkthrough.spec.ts b/e2e/walkthrough.spec.ts
+index e6182da..c48fb7e 100644
+--- a/e2e/walkthrough.spec.ts
++++ b/e2e/walkthrough.spec.ts
+@@ -254,7 +254,7 @@ test.describe("US3 — book, pay, debrief, engine", () => {
+     const stats = page.locator(".stat-row");
+     await expect(stats).toContainText("1workflow");
+     await expect(stats).toContainText("1session completed");
+-    await expect(stats).toContainText("$150earned");
++    await expect(stats).toContainText("$75earned");
+     await expect(page.getByText("First read of a contract-manufacturing agreement")).toBeVisible();
+   });
+ });
+diff --git a/src/demo/state/reducer.ts b/src/demo/state/reducer.ts
+index 03cb8a2..55acfb0 100644
+--- a/src/demo/state/reducer.ts
++++ b/src/demo/state/reducer.ts
+@@ -167,7 +167,7 @@ export function deriveEngine(state: DemoState): Engine {
+   return {
+     workflows: state.workflow.status === "approved" ? [state.workflow] : [],
+     sessionsCompleted: held ? 1 : 0,
+-    earnings: held && state.session !== null ? state.session.total : 0,
++    earnings: held && state.session !== null ? state.session.pricePerUnit : 0,
+   };
+ }
+ 

@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/WorkflowScreen.tsx b/src/demo/screens/WorkflowScreen.tsx
+index 291ae04..74c3bce 100644
+--- a/src/demo/screens/WorkflowScreen.tsx
++++ b/src/demo/screens/WorkflowScreen.tsx
+@@ -24,7 +24,7 @@ export function WorkflowScreen({ state, dispatch }: ScreenProps) {
+     <div>
+       <h2 tabIndex={-1}>{workflow.name}</h2>
+       <p>
+-        <span className={`badge ${approved ? "badge--done" : "badge--draft"}`}>{approved ? t("Approved") : t("Proposed")}</span>
++        <span className="badge badge--done">{approved ? t("Approved") : t("Proposed")}</span>
+       </p>
+       <p className="lead">{t("The agent wrote this from Margaret's debrief. It becomes part of her engine only if she approves it.")}</p>
+       <ScriptedDraftNote state={state} after="debrief" />

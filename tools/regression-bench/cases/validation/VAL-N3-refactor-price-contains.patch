@@ -1,0 +1,13 @@
+diff --git a/src/demo/domain/price.ts b/src/demo/domain/price.ts
+index be1c7a8..f5615d1 100644
+--- a/src/demo/domain/price.ts
++++ b/src/demo/domain/price.ts
+@@ -28,7 +28,7 @@ export function validateRange(range: PriceRange, locale: Locale = "en"): RangeCh
+ export { overlap, priceRangeIssue };
+ 
+ export function contains(range: PriceRange, amount: number): boolean {
+-  return amount >= range.min && amount <= range.max;
++  return range.min <= amount && amount <= range.max;
+ }
+ 
+ export function formatRange(range: PriceRange, locale: Locale = "en"): string {

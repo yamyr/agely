@@ -1,0 +1,20 @@
+diff --git a/src/demo/domain/proposal.ts b/src/demo/domain/proposal.ts
+index 75c415d..86b807b 100644
+--- a/src/demo/domain/proposal.ts
++++ b/src/demo/domain/proposal.ts
+@@ -6,10 +6,12 @@ import type { PriceRange, ProposalDraft } from "./types";
+ export const SESSION_UNITS: readonly number[] = [1, 2, 3, 4];
+ 
+ /** A price can be exact on its own and still overflow when multiplied by the length. */
++const isPositiveWhole = (n: number): boolean => Number.isSafeInteger(n) && n >= 1;
++
+ export function proposalTotal(units: number, pricePerUnit: number): number | null {
+-  if (!Number.isSafeInteger(units) || units < 1 || !Number.isSafeInteger(pricePerUnit) || pricePerUnit < 1) return null;
+-  const total = units * pricePerUnit;
+-  return Number.isSafeInteger(total) ? total : null;
++  if (!isPositiveWhole(units) || !isPositiveWhole(pricePerUnit)) return null;
++  const product = units * pricePerUnit;
++  return Number.isSafeInteger(product) ? product : null;
+ }
+ 
+ export type ProposalCheck = { readonly ok: true; readonly total: number } | { readonly ok: false; readonly message: string };

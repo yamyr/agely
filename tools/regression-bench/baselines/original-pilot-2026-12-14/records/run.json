@@ -1,0 +1,20 @@
+{
+  "label": "baseline",
+  "base": "b9f06f6",
+  "detectors": [
+    "typecheck",
+    "e2e-typecheck",
+    "unit",
+    "catalogues",
+    "native-assets",
+    "build",
+    "visual",
+    "e2e"
+  ],
+  "source": {
+    "head": "b9f06f6",
+    "dirty": true
+  },
+  "started": "2026-12-14T04:25:36.826Z",
+  "node": "v25.2.1"
+}

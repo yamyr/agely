@@ -1,0 +1,13 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..c1d1eb1 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -259,7 +259,7 @@
+ 
+ .turn__speaker {
+   display: block;
+-  font-size: var(--text-xs);
++  font-size: 0.8125rem;
+   font-weight: 700;
+   color: var(--text-muted);
+ }

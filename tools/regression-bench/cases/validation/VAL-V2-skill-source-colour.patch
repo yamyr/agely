@@ -1,0 +1,13 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..f9ffdb9 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -364,7 +364,7 @@ details.typed summary:focus-visible {
+ }
+ 
+ .competency__source {
+-  color: var(--text-subtle);
++  color: var(--color-accent);
+   font-size: var(--text-xs);
+ }
+ 

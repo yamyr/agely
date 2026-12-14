@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/WorkflowScreen.tsx b/src/demo/screens/WorkflowScreen.tsx
+index 291ae04..c6b7804 100644
+--- a/src/demo/screens/WorkflowScreen.tsx
++++ b/src/demo/screens/WorkflowScreen.tsx
+@@ -7,7 +7,7 @@ function Section({ title, items }: { readonly title: string; readonly items: rea
+       <h3>{title}</h3>
+       <ul className="plain-list">
+         {items.map((item) => (
+-          <li key={item}>{item}</li>
++          <li>{item}</li>
+         ))}
+       </ul>
+     </>

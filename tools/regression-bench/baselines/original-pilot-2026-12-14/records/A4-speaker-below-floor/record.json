@@ -1,0 +1,385 @@
+{
+  "id": "A4-speaker-below-floor",
+  "worktree": "$TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.24,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.087,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.727,
+      "failed": false,
+      "tail": " ✓ src/product/model/catalogue.test.ts (7 tests) 31ms\n ✓ src/demo/domain/match.test.ts (20 tests) 41ms\n ✓ src/product/usecases/profile.test.ts (20 tests) 97ms\n ✓ src/product/adapters/crossDeviceFlow.test.ts (8 tests) 567ms\n ✓ scripts/site-check-server.test.mjs (4 tests) 65ms\n ✓ src/product/usecases/sweep.test.ts (3 tests) 1167ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1110ms\n ✓ worker/tests/calendar.test.js (1 test) 31ms\n ✓ src/product/standins/standins.test.ts (63 tests) 48ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 21ms\n ✓ src/demo/state/dates.test.ts (3 tests) 18ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 76ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 68ms\n ✓ src/product/model/money.test.ts (10 tests) 27ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 130ms\n ✓ worker/src/payments.test.ts (30 tests) 108ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 23ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 395ms\n ✓ src/product/adapters/store.test.ts (12 tests) 25ms\n ✓ src/product/model/times.test.ts (13 tests) 26ms\n ✓ worker/src/stripe.test.ts (44 tests) 19ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 19ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 23ms\n ✓ src/demo/domain/price.test.ts (19 tests) 19ms\n ✓ worker/src/store.test.ts (32 tests) 20ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 7ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 9ms\n ✓ src/product/usecases/account.test.ts (8 tests) 5ms\n ✓ src/governance.test.ts (7 tests) 4ms\n ✓ src/product/standins/store.test.ts (7 tests) 8ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 13ms\n ✓ scripts/desktop-messages.test.js (3 tests) 3ms\n ✓ src/i18n/seeds.test.ts (6 tests) 29ms\n ✓ src/lib/errors.test.ts (5 tests) 3ms\n ✓ src/product/routes.test.ts (12 tests) 7ms\n ✓ src/demo/live/state.test.ts (13 tests) 5ms\n ✓ src/product/standins/payments.test.ts (7 tests) 17ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 24ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 4ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 4ms\n ✓ scripts/i18n-check.test.js (7 tests) 5ms\n ✓ site/costs/costs.test.js (4 tests) 3ms\n ✓ src/manifestVersions.test.ts (1 test) 2ms\n ✓ src/product/copy.test.ts (1 test) 4ms\n ✓ scripts/site-check-url.test.js (2 tests) 2ms\n ✓ src/demo/live/client.test.ts (4 tests) 7ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  13:12:23\n   Duration  3.37s (tests 38%, transform 29%, import 24%, environment 7%, worker 2%)\n\n    Isolate  60 workers spawned · ~127ms startup each (spawn + environment, per file)\n             at least ~959ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.165,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.103,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.646,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-C2bokzFg.css              15.64 kB │ gzip:   3.67 kB\ndist/assets/index-BYtHZpKn.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 115ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-C2bokzFg.css              15.64 kB │ gzip:   3.67 kB\ndist/assets/index-BYtHZpKn.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 115ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 1,
+      "signal": null,
+      "secs": 4.259,
+      "failed": true,
+      "tail": "\n    Call log:\n      - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - Expected an image 1440px by 1481px, received 1440px by 1476px. 67480 pixels (ratio 0.04 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - Expected an image 1440px by 1481px, received 1440px by 1476px. 67480 pixels (ratio 0.04 of all image pixels) are different.\n\n\n      39 |     });\n      40 |\n    > 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n         |                        ^\n      42 |       fullPage: true,\n      43 |       animations: \"disabled\",\n      44 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/visual.spec.ts:41:24\n\n    attachment #1: pricing (image/png) ─────────────────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/pricing.png\n    Received: ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-actual.png\n    Diff:     ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/pricing-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/error-context.md\n\n    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────\n    ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/A4-speaker-below-floor/visual-results/visual-visual-walkthrough-pricing-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[6/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ─────────────────────\n    [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing ──────────────────────────\n  4 passed (4.0s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:39766) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:39767) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:39778) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:39780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  Expected an image 1440px by 1481px, received 1440px by 1476px. 67480 pixels (ratio 0.04 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Expected an image 1440px by 1481px, received 1440px by 1476px. 67480 pixels (ratio 0.04 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - Expected an image 1440px by 1481px, received 1440px by 1476px. 67480 pixels (ratio 0.04 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/visual.spec.ts:41:24\n"
+        },
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 14,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  Expected an image 960px by 1505px, received 960px by 1500px. 63243 pixels (ratio 0.05 of all image pixels) are different.\n\n  Snapshot: pricing.png\n\nCall log:\n  - Expect \"toHaveScreenshot(pricing.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Expected an image 960px by 1505px, received 960px by 1500px. 63243 pixels (ratio 0.05 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - Expected an image 960px by 1505px, received 960px by 1500px. 63243 pixels (ratio 0.05 of all image pixels) are different.\n\n\n  39 |     });\n  40 |\n> 41 |     await expect(page).toHaveScreenshot(`${id}.png`, {\n     |                        ^\n  42 |       fullPage: true,\n  43 |       animations: \"disabled\",\n  44 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/visual.spec.ts:41:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T05:12:27.968Z",
+        "duration": 3958.944,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 1,
+      "signal": null,
+      "secs": 172.47,
+      "failed": true,
+      "tail": "(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40275) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40351) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40401) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40459) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40501) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40591) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40637) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40730) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40777) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:40798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "de screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "de screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "de screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "de screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "fi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "fi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "fi screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "fi screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "zh-Hans screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "zh-Hans screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "uk screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "uk screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "uk screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "uk screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "ta screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "ta screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "ta screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "ta screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "hi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "hi screen 3 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "hi screen 9 keeps accessible names, readable text and fits the window",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "hi screen 9 keeps accessible names, readable text and fits the window",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 123,
+          "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1\n\n  127 |       await expect(page.locator(\"h2\")).not.toBeEmpty();\n  128 |       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);\n> 129 |       expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(\"body *\")).filter((el) => el.offsetParent !== null && Array.from(el.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) < 16).length)).toBe(0);\n      |                                                                                                                                                                                                                                                                                                                          ^\n  130 |       const { violations } = await new AxeBuilder({ page }).withTags([\"wcag2a\", \"wcag2aa\", \"wcag21a\", \"wcag21aa\"]).analyze();\n  131 |       expect(violations.map((violation) => violation.id)).toEqual([]);\n  132 |     });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/i18n.spec.ts:129:314\n"
+        },
+        {
+          "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "layout.spec.ts",
+          "line": 4,
+          "error": "Error: text below 16px on “What should Margaret charge?”\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"SPAN.turn__speaker 14.625px\",\n+ ]\n\n  19 |       return offenders;\n  20 |     });\n> 21 |     expect(tooSmall, `text below 16px on “${step}”`).toEqual([]);\n     |                                                      ^\n  22 |\n  23 |     await expect(page.getByRole(\"button\", { name: \"Restart\" })).toBeVisible();\n  24 |   });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/layout.spec.ts:21:54\n    at visitEveryStep ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/helpers.ts:49:5)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/layout.spec.ts:5:3\n"
+        },
+        {
+          "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "layout.spec.ts",
+          "line": 4,
+          "error": "Error: text below 16px on “What should Margaret charge?”\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"SPAN.turn__speaker 14.625px\",\n+ ]\n\n  19 |       return offenders;\n  20 |     });\n> 21 |     expect(tooSmall, `text below 16px on “${step}”`).toEqual([]);\n     |                                                      ^\n  22 |\n  23 |     await expect(page.getByRole(\"button\", { name: \"Restart\" })).toBeVisible();\n  24 |   });\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/layout.spec.ts:21:54\n    at visitEveryStep ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/helpers.ts:49:5)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/layout.spec.ts:5:3\n"
+        },
+        {
+          "title": "the live interview fits the window with the 16px type floor",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "live.spec.ts",
+          "line": 153,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"turn__speaker\",\n+ ]\n\n  164 |       .map((el) => el.className),\n  165 |   );\n> 166 |   expect(tooSmall).toEqual([]);\n      |                    ^\n  167 | });\n  168 |\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/live.spec.ts:166:20\n"
+        },
+        {
+          "title": "the live interview fits the window with the 16px type floor",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "live.spec.ts",
+          "line": 153,
+          "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"turn__speaker\",\n+ ]\n\n  164 |       .map((el) => el.className),\n  165 |   );\n> 166 |   expect(tooSmall).toEqual([]);\n      |                    ^\n  167 | });\n  168 |\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/live.spec.ts:166:20\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: text below 16px on brief conversation\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-buyer.spec.ts:96:3\n"
+        },
+        {
+          "title": "a buyer describes a problem, confirms the brief, and sees who fits and why",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-buyer.spec.ts",
+          "line": 88,
+          "error": "Error: text below 16px on brief conversation\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-buyer.spec.ts:96:3\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: text below 16px on interview: name\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-expert.spec.ts:34:3\n"
+        },
+        {
+          "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-expert.spec.ts",
+          "line": 21,
+          "error": "Error: text below 16px on interview: name\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-expert.spec.ts:34:3\n"
+        },
+        {
+          "title": "every product page is honest about its stand-ins and meets the Older Adults First rules",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "product-sweep.spec.ts",
+          "line": 100,
+          "error": "Error: text below 16px on buyer-brief-new\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at check ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-sweep.spec.ts:51:3)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-sweep.spec.ts:127:3\n"
+        },
+        {
+          "title": "every product page is honest about its stand-ins and meets the Older Adults First rules",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "product-sweep.spec.ts",
+          "line": 100,
+          "error": "Error: text below 16px on buyer-brief-new\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"P.turn__speaker\",\n+ ]\n\n   at productHelpers.ts:25\n\n  23 |       .map((el) => `${el.tagName}.${el.className}`),\n  24 |   );\n> 25 |   expect(tooSmall, `text below 16px on ${where}`).toEqual([]);\n     |                                                   ^\n  26 |   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `overflow on ${where}`).toBeLessThanOrEqual(0);\n  27 | }\n  28 |\n    at productAudit ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/productHelpers.ts:25:51)\n    at check ($TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-sweep.spec.ts:51:3)\n    at $TMPDIR/agely-bench-a4-speaker-below-floor-dnI4vE/agely/e2e/product-sweep.spec.ts:127:3\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T05:12:32.188Z",
+        "duration": 172184.927,
+        "expected": 396,
+        "skipped": 0,
+        "unexpected": 34,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 181.854
+}

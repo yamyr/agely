@@ -1,0 +1,95 @@
+{
+  "id": "T2-skipped-journey",
+  "worktree": "$TMPDIR/agely-bench-t2-skipped-journey-tnA5TD/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.245,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.087,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.266,
+      "failed": false,
+      "tail": " ✓ scripts/site-check-server.test.mjs (4 tests) 47ms\n ✓ src/product/standins/standins.test.ts (63 tests) 49ms\n ✓ worker/tests/calendar.test.js (1 test) 31ms\n ✓ src/demo/domain/match.test.ts (20 tests) 35ms\n ✓ src/product/usecases/sweep.test.ts (3 tests) 1314ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1251ms\n ✓ src/demo/state/reducer.test.ts (66 tests) 41ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 69ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 68ms\n ✓ site/i18n/core.test.js (12 tests) 35ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 52ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 36ms\n ✓ src/product/adapters/store.test.ts (12 tests) 23ms\n ✓ worker/src/payments.test.ts (30 tests) 32ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 210ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 23ms\n ✓ src/product/model/times.test.ts (13 tests) 29ms\n ✓ worker/src/stripe.test.ts (44 tests) 13ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 21ms\n ✓ src/demo/domain/price.test.ts (19 tests) 15ms\n ✓ src/product/model/money.test.ts (10 tests) 24ms\n ✓ worker/src/store.test.ts (32 tests) 13ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 15ms\n ✓ src/demo/state/dates.test.ts (3 tests) 18ms\n ✓ src/demo/live/state.test.ts (13 tests) 3ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 34ms\n ✓ src/product/usecases/account.test.ts (8 tests) 10ms\n ✓ src/product/routes.test.ts (12 tests) 4ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 4ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 14ms\n ✓ src/product/standins/store.test.ts (7 tests) 6ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 6ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 5ms\n ✓ src/i18n/seeds.test.ts (6 tests) 18ms\n ✓ site/costs/costs.test.js (4 tests) 4ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 4ms\n ✓ src/product/standins/payments.test.ts (7 tests) 5ms\n ✓ src/governance.test.ts (7 tests) 3ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 6ms\n ✓ src/product/copy.test.ts (1 test) 2ms\n ✓ scripts/i18n-check.test.js (7 tests) 15ms\n ✓ scripts/desktop-messages.test.js (3 tests) 3ms\n ✓ src/demo/live/client.test.ts (4 tests) 7ms\n ✓ src/lib/errors.test.ts (5 tests) 3ms\n ✓ scripts/site-check-url.test.js (2 tests) 2ms\n ✓ src/manifestVersions.test.ts (1 test) 1ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  13:21:33\n   Duration  2.91s (tests 41%, transform 29%, import 21%, environment 8%, worker 1%)\n\n    Isolate  60 workers spawned · ~100ms startup each (spawn + environment, per file)\n             at least ~756ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/T2-skipped-journey/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.149,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.102,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.531,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-PQgKVy6Y.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 122ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-PQgKVy6Y.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 122ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 0,
+      "signal": null,
+      "secs": 2.832,
+      "failed": false,
+      "tail": "\n[WebServer] 1:21:37 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 206 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1511/\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 6 tests using 2 workers\n\n\n\n[1/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: welcome\n[2/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: welcome\n[3/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing\n[4/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing\n[5/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n[6/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n  6 passed (2.5s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:43691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:43692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T05:21:37.102Z",
+        "duration": 2529.269,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 0,
+      "signal": null,
+      "secs": 171.65,
+      "failed": false,
+      "tail": "[395/430] [min-960x640] › e2e/product-booking.spec.ts:871:1 › after the session, the expert marks it as held and sees what she is owed\n[396/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 2 keeps accessible names, readable text and fits the window\n[397/430] [min-960x640] › e2e/live-lifecycle.spec.ts:63:3 › Back cancels the opening and ignores its late success after returning\n[398/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 3 keeps accessible names, readable text and fits the window\n[399/430] [min-960x640] › e2e/live-lifecycle.spec.ts:63:3 › Back cancels the opening and ignores its late failure after returning\n[400/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 4 keeps accessible names, readable text and fits the window\n[401/430] [min-960x640] › e2e/live-lifecycle.spec.ts:82:3 › Back cancels a submitted reply and offers retry without a false failure\n[402/430] [min-960x640] › e2e/product-booking.spec.ts:913:1 › a buyer waiting on a finished session cannot mark it as held\n[403/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 5 keeps accessible names, readable text and fits the window\n[404/430] [min-960x640] › e2e/live-lifecycle.spec.ts:82:3 › Back cancels a submitted reply and offers finish without a false failure\n[405/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 6 keeps accessible names, readable text and fits the window\n[406/430] [min-960x640] › e2e/live-lifecycle.spec.ts:82:3 › Back cancels a submitted reply and offers scripted without a false failure\n[407/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 7 keeps accessible names, readable text and fits the window\n[408/430] [min-960x640] › e2e/live-lifecycle.spec.ts:124:1 › finishing after a failed reply clears the error and retry controls\n[409/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 8 keeps accessible names, readable text and fits the window\n[410/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 9 keeps accessible names, readable text and fits the window\n[411/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 10 keeps accessible names, readable text and fits the window\n[412/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 11 keeps accessible names, readable text and fits the window\n[413/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 12 keeps accessible names, readable text and fits the window\n[414/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 13 keeps accessible names, readable text and fits the window\n[415/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 1 keeps accessible names, readable text and fits the window\n[416/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 2 keeps accessible names, readable text and fits the window\n[417/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 3 keeps accessible names, readable text and fits the window\n[418/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 4 keeps accessible names, readable text and fits the window\n[419/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 5 keeps accessible names, readable text and fits the window\n[420/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 6 keeps accessible names, readable text and fits the window\n[421/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 7 keeps accessible names, readable text and fits the window\n[422/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 8 keeps accessible names, readable text and fits the window\n[423/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 9 keeps accessible names, readable text and fits the window\n[424/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 10 keeps accessible names, readable text and fits the window\n[425/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 11 keeps accessible names, readable text and fits the window\n[426/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n[427/430] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 13 keeps accessible names, readable text and fits the window\n[428/430] [min-960x640] › e2e/i18n.spec.ts:137:3 › ta accepts native decimal digits as whole USD amounts\n[429/430] [min-960x640] › e2e/i18n.spec.ts:137:3 › hi accepts native decimal digits as whole USD amounts\n[430/430] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  2 skipped\n  428 passed (2.9m)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:43758) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:43757) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:43759) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:43756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44009) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44054) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:44562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T05:21:39.888Z",
+        "duration": 171371.62900000002,
+        "expected": 428,
+        "skipped": 2,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 179.048
+}

@@ -1,0 +1,11 @@
+diff --git a/src/demo/screens/SessionScreen.tsx b/src/demo/screens/SessionScreen.tsx
+index b59ebbd..034b3fc 100644
+--- a/src/demo/screens/SessionScreen.tsx
++++ b/src/demo/screens/SessionScreen.tsx
+@@ -1,5 +1,6 @@
+ import { useI18n } from "../../i18n";
+ import { formatUsd } from "../domain/money";
++import { formatRange } from "../domain/price";
+ import { formatSessionTime } from "../state/dates";
+ import type { ScreenProps } from "./shared";
+ 

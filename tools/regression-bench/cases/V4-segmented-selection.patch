@@ -1,0 +1,17 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..2c117bd 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -375,9 +375,9 @@ details.typed summary:focus-visible {
+ }
+ 
+ .segmented button[aria-pressed="true"] {
+-  background: var(--color-accent-strong);
+-  border-color: var(--color-accent-strong);
+-  color: #ffffff;
++  background: var(--surface);
++  border-color: var(--border);
++  color: var(--text);
+ }
+ 
+ .segmented button[aria-pressed="false"] {

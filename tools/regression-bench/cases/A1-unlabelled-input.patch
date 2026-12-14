@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/ProposalScreen.tsx b/src/demo/screens/ProposalScreen.tsx
+index fdb7900..5a1273e 100644
+--- a/src/demo/screens/ProposalScreen.tsx
++++ b/src/demo/screens/ProposalScreen.tsx
+@@ -57,7 +57,7 @@ export function ProposalScreen({ state, dispatch }: ScreenProps) {
+ 
+       <div className="field-row" style={{ marginTop: "var(--space-4)" }}>
+         <div className="field">
+-          <label htmlFor="proposal-price">{t("Price per 15 minutes ($), between {0}", formatRange(match.overlap, locale))}</label>
++          <label>{t("Price per 15 minutes ($), between {0}", formatRange(match.overlap, locale))}</label>
+           <input
+             id="proposal-price"
+             inputMode="numeric"

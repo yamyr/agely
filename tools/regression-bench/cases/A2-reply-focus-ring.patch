@@ -1,0 +1,15 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..030d7a0 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -297,6 +297,10 @@
+   color: var(--color-accent-strong);
+ }
+ 
++.replies button:focus-visible {
++  outline: none;
++}
++
+ /* ── Forms (typed alternatives) ─────────────────────────── */
+ 
+ details.typed {

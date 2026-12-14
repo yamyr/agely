@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/SessionScreen.tsx b/src/demo/screens/SessionScreen.tsx
+index b59ebbd..3909a35 100644
+--- a/src/demo/screens/SessionScreen.tsx
++++ b/src/demo/screens/SessionScreen.tsx
+@@ -26,7 +26,7 @@ export function SessionScreen({ state, dispatch }: ScreenProps) {
+           <p>
+             <strong>{formatSessionTime(session.startsAt, locale)}</strong>
+           </p>
+-          <p>{t("{0} minutes", session.units * 15)}</p>
++          <p>{t("{0} minutes", session.units * 30)}</p>
+         </div>
+         <div className="card">
+           <p className="muted">{t("Price")}</p>

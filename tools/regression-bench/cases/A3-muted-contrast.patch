@@ -1,0 +1,13 @@
+diff --git a/src/ui/tokens.css b/src/ui/tokens.css
+index f503225..296baa9 100644
+--- a/src/ui/tokens.css
++++ b/src/ui/tokens.css
+@@ -43,7 +43,7 @@
+   --surface-muted: #f1ede6;
+   --border: #e4ded4;
+   --text: #1b2430;
+-  --text-muted: #56606c;
++  --text-muted: #8a929b;
+   --text-subtle: #5e6874; /* 4.5:1 or better on --bg, --surface and --surface-muted */
+   --live-bg: #1b2430;
+ 

@@ -1,0 +1,13 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..a43e813 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -128,7 +128,7 @@
+ 
+ .lead {
+   margin: 0 0 var(--space-4);
+-  color: var(--text-muted);
++  color: var(--text);
+   font-size: var(--text-md);
+   max-width: 60ch;
+ }
