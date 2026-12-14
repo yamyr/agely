@@ -1,0 +1,153 @@
+{
+  "base": "b9f06f6",
+  "written": "2026-12-14, before any fast-mode run",
+  "cases": [
+    {
+      "id": "FM-V1-start-cards-nested",
+      "category": "visual",
+      "defect": true,
+      "screen": "Start",
+      "description": "The two people cards lose their grid wrapper and render as one nested card.",
+      "patch": "FM-V1-start-cards-nested.patch",
+      "root_cause": {
+        "file": "src/demo/screens/StartScreen.tsx",
+        "line": 16
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-V2-earnings-centred",
+      "category": "visual",
+      "defect": true,
+      "screen": "Product earnings",
+      "description": "Money columns in the expert's earnings table are centred instead of right-aligned.",
+      "patch": "FM-V2-earnings-centred.patch",
+      "root_cause": {
+        "file": "src/product/product.css",
+        "line": 225
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-F1-brief-budget-swapped",
+      "category": "functional",
+      "defect": true,
+      "screen": "Brief",
+      "description": "Editing the brief stores the typed minimum as the maximum and the maximum as the minimum.",
+      "patch": "FM-F1-brief-budget-swapped.patch",
+      "root_cause": {
+        "file": "src/demo/screens/BriefScreen.tsx",
+        "line": 19
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-F2-range-hyphen",
+      "category": "functional",
+      "defect": true,
+      "screen": "Pricing, brief, match, proposal",
+      "description": "Price ranges are formatted with a hyphen instead of an en dash everywhere.",
+      "patch": "FM-F2-range-hyphen.patch",
+      "root_cause": {
+        "file": "src/demo/domain/price.ts",
+        "line": 35
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-R1-badge-invalid-nesting",
+      "category": "runtime",
+      "defect": true,
+      "screen": "Pricing",
+      "description": "The confirmation badge becomes a div inside a paragraph: invalid nesting that React reports.",
+      "patch": "FM-R1-badge-invalid-nesting.patch",
+      "root_cause": {
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "line": 62
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-A1-price-min-label",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Pricing",
+      "description": "The typed minimum price field loses its label association.",
+      "patch": "FM-A1-price-min-label.patch",
+      "root_cause": {
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "line": 43
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-A2-draft-badge-contrast",
+      "category": "accessibility",
+      "defect": true,
+      "screen": "Pricing, profile, workflow",
+      "description": "Draft badges use a hard-coded light grey with insufficient contrast.",
+      "patch": "FM-A2-draft-badge-contrast.patch",
+      "root_cause": {
+        "file": "src/demo/demo.css",
+        "line": 146
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-T1-focused-unit-test",
+      "category": "test-integrity",
+      "defect": true,
+      "screen": "Domain tests",
+      "description": "A focused unit test silently skips the rest of the price test file.",
+      "patch": "FM-T1-focused-unit-test.patch",
+      "root_cause": {
+        "file": "src/demo/domain/price.test.ts",
+        "line": 61
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-S1-earnings-type",
+      "category": "static",
+      "defect": true,
+      "screen": "Product earnings",
+      "description": "A string is passed where formatCents expects cents as a number.",
+      "patch": "FM-S1-earnings-type.patch",
+      "root_cause": {
+        "file": "src/product/screens/ExpertEarningsScreen.tsx",
+        "line": 26
+      },
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-N1-intentional-badge-height",
+      "category": "negative-intentional-visual",
+      "defect": false,
+      "screen": "All badges",
+      "description": "Design change: badges get more vertical padding.",
+      "patch": "FM-N1-intentional-badge-height.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-N2-refactor-format-usd",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "All money",
+      "description": "formatUsd becomes an arrow function with the same behaviour.",
+      "patch": "FM-N2-refactor-format-usd.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    },
+    {
+      "id": "FM-N3-refactor-price-confirmed",
+      "category": "negative-refactor",
+      "defect": false,
+      "screen": "Pricing",
+      "description": "Reads priceConfirmed once into a local; same output.",
+      "patch": "FM-N3-refactor-price-confirmed.patch",
+      "root_cause": null,
+      "expected_detectors": []
+    }
+  ]
+}

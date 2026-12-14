@@ -1,0 +1,11 @@
+diff --git a/src/demo/domain/price.ts b/src/demo/domain/price.ts
+index be1c7a8..6c1797b 100644
+--- a/src/demo/domain/price.ts
++++ b/src/demo/domain/price.ts
+@@ -32,5 +32,5 @@ export function contains(range: PriceRange, amount: number): boolean {
+ }
+ 
+ export function formatRange(range: PriceRange, locale: Locale = "en"): string {
+-  return `${formatUsd(range.min, locale)}–${formatUsd(range.max, locale)}`;
++  return `${formatUsd(range.min, locale)}-${formatUsd(range.max, locale)}`;
+ }

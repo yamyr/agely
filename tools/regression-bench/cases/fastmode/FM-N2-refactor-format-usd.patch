@@ -1,0 +1,12 @@
+diff --git a/src/demo/domain/money.ts b/src/demo/domain/money.ts
+index 5a87623..89ecce4 100644
+--- a/src/demo/domain/money.ts
++++ b/src/demo/domain/money.ts
+@@ -1,6 +1,4 @@
+ import { formatMoney, type Locale } from "../../../site/i18n/core.js";
+ 
+ /** Whole-dollar USD, displayed for the selected language. No currency conversion. */
+-export function formatUsd(amount: number, locale: Locale = "en"): string {
+-  return formatMoney(amount, locale);
+-}
++export const formatUsd = (amount: number, locale: Locale = "en"): string => formatMoney(amount, locale);

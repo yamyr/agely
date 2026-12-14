@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/PriceScreen.tsx b/src/demo/screens/PriceScreen.tsx
+index dbcc6fe..545c965 100644
+--- a/src/demo/screens/PriceScreen.tsx
++++ b/src/demo/screens/PriceScreen.tsx
+@@ -40,7 +40,7 @@ export function PriceScreen({ state, dispatch }: ScreenProps) {
+         <summary>{t("Or type your own range")}</summary>
+         <div className="field-row">
+           <div className="field">
+-            <label htmlFor="price-min">{t("Lowest price per 15 minutes ($)")}</label>
++            <label htmlFor="price-low">{t("Lowest price per 15 minutes ($)")}</label>
+             <input id="price-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} />
+           </div>
+           <div className="field">
