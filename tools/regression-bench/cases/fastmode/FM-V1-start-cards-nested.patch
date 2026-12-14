@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/StartScreen.tsx b/src/demo/screens/StartScreen.tsx
+index 1bc1471..54f093c 100644
+--- a/src/demo/screens/StartScreen.tsx
++++ b/src/demo/screens/StartScreen.tsx
+@@ -13,7 +13,7 @@ export function StartScreen({ dispatch }: ScreenProps) {
+     <div>
+       <h2 tabIndex={-1}>{t("Experience shouldn't retire.")}</h2>
+       <p className="lead">{t("Agely is an expert network where older people sell decades of experience in 15-minute sessions. This walkthrough follows two fictional people from first conversation to first earnings.")}</p>
+-      <div className="cards">
++      <div className="card">
+         <div className="card">
+           <h3>{t("{0}, {1}", "Margaret Okafor", 68)}</h3>
+           <p>{t("Retired procurement director from Columbus, Ohio. 34 years choosing suppliers and negotiating contracts.")}</p>

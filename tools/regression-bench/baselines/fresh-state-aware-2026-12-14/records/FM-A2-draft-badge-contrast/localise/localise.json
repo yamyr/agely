@@ -1,0 +1,896 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@desktop-1440x900",
+    "title": "visual walkthrough: profile / draft",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "text": "Draft — not published",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 210,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 288,
+          "y": 464,
+          "w": 192,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1948
+        ],
+        "actual": [
+          1440,
+          1948
+        ]
+      },
+      "firstRow": 464
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@min-960x640",
+    "title": "visual walkthrough: profile / draft",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "text": "Draft — not published",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 210,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 456,
+          "w": 192,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1945
+        ],
+        "actual": [
+          960,
+          1945
+        ]
+      },
+      "firstRow": 456
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@desktop-1440x900",
+    "title": "visual walkthrough: pricing",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "text": "Not confirmed yet",
+        "box": {
+          "x": 655,
+          "y": 1159,
+          "w": 179,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 664,
+          "y": 1168,
+          "w": 160,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1481
+        ],
+        "actual": [
+          1440,
+          1481
+        ]
+      },
+      "firstRow": 1168
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@min-960x640",
+    "title": "visual walkthrough: pricing",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "text": "Not confirmed yet",
+        "box": {
+          "x": 437,
+          "y": 1183,
+          "w": 179,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:3>p>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 448,
+          "y": 1192,
+          "w": 160,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1505
+        ],
+        "actual": [
+          960,
+          1505
+        ]
+      },
+      "firstRow": 1192
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@desktop-1440x900",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Draft — check and confirm",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 251,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 288,
+          "y": 464,
+          "w": 232,
+          "h": 16
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1213
+        ],
+        "actual": [
+          1440,
+          1213
+        ]
+      },
+      "firstRow": 464
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@min-960x640",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Draft — check and confirm",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 251,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 456,
+          "w": 232,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1211
+        ],
+        "actual": [
+          960,
+          1211
+        ]
+      },
+      "firstRow": 456
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/workflow/proposed@desktop-1440x900",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Proposed",
+        "box": {
+          "x": 278,
+          "y": 455,
+          "w": 107,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 288,
+          "y": 464,
+          "w": 88,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1285
+        ],
+        "actual": [
+          1440,
+          1285
+        ]
+      },
+      "firstRow": 464
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: workflow / proposed\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/workflow/proposed@min-960x640",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "text": "Proposed",
+        "box": {
+          "x": 61,
+          "y": 452,
+          "w": 107,
+          "h": 35
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(59, 71, 86)",
+            "after": "rgb(154, 163, 173)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>p:1>span.badge.badge--draft",
+        "evidence": [
+          "src/demo/demo.css:146 sets color on “.badge--draft”, which matches this element; color changed rgb(59, 71, 86) → rgb(154, 163, 173)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 456,
+          "w": 88,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1282
+        ],
+        "actual": [
+          960,
+          1282
+        ]
+      },
+      "firstRow": 456
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: workflow / proposed\""
+  },
+  {
+    "check": "e2e",
+    "id": "20 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “What should Margaret charge?”",
+      "[min-960x640] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “What should Margaret charge?”",
+      "[desktop-1440x900] de screen 3 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[min-960x640] de screen 3 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[desktop-1440x900] fi screen 3 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          146,
+          146
+        ],
+        "line": 146,
+        "evidence": [
+          "src/demo/demo.css changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--status-neutral-ink);\n+  color: #9aa3ad;",
+        "remediation": "restore: color: var(--status-neutral-ink);"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"every step passes axe's WCAG 2.1 AA checks\""
+  }
+]

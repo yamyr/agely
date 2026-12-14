@@ -1,0 +1,13 @@
+diff --git a/src/product/product.css b/src/product/product.css
+index 30539a0..cb76840 100644
+--- a/src/product/product.css
++++ b/src/product/product.css
+@@ -222,7 +222,7 @@
+ .earnings td {
+   padding: var(--space-3);
+   border-bottom: 1px solid var(--border);
+-  text-align: right;
++  text-align: center;
+ }
+ 
+ .earnings th:first-child {

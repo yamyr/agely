@@ -62,6 +62,8 @@ conversation states. Native process execution and native rendering need their ow
 and window checks. The [live-agent guide](docs/live-agent.md#developer-validation) describes a
 silent offline Codex fixture and the separate opt-in authenticated test.
 
+See the [visual regression pilot](docs/tooling/visual-regression.md) for screenshot checks and baseline review.
+
 Keep tests silent. Use muted headless browsers, never play generated speech through the Mac's
 speakers, and close any test browser that holds a microphone when finished.
 

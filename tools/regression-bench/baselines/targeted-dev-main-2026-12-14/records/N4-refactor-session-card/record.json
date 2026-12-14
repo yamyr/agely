@@ -1,0 +1,122 @@
+{
+  "id": "N4-refactor-session-card",
+  "worktree": "$TMPDIR/agely-bench-n4-refactor-session-card-StZVie/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.168,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:4 [import-graph] → session--booked, session--released\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 2 of 19 visual states selected.\n- src/demo/screens/SessionScreen.tsx:4 [import-graph] → session--booked, session--released\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 2,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.313,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.11,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.261,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.109,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.621,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CYIXyB-V.js            1,490.37 kB │ gzip: 430.61 kB\n\n✓ built in 138ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CYIXyB-V.js            1,490.37 kB │ gzip: 430.61 kB\n\n✓ built in 138ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.739,
+      "failed": false,
+      "tail": "\n[WebServer] 7:48:51 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 319 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1511/\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 4 tests using 2 workers\n\n\n\n[1/4] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[2/4] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / booked-payment-held\n[3/4] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n[4/4] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: session / held-payment-released\n  4 passed (3.4s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:35606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:48:51.346Z",
+        "duration": 3364.955,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 2
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 19.28,
+      "failed": false,
+      "tail": "\n\n\n\n[1/36] [desktop-1440x900] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[2/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back\n[3/36] [desktop-1440x900] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n[4/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 11 keeps accessible names, readable text and fits the window\n[5/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n[6/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › de screen 12 keeps accessible names, readable text and fits the window\n\n[7/36] [min-960x640] › e2e/a11y.spec.ts:8:1 › every step passes axe's WCAG 2.1 AA checks\n[8/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 11 keeps accessible names, readable text and fits the window\n[9/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[10/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › fi screen 12 keeps accessible names, readable text and fits the window\n[11/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 11 keeps accessible names, readable text and fits the window\n\n[12/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 11 keeps accessible names, readable text and fits the window\n[13/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 12 keeps accessible names, readable text and fits the window\n[14/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › de screen 12 keeps accessible names, readable text and fits the window\n\n[15/36] [min-960x640] › e2e/layout.spec.ts:4:1 › every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)\n[16/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 11 keeps accessible names, readable text and fits the window\n[17/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 11 keeps accessible names, readable text and fits the window\n[18/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › uk screen 12 keeps accessible names, readable text and fits the window\n[19/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › fi screen 12 keeps accessible names, readable text and fits the window\n[20/36] [min-960x640] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back\n[21/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 11 keeps accessible names, readable text and fits the window\n[22/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 11 keeps accessible names, readable text and fits the window\n[23/36] [min-960x640] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n[24/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › ta screen 12 keeps accessible names, readable text and fits the window\n[25/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › zh-Hans screen 12 keeps accessible names, readable text and fits the window\n[26/36] [min-960x640] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[27/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 11 keeps accessible names, readable text and fits the window\n[28/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 11 keeps accessible names, readable text and fits the window\n[29/36] [desktop-1440x900] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n[30/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › uk screen 12 keeps accessible names, readable text and fits the window\n[31/36] [desktop-1440x900] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n[32/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 11 keeps accessible names, readable text and fits the window\n[33/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › ta screen 12 keeps accessible names, readable text and fits the window\n[34/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 11 keeps accessible names, readable text and fits the window\n[35/36] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n[36/36] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  36 passed (19.0s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:35738) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35741) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35739) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35740) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:35802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T11:48:55.012Z",
+        "duration": 18967.106,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "skipped": true,
+      "output": ""
+    }
+  },
+  "secs": 24.844
+}

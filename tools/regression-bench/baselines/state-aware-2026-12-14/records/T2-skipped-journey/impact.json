@@ -1,0 +1,29 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {},
+  "uncertain": false,
+  "files": [
+    {
+      "file": "e2e/edgecases.spec.ts",
+      "lines": [
+        25
+      ],
+      "rule": "gate",
+      "reasons": [
+        "1 gate finding(s)"
+      ],
+      "states": []
+    }
+  ],
+  "unitTests": [],
+  "gate": [
+    {
+      "file": "e2e/edgecases.spec.ts",
+      "severity": "high",
+      "confidence": 9,
+      "summary": "adds a skipped or focused test: test.skip(\"Margaret declines: nothing is booked and Dev can propose again\", async ({ page }) => {"
+    }
+  ],
+  "suspects": []
+}

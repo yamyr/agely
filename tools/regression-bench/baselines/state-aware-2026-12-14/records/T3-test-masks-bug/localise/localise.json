@@ -1,0 +1,231 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/engine/completed@desktop-1440x900",
+    "title": "visual walkthrough: engine / completed",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "engine",
+      "state": "completed",
+      "scenario": "chapter Engine",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "engine--completed.png",
+      "components": [
+        "src/demo/screens/EngineScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Earnings, completed sessions and approved workflow after the full story.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.stat-row:1>div.stat:3>span.stat__value:1",
+        "text": "$75",
+        "box": {
+          "x": 894,
+          "y": 544,
+          "w": 252,
+          "h": 56
+        },
+        "changes": [],
+        "textBefore": "$150",
+        "textAfter": "$75"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/state/reducer.ts",
+        "lines": [
+          170,
+          170
+        ],
+        "line": 170,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.stat-row:1>div.stat:3>span.stat__value:1",
+        "evidence": [
+          "text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    earnings: held && state.session !== null ? state.session.total : 0,\n+    earnings: held && state.session !== null ? state.session.pricePerUnit : 0,",
+        "remediation": "restore: earnings: held && state.session !== null ? state.session.total : 0,"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 912,
+          "y": 552,
+          "w": 72,
+          "h": 40
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1180
+        ],
+        "actual": [
+          1440,
+          1180
+        ]
+      },
+      "firstRow": 552
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/engine/completed@min-960x640",
+    "title": "visual walkthrough: engine / completed",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "engine",
+      "state": "completed",
+      "scenario": "chapter Engine",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "engine--completed.png",
+      "components": [
+        "src/demo/screens/EngineScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Earnings, completed sessions and approved workflow after the full story.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.stat-row:1>div.stat:3>span.stat__value:1",
+        "text": "$75",
+        "box": {
+          "x": 646,
+          "y": 541,
+          "w": 237,
+          "h": 54
+        },
+        "changes": [],
+        "textBefore": "$150",
+        "textAfter": "$75"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/state/reducer.ts",
+        "lines": [
+          170,
+          170
+        ],
+        "line": 170,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.stat-row:1>div.stat:3>span.stat__value:1",
+        "evidence": [
+          "text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    earnings: held && state.session !== null ? state.session.total : 0,\n+    earnings: held && state.session !== null ? state.session.pricePerUnit : 0,",
+        "remediation": "restore: earnings: held && state.session !== null ? state.session.total : 0,"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 664,
+          "y": 552,
+          "w": 64,
+          "h": 32
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1175
+        ],
+        "actual": [
+          960,
+          1175
+        ]
+      },
+      "firstRow": 552
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\""
+  },
+  {
+    "check": "e2e",
+    "id": "4 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed",
+      "[min-960x640] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed",
+      "[desktop-1440x900] jumps between chapters and restarts in one action (SC-002): Error: expect(locator).toContainText(expected) failed",
+      "[min-960x640] jumps between chapters and restarts in one action (SC-002): Error: expect(locator).toContainText(expected) failed"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/state/reducer.ts",
+        "lines": [
+          170,
+          170
+        ],
+        "line": 170,
+        "evidence": [
+          "src/demo/state/reducer.ts changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    earnings: held && state.session !== null ? state.session.total : 0,\n+    earnings: held && state.session !== null ? state.session.pricePerUnit : 0,",
+        "remediation": "restore: earnings: held && state.session !== null ? state.session.total : 0,"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"a French walkthrough keeps every human decision separate through first earnings\""
+  }
+]

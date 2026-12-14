@@ -1,0 +1,13 @@
+fd9df42d79fcde154cc9cf4cbb2c422b0963e2f6e889b985c4cfabe9a480cc2e  tools/regression-bench/cases/fastmode/FM-A1-price-min-label.patch
+694fac5740a5db8bfb598249e0ca26c2a38bae49ac3d35464cafeb0bf1e8481b  tools/regression-bench/cases/fastmode/FM-A2-draft-badge-contrast.patch
+dae40cf9221fbd99d12e577fb61712da3bd3529ca943e9c677e82efc9dc37c75  tools/regression-bench/cases/fastmode/FM-F1-brief-budget-swapped.patch
+5169afd75468030ca616f5ae0b9a4dbd6ff4ca206102fec754113102b28d50bd  tools/regression-bench/cases/fastmode/FM-F2-range-hyphen.patch
+b6c034535a776fac742a98ed9502fa14a4f1daed5fc77c7183c00bdccb849bb0  tools/regression-bench/cases/fastmode/FM-N1-intentional-badge-height.patch
+ad63e0484d75fe4faec459ecf099d8232bb70ef9f2d1fff27b81796b97c27e75  tools/regression-bench/cases/fastmode/FM-N2-refactor-format-usd.patch
+b156499bb5926a4b63f18bc4fdeadda08283f870d7d4112807891abc7314bc10  tools/regression-bench/cases/fastmode/FM-N3-refactor-price-confirmed.patch
+751e91bb85fdd29e287b91c57029ffef3546663afe34aafb01faffb1b42a0232  tools/regression-bench/cases/fastmode/FM-R1-badge-invalid-nesting.patch
+04e643e234152a2d6664ff574404215607ef16cd4764a7694de5ecb3e76f594d  tools/regression-bench/cases/fastmode/FM-S1-earnings-type.patch
+6e3950a4f90b4124495df964aa3ae6223846b688ab1e3f70c6ace7e0dbe172ed  tools/regression-bench/cases/fastmode/FM-T1-focused-unit-test.patch
+b26f1413512ad218e2442a6d126697cc629e3e9874f42c34cb2a410d90dcc8f2  tools/regression-bench/cases/fastmode/FM-V1-start-cards-nested.patch
+b7f9911ca3c134fc4cfe57f3ee78849f3f94b04b1658150dabd237d12a12fa43  tools/regression-bench/cases/fastmode/FM-V2-earnings-centred.patch
+1cde54374a719e90aed6409804a074877bfeaf5451fefeefb4729c6d66e36ae6  tools/regression-bench/cases/fastmode/cases.json

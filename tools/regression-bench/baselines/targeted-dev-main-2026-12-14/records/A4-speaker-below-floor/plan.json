@@ -1,0 +1,1465 @@
+{
+  "mode": "targeted",
+  "reasons": [],
+  "states": [
+    "interview--completed",
+    "profile--draft",
+    "pricing",
+    "brief-chat--completed",
+    "debrief--completed"
+  ],
+  "stateTitles": [
+    "visual walkthrough: interview / completed",
+    "visual walkthrough: profile / draft",
+    "visual walkthrough: pricing",
+    "visual walkthrough: briefChat / completed",
+    "visual walkthrough: debrief / completed"
+  ],
+  "unitFiles": [],
+  "e2e": [
+    {
+      "project": "desktop-1440x900",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "explains a price range whose minimum is above its maximum"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "refuses a brief that asks for legal advice"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "shows an honest no-match when Margaret drops the needed skill"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi accepts native decimal digits as whole USD amounts"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "live requests carry the language and an old reply cannot cross a confirmed restart"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta accepts native decimal digits as whole USD amounts"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "every control is reachable by keyboard with a visible focus ring"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "runs fully offline: no requests leave the local dev server (SC-005)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers finish without a false failure"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers retry without a false failure"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers scripted without a false failure"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels the opening and ignores its late failure after returning"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels the opening and ignores its late success after returning"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "finishing after a failed reply clears the error and retry controls"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "redoing a completed interview opens a fresh live conversation exactly once"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live-lifecycle.spec.ts",
+      "title": "redoing a fallback interview opens a fresh live conversation exactly once"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "the live interview fits the window with the 16px type floor"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US1 — live onboarding interview › runs live with three suggested replies, a typed reply, and finish"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US1 — live onboarding interview › the agent can close the conversation itself"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US2 — live brief chat and debrief › Dev's chat and Margaret's debrief run live in the right voice"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › a failed turn offers Try again and the scripted conversation"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › the presenter can turn live mode off"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › Use the scripted conversation continues the demo"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › without Codex the walkthrough is scripted and shows the install step"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "navigation.spec.ts",
+      "title": "a direct product link can return to the walkthrough and traverse history offline"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "navigation.spec.ts",
+      "title": "going back keeps earlier decisions"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can correct a local time skipped when the clocks go forward"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can replace a custom time with a suggested time"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can withdraw a proposal that has not been answered"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer proposes, the expert accepts, and both see a confirmed session with a held payment and a link"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer sees the new proposal state after sending or withdrawing on a phone"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer waiting on a finished session cannot mark it as held"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and keyboard retry at the start"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and reload after the end"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a custom time replaces a suggestion and survives a price correction and language change"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a delayed acceptance keeps the session another tab already cancelled"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a delayed acceptance respects a decline in another tab and focuses the explanation"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a failed session repair can be retried from the keyboard without lifting twice"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a lost acceptance reply still opens the saved confirmation on the first try"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a pasted price must have an exact total before the buyer can send it"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with blank URL data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with missing data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with null data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with stand-in mismatch data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved proposal with an invalid time still lets the buyer withdraw it"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "a saved proposal with an invalid time still lets the expert decline it"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "account deletion keeps a new proposal decision and offers a keyboard exit after a failed save"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "after the session, the expert marks it as held and sees what she is owed"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session date preserves released earnings and the completed booking"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session endsAt keeps the booking visible without time-dependent actions"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session startsAt keeps the booking visible without time-dependent actions"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "an unrepresentable saved total can be withdrawn or declined but never accepted"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "another tab sees only complete booking and cancellation records"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "buyer send ignores rapid activation while pending and allows keyboard retry after a failed write"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "buyer withdraw ignores rapid activation while pending and allows keyboard retry after a failed write"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "either person can cancel before the session starts, and the hold is lifted"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "expert accept prevents competing actions while pending and permits retry after a failed write"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "expert decline prevents competing actions while pending and permits retry after a failed write"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "session cancel settles once while pending and allows keyboard retry after a failed save"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "session cancellation distinguishes a refused payment from a session that has started"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "session mark held settles once while pending and allows keyboard retry after a failed save"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-booking.spec.ts",
+      "title": "when the expert declines, nothing is held and the buyer can propose again"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer can correct a French budget that uses fractional amounts"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer can repair a missing saved budget without losing the brief or reusing a stale match"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer describes a problem, confirms the brief, and sees who fits and why"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "a cold visitor can load sample experts and immediately inspect a shortlist"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "a match whose expert has unpublished is shown as unavailable and can be run again"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "the buyer's keyboard focus follows the questions and the brief review"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "when multiple experts fit, the buyer sees up to three matches and can choose who to propose to"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-buyer.spec.ts",
+      "title": "when nobody fits, the buyer is told whether the gap is price or skill"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "an expert can confirm a price entered with Devanagari and Tamil decimal digits"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "an interview that names no skill asks for more instead of inventing one"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "an untouched skill field follows the language while a typed edit is kept"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "one expert cannot see another's profile, and a deleted account is gone"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-expert.spec.ts",
+      "title": "the expert interview keeps keyboard focus on each new question"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "a browser agent fixture preserves a direct marketplace address"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "browser back keeps the selected language in the marketplace URL"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "changing marketplace language preserves an in-progress sign-in"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "every advertised language can open the localized marketplace"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "fr suggestions draft a matching brief and keep authored text across languages"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "Hindi booking preserves the amount, names and time in the calendar file"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "ta suggestions draft a matching brief and keep authored text across languages"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-i18n.spec.ts",
+      "title": "Tamil price fits the stand-in card on a phone"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "a person signs in with a stand-in code, chooses a role, and is still signed in after a reload"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "an address a person may not open takes them somewhere they may"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "an expired sign-in code can be replaced without entering the email again"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "every service says it is a stand-in, on every state of the shell"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "the same address gets the same account and role back, whatever its case"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-shell.spec.ts",
+      "title": "the walkthrough is still the default and links to the product"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-sweep.spec.ts",
+      "title": "every product page is honest about its stand-ins and meets the Older Adults First rules"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "product-sweep.spec.ts",
+      "title": "keyboard focus follows marketplace navigation and stays on the language selector"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US1 — Margaret onboards and prices › can also type a change as the alternative to talking"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    },
+    {
+      "project": "min-960x640",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "explains a price range whose minimum is above its maximum"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "refuses a brief that asks for legal advice"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "shows an honest no-match when Margaret drops the needed skill"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi accepts native decimal digits as whole USD amounts"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "live requests carry the language and an old reply cannot cross a confirmed restart"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta accepts native decimal digits as whole USD amounts"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 11 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 2 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 3 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 4 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 7 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 9 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "every control is reachable by keyboard with a visible focus ring"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "runs fully offline: no requests leave the local dev server (SC-005)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers finish without a false failure"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers retry without a false failure"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels a submitted reply and offers scripted without a false failure"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels the opening and ignores its late failure after returning"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "Back cancels the opening and ignores its late success after returning"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "finishing after a failed reply clears the error and retry controls"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "redoing a completed interview opens a fresh live conversation exactly once"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live-lifecycle.spec.ts",
+      "title": "redoing a fallback interview opens a fresh live conversation exactly once"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "the live interview fits the window with the 16px type floor"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US1 — live onboarding interview › runs live with three suggested replies, a typed reply, and finish"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US1 — live onboarding interview › the agent can close the conversation itself"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US2 — live brief chat and debrief › Dev's chat and Margaret's debrief run live in the right voice"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › a failed turn offers Try again and the scripted conversation"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › the presenter can turn live mode off"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › Use the scripted conversation continues the demo"
+    },
+    {
+      "project": "min-960x640",
+      "file": "live.spec.ts",
+      "title": "US3 — setup and fallback › without Codex the walkthrough is scripted and shows the install step"
+    },
+    {
+      "project": "min-960x640",
+      "file": "navigation.spec.ts",
+      "title": "a direct product link can return to the walkthrough and traverse history offline"
+    },
+    {
+      "project": "min-960x640",
+      "file": "navigation.spec.ts",
+      "title": "going back keeps earlier decisions"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can correct a local time skipped when the clocks go forward"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can replace a custom time with a suggested time"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer can withdraw a proposal that has not been answered"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer proposes, the expert accepts, and both see a confirmed session with a held payment and a link"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer sees the new proposal state after sending or withdrawing on a phone"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a buyer waiting on a finished session cannot mark it as held"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and keyboard retry at the start"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a completed lift survives a failed save and reload after the end"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a custom time replaces a suggestion and survives a price correction and language change"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a delayed acceptance keeps the session another tab already cancelled"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a delayed acceptance respects a decline in another tab and focuses the explanation"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a failed session repair can be retried from the keyboard without lifting twice"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a lost acceptance reply still opens the saved confirmation on the first try"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a pasted price must have an exact total before the buyer can send it"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with blank URL data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with missing data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with null data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved meeting with stand-in mismatch data keeps the receipt and cancellation available"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved proposal with an invalid time still lets the buyer withdraw it"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "a saved proposal with an invalid time still lets the expert decline it"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "account deletion keeps a new proposal decision and offers a keyboard exit after a failed save"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "after the session, the expert marks it as held and sees what she is owed"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session date preserves released earnings and the completed booking"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session endsAt keeps the booking visible without time-dependent actions"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "an unreadable session startsAt keeps the booking visible without time-dependent actions"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "an unrepresentable saved total can be withdrawn or declined but never accepted"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "another tab sees only complete booking and cancellation records"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "buyer send ignores rapid activation while pending and allows keyboard retry after a failed write"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "buyer withdraw ignores rapid activation while pending and allows keyboard retry after a failed write"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "either person can cancel before the session starts, and the hold is lifted"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "expert accept prevents competing actions while pending and permits retry after a failed write"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "expert decline prevents competing actions while pending and permits retry after a failed write"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "session cancel settles once while pending and allows keyboard retry after a failed save"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "session cancellation distinguishes a refused payment from a session that has started"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "session mark held settles once while pending and allows keyboard retry after a failed save"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-booking.spec.ts",
+      "title": "when the expert declines, nothing is held and the buyer can propose again"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer can correct a French budget that uses fractional amounts"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer can repair a missing saved budget without losing the brief or reusing a stale match"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "a buyer describes a problem, confirms the brief, and sees who fits and why"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "a cold visitor can load sample experts and immediately inspect a shortlist"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "a match whose expert has unpublished is shown as unavailable and can be run again"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "the buyer's keyboard focus follows the questions and the brief review"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "when multiple experts fit, the buyer sees up to three matches and can choose who to propose to"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-buyer.spec.ts",
+      "title": "when nobody fits, the buyer is told whether the gap is price or skill"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "an expert can complete onboarding, example problems, and pricing by voice without typing or auto-publishing"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "an expert can confirm a price entered with Devanagari and Tamil decimal digits"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "an expert is interviewed, edits and publishes a profile, sets a price, and finds it all there later"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "an interview that names no skill asks for more instead of inventing one"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "an untouched skill field follows the language while a typed edit is kept"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "one expert cannot see another's profile, and a deleted account is gone"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-expert.spec.ts",
+      "title": "the expert interview keeps keyboard focus on each new question"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "a browser agent fixture preserves a direct marketplace address"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "browser back keeps the selected language in the marketplace URL"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "changing marketplace language preserves an in-progress sign-in"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "every advertised language can open the localized marketplace"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "fr suggestions draft a matching brief and keep authored text across languages"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "Hindi booking preserves the amount, names and time in the calendar file"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "ta suggestions draft a matching brief and keep authored text across languages"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-i18n.spec.ts",
+      "title": "Tamil price fits the stand-in card on a phone"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "a person signs in with a stand-in code, chooses a role, and is still signed in after a reload"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "an address a person may not open takes them somewhere they may"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "an expired sign-in code can be replaced without entering the email again"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "every service says it is a stand-in, on every state of the shell"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "the same address gets the same account and role back, whatever its case"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-shell.spec.ts",
+      "title": "the walkthrough is still the default and links to the product"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-sweep.spec.ts",
+      "title": "every product page is honest about its stand-ins and meets the Older Adults First rules"
+    },
+    {
+      "project": "min-960x640",
+      "file": "product-sweep.spec.ts",
+      "title": "keyboard focus follows marketplace navigation and stays on the language selector"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US1 — Margaret onboards and prices › can also type a change as the alternative to talking"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US1 — Margaret onboards and prices › talks, changes her profile by replying, publishes, and names her price"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US2 — Dev's brief and match › confirms a brief and sees why Margaret is the match"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    }
+  ],
+  "touched": [
+    "src/demo/chrome/Conversation.tsx",
+    "src/product/screens/shared.tsx"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "interview--completed": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "profile--draft": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "pricing": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "brief-chat--completed": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "expert-matching": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "match--other-expert": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "match--other-expert-after-booking": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "proposal--default": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "proposal--declined": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "proposal--accepted-readonly": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "accept--pending": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "session--booked": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "session--released": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "debrief--completed": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "workflow--proposed": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ],
+    "engine--completed": [
+      "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+    ]
+  },
+  "uncertain": true,
+  "files": [
+    {
+      "file": "src/product/product.css",
+      "lines": [
+        78
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/product/product.css:78: “.product-nav a[aria-current=\"page\"]” applies to elements, not one component"
+      ],
+      "states": [
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}

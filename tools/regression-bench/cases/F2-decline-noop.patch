@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/AcceptScreen.tsx b/src/demo/screens/AcceptScreen.tsx
+index 3c10048..a725fb8 100644
+--- a/src/demo/screens/AcceptScreen.tsx
++++ b/src/demo/screens/AcceptScreen.tsx
+@@ -44,7 +44,7 @@ function Decision({ state, dispatch }: ScreenProps) {
+       <p className="notice notice--info">{t("Nothing is booked or charged until Margaret accepts.")}</p>
+       <div className="actions">
+         {check.ok && <button type="button" className="primary" onClick={() => dispatch({ type: "acceptProposal" })}>{t("Accept")}</button>}
+-        <button type="button" className="secondary" onClick={() => dispatch({ type: "declineProposal" })}>{t("Decline")}</button>
++        <button type="button" className="secondary" onClick={() => undefined}>{t("Decline")}</button>
+       </div>
+     </>
+   );

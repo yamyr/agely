@@ -1,0 +1,36 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "profile--draft": [
+      "src/demo/demo.css:367: .competency__source rendered by src/demo/screens/ProfileScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        367
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:367: .competency__source is used by src/demo/screens/ProfileScreen.tsx, src/product/screens/ExpertProfileScreen.tsx"
+      ],
+      "states": [
+        "profile--draft"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "profile--draft",
+      "candidates": [
+        "src/demo/demo.css:367"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "id": "FM-F1-brief-budget-swapped",
+  "worktree": "$TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.129,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/BriefScreen.tsx:19 [import-graph] → brief--invalid-budget-revisited\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/BriefScreen.tsx:19 [import-graph] → brief--invalid-budget-revisited\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 1,
+        "unitFiles": 0,
+        "e2e": 36
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.239,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.089,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.226,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.107,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.576,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CrWwXarP.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 120ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CrWwXarP.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 120ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 2.481,
+      "failed": true,
+      "tail": "  2) [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: brief / invalid-budget-revisited \n\n    Error: expect(page).toHaveScreenshot(expected) failed\n\n      66 pixels (ratio 0.01 of all image pixels) are different.\n\n      Snapshot: brief--invalid-budget-revisited.png\n\n    Call log:\n      - Expect \"toHaveScreenshot(brief--invalid-budget-revisited.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 66 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 66 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n      70 |\n    > 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n         |                        ^\n      72 |       fullPage: true,\n      73 |       animations: \"disabled\",\n      74 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely/e2e/visual.spec.ts:71:24\n\n    attachment #3: brief--invalid-budget-revisited (image/png) ─────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/brief--invalid-budget-revisited.png\n    Received: ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/visual-results/visual-visual-walkthrough-brief-invalid-budget-revisited-desktop-1440x900/brief--invalid-budget-revisited-actual.png\n    Diff:     ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/visual-results/visual-visual-walkthrough-brief-invalid-budget-revisited-desktop-1440x900/brief--invalid-budget-revisited-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/visual-results/visual-visual-walkthrough-brief-invalid-budget-revisited-desktop-1440x900/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/visual-results/visual-visual-walkthrough-brief-invalid-budget-revisited-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/visual-results/visual-visual-walkthrough-brief-invalid-budget-revisited-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: brief / invalid-budget-revisited \n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: brief / invalid-budget-revisited ─\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:68247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68246) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: brief / invalid-budget-revisited",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  66 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: brief--invalid-budget-revisited.png\n\nCall log:\n  - Expect \"toHaveScreenshot(brief--invalid-budget-revisited.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 66 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 66 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely/e2e/visual.spec.ts:71:24\n"
+        },
+        {
+          "title": "visual walkthrough: brief / invalid-budget-revisited",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  66 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: brief--invalid-budget-revisited.png\n\nCall log:\n  - Expect \"toHaveScreenshot(brief--invalid-budget-revisited.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 66 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 66 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely/e2e/visual.spec.ts:71:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T12:54:53.773Z",
+        "duration": 2139.48,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 1
+    },
+    "e2e-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 79.675,
+      "failed": true,
+      "tail": "        npx playwright show-trace ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/e2e-results/walkthrough-US3-—-book-pay-96fb1-ame-receipt-when-going-Back-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[35/36] [desktop-1440x900] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n  6) [min-960x640] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back \n\n    Test timeout of 30000ms exceeded.\n\n    Error Context: ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/e2e-results/walkthrough-US3-—-book-pay-96fb1-ame-receipt-when-going-Back-min-960x640/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/e2e-results/walkthrough-US3-—-book-pay-96fb1-ame-receipt-when-going-Back-min-960x640/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../..$SCRATCH/frozen/tools/regression-bench/results/fresh-targeted-2026-12-14T12-47-10-939Z/FM-F1-brief-budget-swapped/e2e-results/walkthrough-US3-—-book-pay-96fb1-ame-receipt-when-going-Back-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[36/36] [min-960x640] › e2e/walkthrough.spec.ts:170:3 › US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price\n  6 failed\n    [desktop-1440x900] › e2e/walkthrough.spec.ts:50:3 › US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text \n    [desktop-1440x900] › e2e/walkthrough.spec.ts:91:3 › US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path \n    [desktop-1440x900] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back \n    [min-960x640] › e2e/walkthrough.spec.ts:50:3 › US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text \n    [min-960x640] › e2e/walkthrough.spec.ts:91:3 › US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path \n    [min-960x640] › e2e/walkthrough.spec.ts:119:3 › US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back \n  30 passed (1.3m)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:68364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68366) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68367) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68450) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68451) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68531) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68582) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:68587) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 50,
+          "error": "Error: expect(locator).toHaveValue(expected) failed\n\nLocator:  getByLabel(/Budget from/)\nExpected: \"50\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveValue\" getByLabel(/Budget from/) with timeout 5000ms\n  - waiting for getByLabel(/Budget from/)\n    14 × locator resolved to <input value=\"\" id=\"budget-min\" inputmode=\"numeric\"/>\n       - unexpected value \"\"\n\n\n  60 |     await page.getByRole(\"button\", { name: \"Back\", exact: true }).click();\n  61 |     await next(page);\n> 62 |     await expect(lowest).toHaveValue(\"50\");\n     |                          ^\n  63 |     await expect(highest).toHaveValue(\"\");\n  64 |     await highest.fill(\"１００\");\n  65 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n    at $TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely/e2e/walkthrough.spec.ts:62:26\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › an oversized budget stays unconfirmed and reopens without numeric error text",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 50,
+          "error": "Error: expect(locator).toHaveValue(expected) failed\n\nLocator:  getByLabel(/Budget from/)\nExpected: \"50\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveValue\" getByLabel(/Budget from/) with timeout 5000ms\n  - waiting for getByLabel(/Budget from/)\n    14 × locator resolved to <input value=\"\" id=\"budget-min\" inputmode=\"numeric\"/>\n       - unexpected value \"\"\n\n\n  60 |     await page.getByRole(\"button\", { name: \"Back\", exact: true }).click();\n  61 |     await next(page);\n> 62 |     await expect(lowest).toHaveValue(\"50\");\n     |                          ^\n  63 |     await expect(highest).toHaveValue(\"\");\n  64 |     await highest.fill(\"１００\");\n  65 |     await page.getByRole(\"button\", { name: \"Confirm my brief\" }).click();\n    at $TMPDIR/agely-bench-fm-f1-brief-budget-swapped-vf05z4/agely/e2e/walkthrough.spec.ts:62:26\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 91,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "US2 — Dev's brief and match › keeps an alternate match honest and recovers Margaret's booking path",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 91,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 119,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        },
+        {
+          "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "walkthrough.spec.ts",
+          "line": 119,
+          "error": "Test timeout of 30000ms exceeded.\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T12:54:56.171Z",
+        "duration": 79404.814,
+        "expected": 30,
+        "skipped": 0,
+        "unexpected": 6,
+        "flaky": 0
+      },
+      "selected": 36
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 7.508,
+      "failed": false,
+      "tail": "## visual: walkthrough/brief/invalid-budget-revisited@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: brief / invalid-budget-revisited\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 2 changed region(s), first at y=840; image 1440×1213 → 1440×1213\n  element div.field-row:3>div.field:1>input “”:  text “ [value ]” → “ [value 100]”\n  element div.field-row:3>div.field:2>input “”:  text “ [value 100]” → “ [value ]”\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/brief/invalid-budget-revisited@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: brief / invalid-budget-revisited\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 2 changed region(s), first at y=840; image 960×1211 → 960×1211\n  element div.field-row:3>div.field:1>input “”:  text “ [value ]” → “ [value 100]”\n  element div.field-row:3>div.field:2>input “”:  text “ [value 100]” → “ [value ]”\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19 (reverting this hunk alone makes the failing check pass)\n## e2e: 6 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"an oversized budget stays unconfirmed and reopens without numeric error text\"\n  error: [desktop-1440x900] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed\n  error: [min-960x640] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — src/demo/screens/BriefScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/brief/invalid-budget-revisited@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: brief / invalid-budget-revisited\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 2 changed region(s), first at y=840; image 1440×1213 → 1440×1213\n  element div.field-row:3>div.field:1>input “”:  text “ [value ]” → “ [value 100]”\n  element div.field-row:3>div.field:2>input “”:  text “ [value 100]” → “ [value ]”\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/brief/invalid-budget-revisited@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: brief / invalid-budget-revisited\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 2 changed region(s), first at y=840; image 960×1211 → 960×1211\n  element div.field-row:3>div.field:1>input “”:  text “ [value ]” → “ [value 100]”\n  element div.field-row:3>div.field:2>input “”:  text “ [value 100]” → “ [value ]”\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19 (reverting this hunk alone makes the failing check pass)\n## e2e: 6 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"an oversized budget stays unconfirmed and reopens without numeric error text\"\n  error: [desktop-1440x900] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed\n  error: [min-960x640] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed\n  [confirmed] src/demo/screens/BriefScreen.tsx:19-19 — src/demo/screens/BriefScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 91.209
+}

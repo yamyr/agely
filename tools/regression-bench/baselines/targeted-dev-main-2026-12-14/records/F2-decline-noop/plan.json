@@ -1,0 +1,164 @@
+{
+  "mode": "targeted",
+  "reasons": [],
+  "states": [
+    "proposal--default",
+    "proposal--out-of-range-sent",
+    "proposal--declined",
+    "proposal--accepted-readonly",
+    "accept--pending"
+  ],
+  "stateTitles": [
+    "visual walkthrough: proposal / default",
+    "visual walkthrough: proposal / out-of-range-after-send",
+    "visual walkthrough: proposal / declined",
+    "visual walkthrough: proposal / accepted-readonly",
+    "visual walkthrough: accept / pending"
+  ],
+  "unitFiles": [],
+  "e2e": [
+    {
+      "project": "desktop-1440x900",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "edgecases.spec.ts",
+      "title": "Margaret declines: nothing is booked and Dev can propose again"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "de screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › an oversized proposal stays unsent and can be corrected after going back"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back"
+    },
+    {
+      "project": "desktop-1440x900",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    },
+    {
+      "project": "min-960x640",
+      "file": "a11y.spec.ts",
+      "title": "every step passes axe's WCAG 2.1 AA checks"
+    },
+    {
+      "project": "min-960x640",
+      "file": "edgecases.spec.ts",
+      "title": "Margaret declines: nothing is booked and Dev can propose again"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "a French walkthrough keeps every human decision separate through first earnings"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "de screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "fi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "hi screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "ta screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "uk screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "i18n.spec.ts",
+      "title": "zh-Hans screen 12 keeps accessible names, readable text and fits the window"
+    },
+    {
+      "project": "min-960x640",
+      "file": "layout.spec.ts",
+      "title": "every step fits the window, keeps the demo label, and respects the 16px floor (SC-004, FR-026)"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › an oversized proposal stays unsent and can be corrected after going back"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › keeps an accepted proposal immutable and shows the same receipt when going Back"
+    },
+    {
+      "project": "min-960x640",
+      "file": "walkthrough.spec.ts",
+      "title": "US3 — book, pay, debrief, engine › requires a new explicit proposal after Margaret changes her confirmed price"
+    }
+  ],
+  "touched": [
+    "src/demo/screens/AcceptScreen.tsx"
+  ]
+}

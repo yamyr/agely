@@ -1,0 +1,12 @@
+{
+  "mode": "full",
+  "reasons": [
+    "impact mapping is uncertain",
+    "shared dependency: src/demo/demo.css (76/19 states)"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": []
+}

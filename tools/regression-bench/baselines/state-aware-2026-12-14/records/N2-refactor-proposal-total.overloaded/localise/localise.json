@@ -1,0 +1,47 @@
+[
+  {
+    "check": "unit",
+    "id": "3 failing unit test(s)",
+    "errors": [
+      "../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/site/simulator/engine.test.js › simulator engine accounts for every request exactly once",
+      "../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/src/demo/domain/match.test.ts › matchBrief prefers open availability, problem-text relevance, and caps experience at 15 years without penalizing cold-start experts",
+      "../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/src/product/usecases/sweep.test.ts › SC-004: every accepted proposal has exactly one held payment for the right amount holds once each across 50 acceptances with repeats and interruptions"
+    ],
+    "suspects": [
+      {
+        "classification": "possible",
+        "file": "src/demo/domain/proposal.ts",
+        "lines": [
+          9,
+          10
+        ],
+        "line": 9,
+        "evidence": [
+          "src/demo/domain/proposal.ts changed; a failing unit test exercises the changed behaviour"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "+const isPositiveWhole = (n: number): boolean => Number.isSafeInteger(n) && n >= 1;\n+",
+        "remediation": "remove the added lines 9–10"
+      },
+      {
+        "classification": "possible",
+        "file": "src/demo/domain/proposal.ts",
+        "lines": [
+          12,
+          14
+        ],
+        "line": 12,
+        "evidence": [
+          "src/demo/domain/proposal.ts changed; a failing unit test exercises the changed behaviour"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-  if (!Number.isSafeInteger(units) || units < 1 || !Number.isSafeInteger(pricePerUnit) || pricePerUnit < 1) return null;\n-  const total = units * pricePerUnit;\n-  return Number.isSafeInteger(total) ? total : null;\n+  if (!isPositiveWhole(units) || !isPositiveWhole(pricePerUnit)) return null;\n+  const product = units * pricePerUnit;\n+  return Number.isSafeInteger(product) ? product : null;",
+        "remediation": "restore: if (!Number.isSafeInteger(units) || units < 1 || !Number.isSafeInteger(pricePerUnit) || pricePerUnit < 1) return null; / const total = units * pricePerUnit; / r"
+      }
+    ],
+    "rootCause": "possible",
+    "severity": "medium",
+    "confidence": "low",
+    "reproduce": "bunx vitest run ../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/site/simulator/engine.test.js ../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/src/demo/domain/match.test.ts ../../../../../../..$TMPDIR/agely-bench-n2-refactor-proposal-total-vrJ46m/agely/src/product/usecases/sweep.test.ts"
+  }
+]

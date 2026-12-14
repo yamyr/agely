@@ -1,0 +1,28 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "profile--draft": [
+      "src/demo/screens/ProfileScreen.tsx is in the import closure of src/demo/screens/ProfileScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/ProfileScreen.tsx",
+      "lines": [
+        23
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "profile--draft"
+      ]
+    }
+  ],
+  "unitTests": [
+    "src/demo/screens/ProfileScreen.test.tsx"
+  ],
+  "gate": [],
+  "suspects": []
+}

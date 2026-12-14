@@ -1,0 +1,13 @@
+diff --git a/src/demo/domain/proposal.ts b/src/demo/domain/proposal.ts
+index 75c415d..9d29ec7 100644
+--- a/src/demo/domain/proposal.ts
++++ b/src/demo/domain/proposal.ts
+@@ -3,7 +3,7 @@ import { formatUsd } from "./money";
+ import { contains, formatRange } from "./price";
+ import type { PriceRange, ProposalDraft } from "./types";
+ 
+-export const SESSION_UNITS: readonly number[] = [1, 2, 3, 4];
++export const SESSION_UNITS: readonly number[] = [1, 2, 3];
+ 
+ /** A price can be exact on its own and still overflow when multiplied by the length. */
+ export function proposalTotal(units: number, pricePerUnit: number): number | null {

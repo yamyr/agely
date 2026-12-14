@@ -1,0 +1,141 @@
+{
+  "id": "FM-R1-badge-invalid-nesting",
+  "worktree": "$TMPDIR/agely-bench-fm-r1-badge-invalid-nesting-Cv9dl5/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.076,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:62 [import-graph] → pricing\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 1 of 19 visual states selected.\n- src/demo/screens/PriceScreen.tsx:62 [import-graph] → pricing\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 1,
+        "unitFiles": 0,
+        "e2e": 48
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.332,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.132,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.25,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.108,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.563,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-X-HczE2x.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 122ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.49 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-X-HczE2x.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 122ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 2.767,
+      "failed": true,
+      "tail": "[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret s...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"en\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n[WebServer] 9:00:33 PM [vite] (client) [console.error] In HTML, <div> cannot be a descendant of <p>.\n[WebServer] This will cause a hydration error.\n[WebServer] \n[WebServer]   ...\n[WebServer]     <I18nProvider>\n[WebServer]       <App>\n[WebServer]         <div className=\"app\">\n[WebServer]           <header>\n[WebServer]           <main className=\"app-main\">\n[WebServer]             <LanguageSelector>\n[WebServer]             <DemoApp>\n[WebServer]               <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                 <div className=\"demo\">\n[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret s...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"en\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 23\n\n- Array []\n+ Array [\n+   Object {\n+     \"kind\": \"console.error\",\n+     \"text\": \"In HTML, %s cannot be a descendant of <%s>.\n+ This will cause a hydration error.%s <div> p \n+\n+   ...\n+     <I18nProvider>\n+       <App>\n+         <div className=\\\"app\\\">\n+           <header>\n+           <main className=\\\"app-main\\\">\n+             <LanguageSelector>\n+             <DemoApp>\n+               <DemoChrome state={{locale:\\\"en\\\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n+                 <div className=\\\"demo\\\">\n+                   <div>\n+                   <nav>\n+                   <PersonaBanner>\n+   \",\n+     \"where\": \"/@vite/client:363\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-fm-r1-badge-invalid-nesting-Cv9dl5/agely/e2e/visual.spec.ts:69:87\n"
+        },
+        {
+          "title": "visual walkthrough: pricing",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: runtime errors while reaching this state\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 23\n\n- Array []\n+ Array [\n+   Object {\n+     \"kind\": \"console.error\",\n+     \"text\": \"In HTML, %s cannot be a descendant of <%s>.\n+ This will cause a hydration error.%s <div> p \n+\n+   ...\n+     <I18nProvider>\n+       <App>\n+         <div className=\\\"app\\\">\n+           <header>\n+           <main className=\\\"app-main\\\">\n+             <LanguageSelector>\n+             <DemoApp>\n+               <DemoChrome state={{locale:\\\"en\\\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n+                 <div className=\\\"demo\\\">\n+                   <div>\n+                   <nav>\n+                   <PersonaBanner>\n+   \",\n+     \"where\": \"/@vite/client:363\",\n+   },\n+ ]\n\n  67 |     if (s.expectAlert) expect.soft(alerts.length, \"expected a validation message\").toBeGreaterThan(0);\n  68 |     else expect.soft(alerts, \"unexpected alert in this state\").toEqual([]);\n> 69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n     |                                                                                       ^\n  70 |\n  71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n  72 |       fullPage: true,\n    at $TMPDIR/agely-bench-fm-r1-badge-invalid-nesting-Cv9dl5/agely/e2e/visual.spec.ts:69:87\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T13:00:31.985Z",
+        "duration": 2302.514,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 1
+    },
+    "e2e-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 30.967,
+      "failed": false,
+      "tail": "[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret अ...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"hi\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"hi\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n[WebServer] 9:01:04 PM [vite] (client) [console.error] In HTML, <div> cannot be a descendant of <p>.\n[WebServer] This will cause a hydration error.\n[WebServer] \n[WebServer]   ...\n[WebServer]     <I18nProvider>\n[WebServer]       <App>\n[WebServer]         <div className=\"app\">\n[WebServer]           <header>\n[WebServer]           <main className=\"app-main\">\n[WebServer]             <LanguageSelector>\n[WebServer]             <DemoApp>\n[WebServer]               <DemoChrome state={{locale:\"fr\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                 <div className=\"demo\">\n[WebServer]                   <div>\n[WebServer]                   <nav>\n[WebServer]                   <PersonaBanner>\n[WebServer]                   <section className=\"demo-stage\" aria-label=\"Margaret f...\">\n[WebServer]                     <div ref={{...}}>\n[WebServer]                       <Screen id=\"price\" state={{locale:\"fr\",step:3, ...}} ...>\n[WebServer]                         <PriceScreen state={{locale:\"fr\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n[WebServer]                           <div>\n[WebServer]                             <h2>\n[WebServer]                             <p>\n[WebServer]                             <div>\n[WebServer]                             <Transcript>\n[WebServer]                             <div>\n[WebServer]                             <details>\n[WebServer]                             <NoticeLine>\n[WebServer]                             <div className=\"card\" style={{...}}>\n[WebServer] >                             <p>\n[WebServer]                                 <strong>\n[WebServer] >                               <div className=\"badge badge--draft\">\n[WebServer]                             ...\n[WebServer]                   ...\n[WebServer]           ...\n[WebServer] \n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T13:00:34.602Z",
+        "duration": 30640.63,
+        "expected": 48,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "selected": 48
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 126,
+      "failed": false,
+      "tail": "## visual: walkthrough/price/suggested-unconfirmed@desktop-1440x900\nRoot cause: possible · severity low · confidence low\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div\n  [possible] src/demo/screens/PriceScreen.tsx:62-62 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed (the check still fails with this hunk reverted)\n  [possible] src/demo/screens/PriceScreen.tsx:64-64 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed (the check still fails with this hunk reverted)\n## visual: walkthrough/price/suggested-unconfirmed@min-960x640\nRoot cause: possible · severity low · confidence low\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div\n  [possible] src/demo/screens/PriceScreen.tsx:62-62 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed (the check still fails with this hunk reverted)\n  [possible] src/demo/screens/PriceScreen.tsx:64-64 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed (the check still fails with this hunk reverted)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/price/suggested-unconfirmed@desktop-1440x900\nRoot cause: possible · severity low · confidence low\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div\n  [possible] src/demo/screens/PriceScreen.tsx:62-62 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed (the check still fails with this hunk reverted)\n  [possible] src/demo/screens/PriceScreen.tsx:64-64 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed (the check still fails with this hunk reverted)\n## visual: walkthrough/price/suggested-unconfirmed@min-960x640\nRoot cause: possible · severity low · confidence low\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\"\n  error: Error: runtime errors while reaching this state\n  runtime console.error: In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div\n  [possible] src/demo/screens/PriceScreen.tsx:62-62 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed (the check still fails with this hunk reverted)\n  [possible] src/demo/screens/PriceScreen.tsx:64-64 — src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed (the check still fails with this hunk reverted)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 161.52
+}

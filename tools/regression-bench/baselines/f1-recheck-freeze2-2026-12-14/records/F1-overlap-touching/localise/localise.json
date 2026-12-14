@@ -1,0 +1,32 @@
+[
+  {
+    "check": "unit",
+    "id": "3 failing unit test(s)",
+    "errors": [
+      "src/demo/domain/match.test.ts › matchBrief ranks a tightly priced specialist ahead of a range-bloating expert (SC-001) and handles single-dollar ranges",
+      "src/demo/domain/price.test.ts › overlap treats touching ranges as overlapping at one price",
+      "src/demo/state/reducer.test.ts › US3: book, pay, debrief, engine blocks an unsafe total even inside the shared range and allows a shorter proposal"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "site/matching/price-fit.js",
+        "lines": [
+          14,
+          14
+        ],
+        "line": 14,
+        "evidence": [
+          "site/matching/price-fit.js changed; a failing unit test exercises the changed behaviour"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  return min <= max ? { min, max } : null;\n+  return min < max ? { min, max } : null;",
+        "remediation": "restore: return min <= max ? { min, max } : null;"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx vitest run src/demo/domain/match.test.ts src/demo/domain/price.test.ts src/demo/state/reducer.test.ts"
+  }
+]

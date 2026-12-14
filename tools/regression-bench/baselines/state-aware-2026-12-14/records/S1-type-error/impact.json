@@ -1,0 +1,34 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "pricing": [
+      "src/demo/screens/PriceScreen.tsx is in the import closure of src/demo/screens/PriceScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/PriceScreen.tsx",
+      "lines": [
+        61
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "pricing"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "pricing",
+      "candidates": [
+        "src/demo/screens/PriceScreen.tsx:61"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

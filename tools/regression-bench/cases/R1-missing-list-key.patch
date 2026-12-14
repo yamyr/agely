@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/EngineScreen.tsx b/src/demo/screens/EngineScreen.tsx
+index b7946f7..c031632 100644
+--- a/src/demo/screens/EngineScreen.tsx
++++ b/src/demo/screens/EngineScreen.tsx
+@@ -48,7 +48,7 @@ export function EngineScreen({ state, dispatch }: ScreenProps) {
+       <h3>{t("Where the engine goes next")}</h3>
+       <ul className="plain-list">
+         {ROADMAP.map(([when, what]) => (
+-          <li key={when}>
++          <li>
+             <strong>{t("{0}:", t(when))}</strong> {t(what)}
+           </li>
+         ))}

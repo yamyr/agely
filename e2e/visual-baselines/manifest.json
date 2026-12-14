@@ -1,0 +1,952 @@
+{
+  "entries": {
+    "darwin/desktop-1440x900/accept--pending.png": {
+      "app": "walkthrough",
+      "screen": "accept",
+      "state": "pending",
+      "scenario": "chapter Book & pay, Send, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "accept--pending.png",
+      "components": [
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Margaret's decision: terms, Accept and Decline.",
+      "sha256": "2b2e209b1602d74874686fa84d80a912bbd09e43a3c96e85185e522589148b03",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/brief--invalid-budget-revisited.png": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "sha256": "14d9ad7344735e420163f9316d9b65c91f297c7fdb058aaf074758d0e6f068a9",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/brief-chat--completed.png": {
+      "app": "walkthrough",
+      "screen": "briefChat",
+      "state": "completed",
+      "scenario": "chapter Dev's brief, reveal every line",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "brief-chat--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Buyer conversation as Dev, a different persona banner.",
+      "sha256": "3c9e793820fc1dd161e96ab8a837c7b460b717097cdf75fb52ed4a74ed8c630c",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/debrief--completed.png": {
+      "app": "walkthrough",
+      "screen": "debrief",
+      "state": "completed",
+      "scenario": "chapter Debrief, reveal every line",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "debrief--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Debrief conversation after the session.",
+      "sha256": "e838a53e1c3a560defdb19e167097b2d170b76ca4da89dbe7a6c88c5c9c310c8",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/engine--completed.png": {
+      "app": "walkthrough",
+      "screen": "engine",
+      "state": "completed",
+      "scenario": "chapter Engine",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "engine--completed.png",
+      "components": [
+        "src/demo/screens/EngineScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Earnings, completed sessions and approved workflow after the full story.",
+      "sha256": "6cbf5b356c27004948d4d5ec8c84f109d57b6019191f6d7aa792e9e7638f6fd6",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/expert-matching.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "margaret-matched",
+      "scenario": "chapter Match",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "expert-matching.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/domain/match.ts",
+        "site/matching/price-fit.js",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Scripted match with price overlap and the other experts' reasons.",
+      "sha256": "a4e4594604401da3d44bf04f35fb3ddd6f865ffcf2ceb53fe84ffc77b32dc14d",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/interview--completed.png": {
+      "app": "walkthrough",
+      "screen": "interview",
+      "state": "completed",
+      "scenario": "chapter Margaret onboards, reveal every line",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "interview--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Conversation turns, speaker labels and the finished control.",
+      "sha256": "dcdf4cf53573958bdf9fd5ca0599d68387cd0a9e0aaa30592df5973f534d6890",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/match--other-expert-after-booking.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "other-expert-after-booking",
+      "scenario": "book the session, Back ×4 to the brief, budget $120–$160, confirm, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "match--other-expert-after-booking.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Alternate match once Margaret's booking exists: the booking-unchanged notice (added in v0.2.1).",
+      "sha256": "c9078c02e8ce938dd71f15a00957667ebfa51320f8afd6091dfa9ced900152cd",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/match--other-expert.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "other-expert",
+      "scenario": "chapter Match, Back, budget $120–$160, confirm, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "match--other-expert.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/domain/match.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Alternate match: notice, blocked Next and its reason (changed in v0.2.1).",
+      "sha256": "32f6b6fb8748d6705515d4d07ae8319dcf27033dc4c10ee4bfd2d7982c4a3ae6",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/pricing.png": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "sha256": "d758576d0886ab88649abb13f51bfd037e7e320f3eb71a50c7636645358be297",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/profile--draft.png": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "sha256": "2339a43ac5550d7b3903050a1fe6a8176e045fb222e5089a150cd51766efd242",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/proposal--accepted-readonly.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "accepted-readonly",
+      "scenario": "book the session, Back ×2",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--accepted-readonly.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Accepted terms shown read-only on revisit (added in v0.2.1).",
+      "sha256": "950a80d828137b8bf4f28ac16d6dcb06374a5b9b7a06309380d33c3dfdd73048",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/proposal--declined.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "declined",
+      "scenario": "chapter Book & pay, Send, Next, Decline",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--declined.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Back at the proposal after Margaret declines, with the declined notice.",
+      "sha256": "dcf5b293e91066ff36b14c48b9468b1bdca78e9b79e45465c6dea22349ded0c0",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/proposal--default.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "default",
+      "scenario": "chapter Book & pay",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--default.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Length choice, price field and total before sending.",
+      "sha256": "67190097d05ad3b74ad12f910772f49afa96f0f91e02ddabc39030a19015ce72",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/proposal--out-of-range-sent.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "out-of-range-after-send",
+      "scenario": "chapter Book & pay, price $95, Send",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--out-of-range-sent.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Validation error after trying to send (v0.2.1 stopped showing it twice).",
+      "sha256": "1c670d948218a9e608fc00c37e9294b3070254df62af7027202414080d3ef426",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/session--booked.png": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "sha256": "36374f57b71340fa42e7f318c15b26e9599c4683f8642e375dd54df31748cc22",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/session--released.png": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "sha256": "1d0bf364ba42aa77b98006029339a74f6a90e4ee88fa1eafa395ba484c207be4",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/welcome.png": {
+      "app": "walkthrough",
+      "screen": "start",
+      "state": "default",
+      "scenario": "open the app",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "welcome.png",
+      "components": [
+        "src/demo/screens/StartScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "First screen; agent status and story introduction.",
+      "sha256": "98bfb844d17388af3485c0819529726abd5432dc90dec9317718ff7321e0fd2d",
+      "reviewed": null
+    },
+    "darwin/desktop-1440x900/workflow--proposed.png": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "sha256": "038b3b0d8261093e5fdb4550c9a62de462909cf5e1b30da41eb1cc608268a59d",
+      "reviewed": null
+    },
+    "darwin/min-960x640/accept--pending.png": {
+      "app": "walkthrough",
+      "screen": "accept",
+      "state": "pending",
+      "scenario": "chapter Book & pay, Send, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "accept--pending.png",
+      "components": [
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Margaret's decision: terms, Accept and Decline.",
+      "sha256": "dd82f99c09fc16c7954a441676b8d3e97168d5b6cb49aa33773d9fb9af93adb3",
+      "reviewed": null
+    },
+    "darwin/min-960x640/brief--invalid-budget-revisited.png": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "sha256": "a8231c2bb5cb50b664cad05ef462ba945a7296b9f51cf4e677c695d62126a26b",
+      "reviewed": null
+    },
+    "darwin/min-960x640/brief-chat--completed.png": {
+      "app": "walkthrough",
+      "screen": "briefChat",
+      "state": "completed",
+      "scenario": "chapter Dev's brief, reveal every line",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "brief-chat--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Buyer conversation as Dev, a different persona banner.",
+      "sha256": "3e1545db301e1e166db0829ffb74494ab2e83f397c0cb460ac5feb779ceac90e",
+      "reviewed": null
+    },
+    "darwin/min-960x640/debrief--completed.png": {
+      "app": "walkthrough",
+      "screen": "debrief",
+      "state": "completed",
+      "scenario": "chapter Debrief, reveal every line",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "debrief--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Debrief conversation after the session.",
+      "sha256": "6074a69e04d4ebde9e9453b302718bfebc5f26dfa1f69864440e764a80ea56ef",
+      "reviewed": null
+    },
+    "darwin/min-960x640/engine--completed.png": {
+      "app": "walkthrough",
+      "screen": "engine",
+      "state": "completed",
+      "scenario": "chapter Engine",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "engine--completed.png",
+      "components": [
+        "src/demo/screens/EngineScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Earnings, completed sessions and approved workflow after the full story.",
+      "sha256": "f40c37be50a3f380d6254fa48411b44c47a1db42cedea14101e288796e27fd43",
+      "reviewed": null
+    },
+    "darwin/min-960x640/expert-matching.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "margaret-matched",
+      "scenario": "chapter Match",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "expert-matching.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/domain/match.ts",
+        "site/matching/price-fit.js",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Scripted match with price overlap and the other experts' reasons.",
+      "sha256": "cffb0bf8d2c2470f56edb27d30611979b9ea03a1b25f2d14167a04f248d954f3",
+      "reviewed": null
+    },
+    "darwin/min-960x640/interview--completed.png": {
+      "app": "walkthrough",
+      "screen": "interview",
+      "state": "completed",
+      "scenario": "chapter Margaret onboards, reveal every line",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "interview--completed.png",
+      "components": [
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Conversation turns, speaker labels and the finished control.",
+      "sha256": "e1eb7a402014bb2ff845beff17b3c12c69e178536417f7a01f07744a4c636482",
+      "reviewed": null
+    },
+    "darwin/min-960x640/match--other-expert-after-booking.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "other-expert-after-booking",
+      "scenario": "book the session, Back ×4 to the brief, budget $120–$160, confirm, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "match--other-expert-after-booking.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Alternate match once Margaret's booking exists: the booking-unchanged notice (added in v0.2.1).",
+      "sha256": "30401d52fb4d9ff0af5a304d6a1a7ccb0ca0ca05b2a5f5fdb651448af91b0f94",
+      "reviewed": null
+    },
+    "darwin/min-960x640/match--other-expert.png": {
+      "app": "walkthrough",
+      "screen": "match",
+      "state": "other-expert",
+      "scenario": "chapter Match, Back, budget $120–$160, confirm, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "match--other-expert.png",
+      "components": [
+        "src/demo/screens/MatchScreen.tsx",
+        "src/demo/domain/match.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Alternate match: notice, blocked Next and its reason (changed in v0.2.1).",
+      "sha256": "b2feefa6426d2a1fbf2a0bac08fb18e7333dd5833ecceb22db8ad17f6b77157e",
+      "reviewed": null
+    },
+    "darwin/min-960x640/pricing.png": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "sha256": "a570885eca8df9a006e18091a0ed56d0a5073014b1a82c2b42dfdf38aa9138f5",
+      "reviewed": null
+    },
+    "darwin/min-960x640/profile--draft.png": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "sha256": "05afbf8dc597a8bf97277bb8e4e3d437eebcb86079194e5c2e7b4520d0f5601e",
+      "reviewed": null
+    },
+    "darwin/min-960x640/proposal--accepted-readonly.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "accepted-readonly",
+      "scenario": "book the session, Back ×2",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--accepted-readonly.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Accepted terms shown read-only on revisit (added in v0.2.1).",
+      "sha256": "bb874b3a0a70b3566f5c3d931593c2d9655d943acbb1cda798f07fecef659a7a",
+      "reviewed": null
+    },
+    "darwin/min-960x640/proposal--declined.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "declined",
+      "scenario": "chapter Book & pay, Send, Next, Decline",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--declined.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/AcceptScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Back at the proposal after Margaret declines, with the declined notice.",
+      "sha256": "c0fe6d7225df457bb99d1ac87a369f4debefdc6815c221655aa06f4570f93133",
+      "reviewed": null
+    },
+    "darwin/min-960x640/proposal--default.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "default",
+      "scenario": "chapter Book & pay",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--default.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Length choice, price field and total before sending.",
+      "sha256": "a2a23be6bae8947dcaad5ffdb639505993b3c992902f023a0b4df8c942230e1f",
+      "reviewed": null
+    },
+    "darwin/min-960x640/proposal--out-of-range-sent.png": {
+      "app": "walkthrough",
+      "screen": "proposal",
+      "state": "out-of-range-after-send",
+      "scenario": "chapter Book & pay, price $95, Send",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "proposal--out-of-range-sent.png",
+      "components": [
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/shared.tsx",
+        "src/demo/domain/proposal.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Validation error after trying to send (v0.2.1 stopped showing it twice).",
+      "sha256": "e71362a8a81b32f4b9081a432ef6d5da57c1baedbdb1993775c5ea398713131d",
+      "reviewed": null
+    },
+    "darwin/min-960x640/session--booked.png": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "booked-payment-held",
+      "scenario": "book the session (clock pinned)",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "session--booked.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/dates.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Confirmed booking: date, price breakdown, demo call link, payment held.",
+      "sha256": "a53e440f5c267c63649fd2c67eae3107ff228a1e322fd8d4e9d12efce956e041",
+      "reviewed": null
+    },
+    "darwin/min-960x640/session--released.png": {
+      "app": "walkthrough",
+      "screen": "session",
+      "state": "held-payment-released",
+      "scenario": "book the session, Mark the session as held",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "session--released.png",
+      "components": [
+        "src/demo/screens/SessionScreen.tsx",
+        "src/demo/state/reducer.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Completed session: payment released, action gone.",
+      "sha256": "8d880f8a93f6a472d2a647387d1536ff763778905eec98747ca02dfeb2deac83",
+      "reviewed": null
+    },
+    "darwin/min-960x640/welcome.png": {
+      "app": "walkthrough",
+      "screen": "start",
+      "state": "default",
+      "scenario": "open the app",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "welcome.png",
+      "components": [
+        "src/demo/screens/StartScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "First screen; agent status and story introduction.",
+      "sha256": "8f567e63f7d0a19e7530563e8d3dbcb08cece5e078af2e40c65247d14c41d7a8",
+      "reviewed": null
+    },
+    "darwin/min-960x640/workflow--proposed.png": {
+      "app": "walkthrough",
+      "screen": "workflow",
+      "state": "proposed",
+      "scenario": "chapter Debrief, reveal every line, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "092f3d915659f7a3a83425d9f99b33004c9a49b6+dirty",
+      "snapshot": "workflow--proposed.png",
+      "components": [
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Proposed workflow awaiting approval.",
+      "sha256": "d112ea42a210275569ee890b77730d09b34c00120ad866e7030d3eb92de1fdf7",
+      "reviewed": null
+    }
+  }
+}

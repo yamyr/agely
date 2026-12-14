@@ -1,0 +1,95 @@
+{
+  "id": "R1-missing-list-key",
+  "worktree": "$TMPDIR/agely-bench-r1-missing-list-key-ZIo9eg/agely",
+  "detectors": {
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.337,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.112,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.952,
+      "failed": false,
+      "tail": " ✓ src/product/usecases/sweep.test.ts (3 tests) 1449ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1383ms\n ✓ src/product/standins/standins.test.ts (63 tests) 62ms\n ✓ site/i18n/core.test.js (12 tests) 39ms\n ✓ scripts/site-check-server.test.mjs (4 tests) 54ms\n ✓ src/demo/state/reducer.test.ts (66 tests) 58ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 84ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 185ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 171ms\n ✓ src/demo/domain/match.test.ts (20 tests) 41ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 247ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 19ms\n ✓ worker/tests/calendar.test.js (1 test) 65ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 61ms\n ✓ worker/src/payments.test.ts (30 tests) 44ms\n ✓ src/product/adapters/store.test.ts (12 tests) 24ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 30ms\n ✓ src/product/model/times.test.ts (13 tests) 27ms\n ✓ worker/src/stripe.test.ts (44 tests) 19ms\n ✓ src/product/model/money.test.ts (10 tests) 35ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 25ms\n ✓ src/demo/state/dates.test.ts (3 tests) 16ms\n ✓ src/i18n/seeds.test.ts (6 tests) 7ms\n ✓ src/demo/domain/price.test.ts (19 tests) 23ms\n ✓ worker/src/store.test.ts (32 tests) 21ms\n ✓ src/product/usecases/account.test.ts (8 tests) 6ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 30ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 108ms\n ✓ src/governance.test.ts (7 tests) 6ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 7ms\n ✓ src/lib/errors.test.ts (5 tests) 5ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 4ms\n ✓ src/product/standins/store.test.ts (7 tests) 7ms\n ✓ scripts/i18n-check.test.js (7 tests) 6ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 6ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 6ms\n ✓ src/product/routes.test.ts (12 tests) 7ms\n ✓ src/demo/live/state.test.ts (13 tests) 5ms\n ✓ src/product/standins/payments.test.ts (7 tests) 20ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 3ms\n ✓ site/costs/costs.test.js (4 tests) 7ms\n ✓ src/manifestVersions.test.ts (1 test) 3ms\n ✓ scripts/site-check-url.test.js (2 tests) 3ms\n ✓ src/product/copy.test.ts (1 test) 2ms\n ✓ src/demo/live/client.test.ts (4 tests) 4ms\n ✓ scripts/desktop-messages.test.js (3 tests) 6ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  12:54:51\n   Duration  3.56s (tests 42%, transform 29%, import 20%, environment 8%, worker 1%)\n\n    Isolate  60 workers spawned · ~113ms startup each (spawn + environment, per file)\n             at least ~858ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to ~/Desktop/agely/tools/regression-bench/results/baseline-2026-12-14T04-25-36-802Z/R1-missing-list-key/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.151,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.106,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.554,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-B-2lulEp.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 123ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-B-2lulEp.js            1,490.30 kB │ gzip: 430.57 kB\n\n✓ built in 123ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.272,
+      "failed": false,
+      "tail": "\n[WebServer] 12:54:56 PM [vite] (client) Re-optimizing dependencies because vite config has changed\n\n[WebServer] \n[WebServer]   VITE v8.4.0  ready in 236 ms\n[WebServer] \n\n[WebServer]   ➜  Local:   http://localhost:1511/\n[WebServer]   ➜  Network: use --host to expose\n\n\nRunning 6 tests using 2 workers\n\n\n\n[1/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: welcome\n[2/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: welcome\n[3/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing\n[4/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: pricing\n[5/6] [min-960x640] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n[6/6] [desktop-1440x900] › e2e/visual.spec.ts:14:3 › visual walkthrough: expert-matching\n  6 passed (3.0s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:32173) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32174) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T04:54:55.964Z",
+        "duration": 2960.96,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "e2e": {
+      "code": 0,
+      "signal": null,
+      "secs": 188.216,
+      "failed": false,
+      "tail": "[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:56:52 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:56:58 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:56:59 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:07 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:08 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:14 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:15 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:21 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n(node:32944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] 12:57:24 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:29 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:38 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:42 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n(node:33068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n[WebServer] 12:57:44 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:50 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:54 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:57:59 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:58:03 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n[WebServer] 12:58:06 PM [vite] (client) [console.error] Each child in a list should have a unique \"key\" prop.\n[WebServer] \n[WebServer] Check the render method of `EngineScreen`. See https://react.dev/link/warning-keys for more information.\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "startTime": "2026-12-14T04:54:59.214Z",
+        "duration": 187904.548,
+        "expected": 430,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  },
+  "secs": 196.878
+}

@@ -1,0 +1,202 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "interview--completed": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "pricing": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "expert-matching": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "match--other-expert": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "match--other-expert-after-booking": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "proposal--default": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "proposal--declined": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "accept--pending": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "session--booked": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "session--released": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "workflow--proposed": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ],
+    "engine--completed": [
+      "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+      "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+    ]
+  },
+  "uncertain": true,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        378,
+        379,
+        380
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:378: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+        "src/demo/demo.css:379: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component",
+        "src/demo/demo.css:380: “.segmented button[aria-pressed=\"true\"]” applies to elements, not one component"
+      ],
+      "states": [
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed",
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed",
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "proposal--default",
+      "candidates": [
+        "src/demo/demo.css:378"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "proposal--out-of-range-sent",
+      "candidates": [
+        "src/demo/demo.css:378"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "proposal--declined",
+      "candidates": [
+        "src/demo/demo.css:378"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

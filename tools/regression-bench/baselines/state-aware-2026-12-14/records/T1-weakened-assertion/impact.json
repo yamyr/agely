@@ -1,0 +1,29 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {},
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/state/reducer.test.ts",
+      "lines": [
+        394
+      ],
+      "rule": "gate",
+      "reasons": [
+        "1 gate finding(s)"
+      ],
+      "states": []
+    }
+  ],
+  "unitTests": [],
+  "gate": [
+    {
+      "file": "src/demo/state/reducer.test.ts",
+      "severity": "high",
+      "confidence": 8,
+      "summary": "replaces 1 specific assertion(s) with existence or visibility checks"
+    }
+  ],
+  "suspects": []
+}

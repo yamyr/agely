@@ -1,0 +1,158 @@
+{
+  "id": "F2-decline-noop",
+  "worktree": "$TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely",
+  "detectors": {
+    "impact": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.085,
+      "failed": false,
+      "tail": "Impact estimate against HEAD: 1 changed file(s), 5 of 19 visual states selected.\n- src/demo/screens/AcceptScreen.tsx:47 [import-graph] → proposal--default, proposal--out-of-range-sent, proposal--declined, proposal--accepted-readonly, accept--pending\n",
+      "output": "Impact estimate against HEAD: 1 changed file(s), 5 of 19 visual states selected.\n- src/demo/screens/AcceptScreen.tsx:47 [import-graph] → proposal--default, proposal--out-of-range-sent, proposal--declined, proposal--accepted-readonly, accept--pending\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "targeted",
+      "reasons": [],
+      "selected": {
+        "states": 5,
+        "unitFiles": 0,
+        "e2e": 28
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.228,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.092,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "skipped": true,
+      "selected": 0,
+      "output": "nothing selected"
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.227,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.104,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.536,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-DQfIiG2q.js            1,490.28 kB │ gzip: 430.57 kB\n\n✓ built in 117ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-DQfIiG2q.js            1,490.28 kB │ gzip: 430.57 kB\n\n✓ built in 117ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 9.941,
+      "failed": true,
+      "tail": "\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/visual-results/visual-visual-walkthrough-proposal-declined-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2) [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / declined ────────\n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first() with timeout 5000ms\n      - waiting for getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\n\n\n      49 |\n      50 |     const region = page.getByRole(\"region\", { name: s.region, exact: true });\n    > 51 |     await expect(region.getByRole(\"heading\", { level: 2 }).first()).toBeVisible();\n         |                                                                     ^\n      52 |     if (s.heading) await expect(region.getByRole(\"heading\", { level: 2, name: s.heading, exact: true })).toBeVisible();\n      53 |     await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"en\");\n      54 |     // Chapter clicks can leave hover styling and move focus down the page.\n        at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/visual.spec.ts:51:69\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/visual-results/visual-visual-walkthrough-proposal-declined-desktop-1440x900/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/visual-results/visual-visual-walkthrough-proposal-declined-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/visual-results/visual-visual-walkthrough-proposal-declined-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n\n[7/10] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / accepted-readonly\n\n[8/10] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / accepted-readonly\n[9/10] [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: accept / pending\n[10/10] [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: accept / pending\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / declined ─────────\n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: proposal / declined ──────────────\n  8 passed (9.6s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:898) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:899) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1001) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1002) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: proposal / declined",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first() with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\n\n\n  49 |\n  50 |     const region = page.getByRole(\"region\", { name: s.region, exact: true });\n> 51 |     await expect(region.getByRole(\"heading\", { level: 2 }).first()).toBeVisible();\n     |                                                                     ^\n  52 |     if (s.heading) await expect(region.getByRole(\"heading\", { level: 2, name: s.heading, exact: true })).toBeVisible();\n  53 |     await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"en\");\n  54 |     // Chapter clicks can leave hover styling and move focus down the page.\n    at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/visual.spec.ts:51:69\n"
+        },
+        {
+          "title": "visual walkthrough: proposal / declined",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first() with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Dev proposes a session', exact: true }).getByRole('heading', { level: 2 }).first()\n\n\n  49 |\n  50 |     const region = page.getByRole(\"region\", { name: s.region, exact: true });\n> 51 |     await expect(region.getByRole(\"heading\", { level: 2 }).first()).toBeVisible();\n     |                                                                     ^\n  52 |     if (s.heading) await expect(region.getByRole(\"heading\", { level: 2, name: s.heading, exact: true })).toBeVisible();\n  53 |     await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"en\");\n  54 |     // Chapter clicks can leave hover styling and move focus down the page.\n    at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/visual.spec.ts:51:69\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:05:13.036Z",
+        "duration": 9586.785,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 5
+    },
+    "e2e-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 15.121,
+      "failed": true,
+      "tail": "[25/28] [min-960x640] › e2e/walkthrough.spec.ts:197:3 › US3 — book, pay, debrief, engine › an oversized proposal stays unsent and can be corrected after going back\n[26/28] [min-960x640] › e2e/i18n.spec.ts:123:5 › hi screen 12 keeps accessible names, readable text and fits the window\n  2) [min-960x640] › e2e/edgecases.spec.ts:25:1 › Margaret declines: nothing is booked and Dev can propose again \n\n    Error: expect(locator).toBeVisible() failed\n\n    Locator: getByText('Now: Dev, the buyer')\n    Expected: visible\n    Timeout: 5000ms\n    Error: element(s) not found\n\n    Call log:\n      - Expect \"toBeVisible\" getByText('Now: Dev, the buyer') with timeout 5000ms\n      - waiting for getByText('Now: Dev, the buyer')\n\n\n      28 |   await next(page);\n      29 |   await page.getByRole(\"button\", { name: \"Decline\" }).click();\n    > 30 |   await expect(page.getByText(\"Now: Dev, the buyer\")).toBeVisible();\n         |                                                       ^\n      31 |   await expect(page.getByText(\"Margaret declined this time. Nothing was booked or charged.\", { exact: false })).toBeVisible();\n      32 |   await expect(page.getByRole(\"button\", { name: \"Send proposal to Margaret\" })).toBeEnabled();\n      33 | });\n        at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/edgecases.spec.ts:30:55\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/e2e-results/edgecases-Margaret-decline-dbc1a-d-and-Dev-can-propose-again-min-960x640/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/e2e-results/edgecases-Margaret-decline-dbc1a-d-and-Dev-can-propose-again-min-960x640/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/F2-decline-noop/e2e-results/edgecases-Margaret-decline-dbc1a-d-and-Dev-can-propose-again-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n[27/28] [min-960x640] › e2e/walkthrough.spec.ts:218:3 › US3 — book, pay, debrief, engine › books inside the overlap, releases payment, and grows the engine\n[28/28] [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings\n  2 failed\n    [desktop-1440x900] › e2e/edgecases.spec.ts:25:1 › Margaret declines: nothing is booked and Dev can propose again \n    [min-960x640] › e2e/edgecases.spec.ts:25:1 › Margaret declines: nothing is booked and Dev can propose again \n  26 passed (14.9s)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:1163) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1165) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1169) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1239) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:1257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "Margaret declines: nothing is booked and Dev can propose again",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 25,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Now: Dev, the buyer')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Now: Dev, the buyer') with timeout 5000ms\n  - waiting for getByText('Now: Dev, the buyer')\n\n\n  28 |   await next(page);\n  29 |   await page.getByRole(\"button\", { name: \"Decline\" }).click();\n> 30 |   await expect(page.getByText(\"Now: Dev, the buyer\")).toBeVisible();\n     |                                                       ^\n  31 |   await expect(page.getByText(\"Margaret declined this time. Nothing was booked or charged.\", { exact: false })).toBeVisible();\n  32 |   await expect(page.getByRole(\"button\", { name: \"Send proposal to Margaret\" })).toBeEnabled();\n  33 | });\n    at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/edgecases.spec.ts:30:55\n"
+        },
+        {
+          "title": "Margaret declines: nothing is booked and Dev can propose again",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "edgecases.spec.ts",
+          "line": 25,
+          "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Now: Dev, the buyer')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Now: Dev, the buyer') with timeout 5000ms\n  - waiting for getByText('Now: Dev, the buyer')\n\n\n  28 |   await next(page);\n  29 |   await page.getByRole(\"button\", { name: \"Decline\" }).click();\n> 30 |   await expect(page.getByText(\"Now: Dev, the buyer\")).toBeVisible();\n     |                                                       ^\n  31 |   await expect(page.getByText(\"Margaret declined this time. Nothing was booked or charged.\", { exact: false })).toBeVisible();\n  32 |   await expect(page.getByRole(\"button\", { name: \"Send proposal to Margaret\" })).toBeEnabled();\n  33 | });\n    at $TMPDIR/agely-bench-f2-decline-noop-A1AoLM/agely/e2e/edgecases.spec.ts:30:55\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:05:22.886Z",
+        "duration": 14854.899,
+        "expected": 26,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "selected": 28
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 2.07,
+      "failed": false,
+      "tail": "## visual: desktop-1440x900|visual walkthrough: proposal / declined\nRoot cause: unknown · severity low · confidence none\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / declined\"\n  error: Error: expect(locator).toBeVisible() failed\n## visual: min-960x640|visual walkthrough: proposal / declined\nRoot cause: unknown · severity low · confidence none\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / declined\"\n  error: Error: expect(locator).toBeVisible() failed\n## e2e: 2 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"Margaret declines: nothing is booked and Dev can propose again\"\n  error: [desktop-1440x900] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed\n  error: [min-960x640] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed\n  [confirmed] src/demo/screens/AcceptScreen.tsx:47-47 — src/demo/screens/AcceptScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: desktop-1440x900|visual walkthrough: proposal / declined\nRoot cause: unknown · severity low · confidence none\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / declined\"\n  error: Error: expect(locator).toBeVisible() failed\n## visual: min-960x640|visual walkthrough: proposal / declined\nRoot cause: unknown · severity low · confidence none\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / declined\"\n  error: Error: expect(locator).toBeVisible() failed\n## e2e: 2 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"Margaret declines: nothing is booked and Dev can propose again\"\n  error: [desktop-1440x900] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed\n  error: [min-960x640] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed\n  [confirmed] src/demo/screens/AcceptScreen.tsx:47-47 — src/demo/screens/AcceptScreen.tsx changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 28.595
+}

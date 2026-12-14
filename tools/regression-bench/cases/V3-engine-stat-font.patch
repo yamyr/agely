@@ -1,0 +1,13 @@
+diff --git a/src/demo/demo.css b/src/demo/demo.css
+index ac4a1b8..ea27b32 100644
+--- a/src/demo/demo.css
++++ b/src/demo/demo.css
+@@ -225,7 +225,7 @@
+ 
+ .stat__value {
+   display: block;
+-  font-family: var(--font-display);
++  font-family: var(--font-body);
+   font-size: var(--text-stat);
+   color: var(--color-accent-strong);
+ }

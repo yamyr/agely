@@ -1,0 +1,12 @@
+diff --git a/src/demo/state/reducer.ts b/src/demo/state/reducer.ts
+index 03cb8a2..55b5e5b 100644
+--- a/src/demo/state/reducer.ts
++++ b/src/demo/state/reducer.ts
+@@ -162,6 +162,7 @@ export function currentMatch(state: DemoState) {
+   return result.kind === "match" ? { ...result, isStoryExpert: result.expert.id === state.margaret.id } : result;
+ }
+ 
++/** Engine totals come only from a held session whose payment was released. */
+ export function deriveEngine(state: DemoState): Engine {
+   const held = state.session?.status === "held" && state.session.payment.status === "released";
+   return {

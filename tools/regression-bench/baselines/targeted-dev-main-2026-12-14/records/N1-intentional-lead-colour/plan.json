@@ -1,0 +1,29 @@
+{
+  "mode": "full",
+  "reasons": [
+    "shared dependency: src/demo/demo.css (11/19 states)"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": [
+    "src/demo/screens/EngineScreen.tsx",
+    "src/demo/screens/InterviewScreen.tsx",
+    "src/demo/screens/PriceScreen.tsx",
+    "src/demo/screens/ProposalScreen.tsx",
+    "src/demo/screens/StartScreen.tsx",
+    "src/demo/screens/WorkflowScreen.tsx",
+    "src/product/ProductApp.tsx",
+    "src/product/screens/BuyerBriefScreen.tsx",
+    "src/product/screens/BuyerMatchScreen.tsx",
+    "src/product/screens/BuyerProposalScreen.tsx",
+    "src/product/screens/ExpertEarningsScreen.tsx",
+    "src/product/screens/ExpertInboxScreen.tsx",
+    "src/product/screens/ExpertPriceScreen.tsx",
+    "src/product/screens/ExpertProfileScreen.tsx",
+    "src/product/screens/HomeScreen.tsx",
+    "src/product/screens/SessionScreen.tsx",
+    "src/product/screens/SignInScreen.tsx"
+  ]
+}

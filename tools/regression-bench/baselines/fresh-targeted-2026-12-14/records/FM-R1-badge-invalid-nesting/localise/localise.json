@@ -1,0 +1,172 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@desktop-1440x900",
+    "title": "visual walkthrough: pricing",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": [
+        {
+          "kind": "console.error",
+          "text": "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div className=\"app\">\n          <header>\n          <main className=\"app-main\">\n            <LanguageSelector>\n            <DemoApp>\n              <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n                <div className=\"demo\">\n                  <div>\n                  <nav>\n                  <PersonaBanner>\n  ",
+          "where": "/@vite/client:363"
+        }
+      ]
+    },
+    "errors": [
+      "Error: runtime errors while reaching this state"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [
+      {
+        "kind": "console.error",
+        "text": "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div className=\"app\">\n          <header>\n          <main className=\"app-main\">\n            <LanguageSelector>\n            <DemoApp>\n              <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n                <div className=\"demo\">\n                  <div>\n                  <nav>\n                  <PersonaBanner>\n  ",
+        "where": "/@vite/client:363"
+      }
+    ],
+    "suspects": [
+      {
+        "classification": "possible",
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "lines": [
+          62,
+          62
+        ],
+        "line": 62,
+        "evidence": [
+          "src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-          <span className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>\n+          <div className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>",
+        "remediation": "restore: <span className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>"
+      },
+      {
+        "classification": "possible",
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "lines": [
+          64,
+          64
+        ],
+        "line": 64,
+        "evidence": [
+          "src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@desktop-1440x900 and changed"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-          </span>\n+          </div>",
+        "remediation": "restore: </span>"
+      }
+    ],
+    "rootCause": "possible",
+    "severity": "low",
+    "confidence": "low",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: pricing\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/price/suggested-unconfirmed@min-960x640",
+    "title": "visual walkthrough: pricing",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "price",
+      "state": "suggested-unconfirmed",
+      "scenario": "chapter Price",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "pricing.png",
+      "components": [
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Agent price suggestion with reasons, unconfirmed draft.",
+      "alerts": [],
+      "diagnostics": [
+        {
+          "kind": "console.error",
+          "text": "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div className=\"app\">\n          <header>\n          <main className=\"app-main\">\n            <LanguageSelector>\n            <DemoApp>\n              <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n                <div className=\"demo\">\n                  <div>\n                  <nav>\n                  <PersonaBanner>\n  ",
+          "where": "/@vite/client:363"
+        }
+      ]
+    },
+    "errors": [
+      "Error: runtime errors while reaching this state"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [
+      {
+        "kind": "console.error",
+        "text": "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <div> p \n\n  ...\n    <I18nProvider>\n      <App>\n        <div className=\"app\">\n          <header>\n          <main className=\"app-main\">\n            <LanguageSelector>\n            <DemoApp>\n              <DemoChrome state={{locale:\"en\",step:3, ...}} dispatch={function bound dispatchReducerAction}>\n                <div className=\"demo\">\n                  <div>\n                  <nav>\n                  <PersonaBanner>\n  ",
+        "where": "/@vite/client:363"
+      }
+    ],
+    "suspects": [
+      {
+        "classification": "possible",
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "lines": [
+          62,
+          62
+        ],
+        "line": 62,
+        "evidence": [
+          "src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-          <span className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>\n+          <div className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>",
+        "remediation": "restore: <span className={`badge ${state.priceConfirmed ? \"badge--done\" : \"badge--draft\"}`}>"
+      },
+      {
+        "classification": "possible",
+        "file": "src/demo/screens/PriceScreen.tsx",
+        "lines": [
+          64,
+          64
+        ],
+        "line": 64,
+        "evidence": [
+          "src/demo/screens/PriceScreen.tsx renders walkthrough/price/suggested-unconfirmed@min-960x640 and changed"
+        ],
+        "experiment": "the check still fails with this hunk reverted",
+        "change": "-          </span>\n+          </div>",
+        "remediation": "restore: </span>"
+      }
+    ],
+    "rootCause": "possible",
+    "severity": "low",
+    "confidence": "low",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: pricing\""
+  }
+]

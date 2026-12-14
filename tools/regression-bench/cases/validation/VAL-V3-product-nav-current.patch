@@ -1,0 +1,12 @@
+diff --git a/src/product/product.css b/src/product/product.css
+index 30539a0..b5025a1 100644
+--- a/src/product/product.css
++++ b/src/product/product.css
+@@ -76,7 +76,6 @@
+ .product-nav a[aria-current="page"] {
+   color: var(--text);
+   text-decoration: none;
+-  box-shadow: inset 0 -3px 0 var(--text);
+ }
+ 
+ .product-nav button {

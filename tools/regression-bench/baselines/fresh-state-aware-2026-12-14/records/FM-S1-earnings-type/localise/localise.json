@@ -1,0 +1,30 @@
+[
+  {
+    "check": "typecheck",
+    "id": "src/product/screens/ExpertEarningsScreen.tsx:26",
+    "errors": [
+      "TS2345 Argument of type 'string' is not assignable to parameter of type 'number'."
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/product/screens/ExpertEarningsScreen.tsx",
+        "lines": [
+          26,
+          26
+        ],
+        "line": 26,
+        "evidence": [
+          "tsc TS2345 at src/product/screens/ExpertEarningsScreen.tsx:26, inside changed lines 26–26"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <p className=\"big-price\">{t(\"You are owed {0}.\", formatCents(earnings.owedCents, locale))}</p>\n+          <p className=\"big-price\">{t(\"You are owed {0}.\", formatCents(String(earnings.owedCents), locale))}</p>",
+        "remediation": "restore: <p className=\"big-price\">{t(\"You are owed {0}.\", formatCents(earnings.owedCents, locale))}</p>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "high",
+    "confidence": "high",
+    "reproduce": "bunx tsc --noEmit"
+  }
+]

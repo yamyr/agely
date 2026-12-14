@@ -1,0 +1,13 @@
+{
+  "mode": "full",
+  "reasons": [
+    "shared dependency: src/demo/screens/StartScreen.tsx runs in 298/430 journeys"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": [
+    "src/demo/screens/StartScreen.tsx"
+  ]
+}

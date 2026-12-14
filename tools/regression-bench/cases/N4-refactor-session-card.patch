@@ -1,0 +1,36 @@
+diff --git a/src/demo/screens/SessionScreen.tsx b/src/demo/screens/SessionScreen.tsx
+index b59ebbd..e87824c 100644
+--- a/src/demo/screens/SessionScreen.tsx
++++ b/src/demo/screens/SessionScreen.tsx
+@@ -1,8 +1,18 @@
+ import { useI18n } from "../../i18n";
+ import { formatUsd } from "../domain/money";
+ import { formatSessionTime } from "../state/dates";
++import type { ReactNode } from "react";
+ import type { ScreenProps } from "./shared";
+ 
++function LabelledCard({ label, children }: { readonly label: string; readonly children: ReactNode }) {
++  return (
++    <div className="card">
++      <p className="muted">{label}</p>
++      {children}
++    </div>
++  );
++}
++
+ /** FR-021, FR-022: confirmation, demo call link, payment held → released. */
+ export function SessionScreen({ state, dispatch }: ScreenProps) {
+   const { t, locale } = useI18n();
+@@ -28,10 +38,9 @@ export function SessionScreen({ state, dispatch }: ScreenProps) {
+           </p>
+           <p>{t("{0} minutes", session.units * 15)}</p>
+         </div>
+-        <div className="card">
+-          <p className="muted">{t("Price")}</p>
++        <LabelledCard label={t("Price")}>
+           <p>{t("{0} ({1} × {2})", formatUsd(session.total, locale), session.units, formatUsd(session.pricePerUnit, locale))}</p>
+-        </div>
++        </LabelledCard>
+         <div className="card">
+           <p className="muted">{session.call.provider}</p>
+           <p style={{ overflowWrap: "anywhere" }}>{session.call.url}</p>

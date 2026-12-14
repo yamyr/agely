@@ -1,0 +1,23 @@
+diff --git a/src/demo/screens/PriceScreen.tsx b/src/demo/screens/PriceScreen.tsx
+index dbcc6fe..722b6db 100644
+--- a/src/demo/screens/PriceScreen.tsx
++++ b/src/demo/screens/PriceScreen.tsx
+@@ -12,6 +12,7 @@ export function PriceScreen({ state, dispatch }: ScreenProps) {
+ 
+   const [min, setMin] = useState(String(state.priceDraft.min));
+   const [max, setMax] = useState(String(state.priceDraft.max));
++  const confirmed = state.priceConfirmed;
+ 
+   return (
+     <div>
+@@ -59,8 +60,8 @@ export function PriceScreen({ state, dispatch }: ScreenProps) {
+ 
+       <div className="card" style={{ marginTop: "var(--space-4)" }}>
+         <p>{t("Margaret's price:")}{" "}<strong>{t("{0} per 15 minutes", formatRange(state.priceDraft, locale))}</strong>{" "}
+-          <span className={`badge ${state.priceConfirmed ? "badge--done" : "badge--draft"}`}>
+-            {state.priceConfirmed ? t("Confirmed") : t("Not confirmed yet")}
++          <span className={`badge ${confirmed ? "badge--done" : "badge--draft"}`}>
++            {confirmed ? t("Confirmed") : t("Not confirmed yet")}
+           </span>
+         </p>
+       </div>

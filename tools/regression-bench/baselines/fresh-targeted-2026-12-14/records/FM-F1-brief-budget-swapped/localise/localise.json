@@ -1,0 +1,270 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@desktop-1440x900",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:1>input",
+        "text": "",
+        "box": {
+          "x": 278,
+          "y": 840,
+          "w": 436,
+          "h": 21
+        },
+        "changes": [],
+        "textBefore": " [value ]",
+        "textAfter": " [value 100]"
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:2>input",
+        "text": "",
+        "box": {
+          "x": 726,
+          "y": 840,
+          "w": 436,
+          "h": 21
+        },
+        "changes": [],
+        "textBefore": " [value 100]",
+        "textAfter": " [value ]"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/BriefScreen.tsx",
+        "lines": [
+          19,
+          19
+        ],
+        "line": 19,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:1>input",
+        "evidence": [
+          "text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });\n+    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMax), max: parseDollars(nextMin) } } });",
+        "remediation": "restore: dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 280,
+          "y": 840,
+          "w": 24,
+          "h": 16
+        },
+        {
+          "x": 728,
+          "y": 840,
+          "w": 24,
+          "h": 16
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1213
+        ],
+        "actual": [
+          1440,
+          1213
+        ]
+      },
+      "firstRow": 840
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/brief/invalid-budget-revisited@min-960x640",
+    "title": "visual walkthrough: brief / invalid-budget-revisited",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "brief",
+      "state": "invalid-budget-revisited",
+      "scenario": "chapter Match, Back, type a non-number budget, Back, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "brief--invalid-budget-revisited.png",
+      "components": [
+        "src/demo/screens/BriefScreen.tsx",
+        "src/i18n/digits.ts",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "An invalid stored budget shown after the screen remounts (v0.2.1 changed the input's initial value).",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:1>input",
+        "text": "",
+        "box": {
+          "x": 61,
+          "y": 837,
+          "w": 413,
+          "h": 21
+        },
+        "changes": [],
+        "textBefore": " [value ]",
+        "textAfter": " [value 100]"
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:2>input",
+        "text": "",
+        "box": {
+          "x": 486,
+          "y": 837,
+          "w": 413,
+          "h": 21
+        },
+        "changes": [],
+        "textBefore": " [value 100]",
+        "textAfter": " [value ]"
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/BriefScreen.tsx",
+        "lines": [
+          19,
+          19
+        ],
+        "line": 19,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.field-row:3>div.field:1>input",
+        "evidence": [
+          "text changed “” → “”; src/demo/screens/BriefScreen.tsx renders this state and changed at 19"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });\n+    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMax), max: parseDollars(nextMin) } } });",
+        "remediation": "restore: dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 64,
+          "y": 840,
+          "w": 24,
+          "h": 16
+        },
+        {
+          "x": 488,
+          "y": 840,
+          "w": 24,
+          "h": 16
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1211
+        ],
+        "actual": [
+          960,
+          1211
+        ]
+      },
+      "firstRow": 840
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: brief / invalid-budget-revisited\""
+  },
+  {
+    "check": "e2e",
+    "id": "6 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed",
+      "[min-960x640] an oversized budget stays unconfirmed and reopens without numeric error text: Error: expect(locator).toHaveValue(expected) failed",
+      "[desktop-1440x900] keeps an alternate match honest and recovers Margaret's booking path: Test timeout of 30000ms exceeded.",
+      "[min-960x640] keeps an alternate match honest and recovers Margaret's booking path: Test timeout of 30000ms exceeded.",
+      "[desktop-1440x900] keeps an accepted proposal immutable and shows the same receipt when going Back: Test timeout of 30000ms exceeded."
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/BriefScreen.tsx",
+        "lines": [
+          19,
+          19
+        ],
+        "line": 19,
+        "evidence": [
+          "src/demo/screens/BriefScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });\n+    dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMax), max: parseDollars(nextMin) } } });",
+        "remediation": "restore: dispatch({ type: \"editBrief\", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"an oversized budget stays unconfirmed and reopens without numeric error text\""
+  }
+]

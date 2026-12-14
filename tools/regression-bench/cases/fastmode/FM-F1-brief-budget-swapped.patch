@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/BriefScreen.tsx b/src/demo/screens/BriefScreen.tsx
+index 0c3936f..45693d2 100644
+--- a/src/demo/screens/BriefScreen.tsx
++++ b/src/demo/screens/BriefScreen.tsx
+@@ -16,7 +16,7 @@ export function BriefScreen({ state, dispatch }: ScreenProps) {
+   const setBudget = (nextMin: string, nextMax: string) => {
+     setMin(nextMin);
+     setMax(nextMax);
+-    dispatch({ type: "editBrief", patch: { budget: { min: parseDollars(nextMin), max: parseDollars(nextMax) } } });
++    dispatch({ type: "editBrief", patch: { budget: { min: parseDollars(nextMax), max: parseDollars(nextMin) } } });
+   };
+ 
+   return (

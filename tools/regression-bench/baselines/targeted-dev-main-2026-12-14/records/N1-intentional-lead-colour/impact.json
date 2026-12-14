@@ -1,0 +1,108 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/StartScreen.tsx"
+    ],
+    "interview--completed": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/InterviewScreen.tsx"
+    ],
+    "pricing": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/PriceScreen.tsx"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/InterviewScreen.tsx"
+    ],
+    "proposal--default": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/ProposalScreen.tsx"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/InterviewScreen.tsx"
+    ],
+    "workflow--proposed": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/WorkflowScreen.tsx"
+    ],
+    "engine--completed": [
+      "src/demo/demo.css:131: .lead rendered by src/demo/screens/EngineScreen.tsx"
+    ]
+  },
+  "titles": {
+    "welcome": "visual walkthrough: welcome",
+    "interview--completed": "visual walkthrough: interview / completed",
+    "profile--draft": "visual walkthrough: profile / draft",
+    "pricing": "visual walkthrough: pricing",
+    "brief-chat--completed": "visual walkthrough: briefChat / completed",
+    "brief--invalid-budget-revisited": "visual walkthrough: brief / invalid-budget-revisited",
+    "expert-matching": "visual walkthrough: expert-matching",
+    "match--other-expert": "visual walkthrough: match / other-expert",
+    "match--other-expert-after-booking": "visual walkthrough: match / other-expert-after-booking",
+    "proposal--default": "visual walkthrough: proposal / default",
+    "proposal--out-of-range-sent": "visual walkthrough: proposal / out-of-range-after-send",
+    "proposal--declined": "visual walkthrough: proposal / declined",
+    "proposal--accepted-readonly": "visual walkthrough: proposal / accepted-readonly",
+    "accept--pending": "visual walkthrough: accept / pending",
+    "session--booked": "visual walkthrough: session / booked-payment-held",
+    "session--released": "visual walkthrough: session / held-payment-released",
+    "debrief--completed": "visual walkthrough: debrief / completed",
+    "workflow--proposed": "visual walkthrough: workflow / proposed",
+    "engine--completed": "visual walkthrough: engine / completed"
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        131
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:131: .lead is used by src/demo/screens/EngineScreen.tsx, src/demo/screens/InterviewScreen.tsx, src/demo/screens/PriceScreen.tsx, src/demo/screens/ProposalScreen.tsx, src/demo/screens/StartScreen.tsx, src/demo/screens/WorkflowScreen.tsx, src/product/ProductApp.tsx, src/product/screens/BuyerBriefScreen.tsx, src/product/screens/BuyerMatchScreen.tsx, src/product/screens/BuyerProposalScreen.tsx, src/product/screens/ExpertEarningsScreen.tsx, src/product/screens/ExpertInboxScreen.tsx, src/product/screens/ExpertPriceScreen.tsx, src/product/screens/ExpertProfileScreen.tsx, src/product/screens/HomeScreen.tsx, src/product/screens/SessionScreen.tsx, src/product/screens/SignInScreen.tsx"
+      ],
+      "states": [
+        "welcome",
+        "interview--completed",
+        "pricing",
+        "brief-chat--completed",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed"
+      ],
+      "components": [
+        "src/demo/screens/EngineScreen.tsx",
+        "src/demo/screens/InterviewScreen.tsx",
+        "src/demo/screens/PriceScreen.tsx",
+        "src/demo/screens/ProposalScreen.tsx",
+        "src/demo/screens/StartScreen.tsx",
+        "src/demo/screens/WorkflowScreen.tsx",
+        "src/product/ProductApp.tsx",
+        "src/product/screens/BuyerBriefScreen.tsx",
+        "src/product/screens/BuyerMatchScreen.tsx",
+        "src/product/screens/BuyerProposalScreen.tsx",
+        "src/product/screens/ExpertEarningsScreen.tsx",
+        "src/product/screens/ExpertInboxScreen.tsx",
+        "src/product/screens/ExpertPriceScreen.tsx",
+        "src/product/screens/ExpertProfileScreen.tsx",
+        "src/product/screens/HomeScreen.tsx",
+        "src/product/screens/SessionScreen.tsx",
+        "src/product/screens/SignInScreen.tsx"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}

@@ -1,0 +1,38 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "session--booked": [
+      "src/demo/screens/SessionScreen.tsx is in the import closure of src/demo/screens/SessionScreen.tsx"
+    ],
+    "session--released": [
+      "src/demo/screens/SessionScreen.tsx is in the import closure of src/demo/screens/SessionScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/screens/SessionScreen.tsx",
+      "lines": [
+        51
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "session--booked",
+        "session--released"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "session--released",
+      "candidates": [
+        "src/demo/screens/SessionScreen.tsx:51"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

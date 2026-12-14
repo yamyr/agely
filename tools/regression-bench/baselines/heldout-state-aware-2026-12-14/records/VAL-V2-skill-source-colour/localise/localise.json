@@ -1,0 +1,418 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@desktop-1440x900",
+    "title": "visual walkthrough: profile / draft",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:1>div.competency__source:3",
+        "text": "From the interview (line 6)",
+        "box": {
+          "x": 295,
+          "y": 776,
+          "w": 849,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:2>div.competency__source:3",
+        "text": "From the interview (line 4)",
+        "box": {
+          "x": 295,
+          "y": 896,
+          "w": 849,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:3>div.competency__source:3",
+        "text": "From: Supplier audit checklist.pdf",
+        "box": {
+          "x": 295,
+          "y": 1017,
+          "w": 849,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:4>div.competency__source:3",
+        "text": "From: Margaret Okafor CV.pdf",
+        "box": {
+          "x": 295,
+          "y": 1138,
+          "w": 849,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          367,
+          367
+        ],
+        "line": 367,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:1>div.competency__source:3",
+        "evidence": [
+          "src/demo/demo.css:367 sets color on “.competency__source”, which matches this element; color changed rgb(94, 104, 116) → rgb(14, 165, 164)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--text-subtle);\n+  color: var(--color-accent);",
+        "remediation": "restore: color: var(--text-subtle);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 296,
+          "y": 776,
+          "w": 208,
+          "h": 24
+        },
+        {
+          "x": 296,
+          "y": 896,
+          "w": 208,
+          "h": 24
+        },
+        {
+          "x": 296,
+          "y": 1016,
+          "w": 272,
+          "h": 32
+        },
+        {
+          "x": 296,
+          "y": 1144,
+          "w": 240,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1948
+        ],
+        "actual": [
+          1440,
+          1948
+        ]
+      },
+      "firstRow": 776
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/profile/draft@min-960x640",
+    "title": "visual walkthrough: profile / draft",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "profile",
+      "state": "draft",
+      "scenario": "finish the interview, Next",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "profile--draft.png",
+      "components": [
+        "src/demo/screens/ProfileScreen.tsx",
+        "src/demo/chrome/Conversation.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "Unpublished profile: draft badge, skills and their sources, publish action.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:1>div.competency__source:3",
+        "text": "From the interview (line 6)",
+        "box": {
+          "x": 78,
+          "y": 773,
+          "w": 805,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:2>div.competency__source:3",
+        "text": "From the interview (line 4)",
+        "box": {
+          "x": 78,
+          "y": 893,
+          "w": 805,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:3>div.competency__source:3",
+        "text": "From: Supplier audit checklist.pdf",
+        "box": {
+          "x": 78,
+          "y": 1014,
+          "w": 805,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      },
+      {
+        "key": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:4>div.competency__source:3",
+        "text": "From: Margaret Okafor CV.pdf",
+        "box": {
+          "x": 78,
+          "y": 1135,
+          "w": 805,
+          "h": 27
+        },
+        "changes": [
+          {
+            "property": "color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          },
+          {
+            "property": "border-top-color",
+            "before": "rgb(94, 104, 116)",
+            "after": "rgb(14, 165, 164)"
+          }
+        ]
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          367,
+          367
+        ],
+        "line": 367,
+        "element": "body>div>div.app>main.app-main>div.demo:2>section.demo-stage>div>div>div.card:1>ul.plain-list:1>li.competency:1>div.competency__source:3",
+        "evidence": [
+          "src/demo/demo.css:367 sets color on “.competency__source”, which matches this element; color changed rgb(94, 104, 116) → rgb(14, 165, 164)"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--text-subtle);\n+  color: var(--color-accent);",
+        "remediation": "restore: color: var(--text-subtle);"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 72,
+          "y": 776,
+          "w": 216,
+          "h": 24
+        },
+        {
+          "x": 72,
+          "y": 896,
+          "w": 216,
+          "h": 24
+        },
+        {
+          "x": 72,
+          "y": 1016,
+          "w": 280,
+          "h": 24
+        },
+        {
+          "x": 72,
+          "y": 1136,
+          "w": 248,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1945
+        ],
+        "actual": [
+          960,
+          1945
+        ]
+      },
+      "firstRow": 776
+    },
+    "otherChanges": {
+      "moved": 0,
+      "added": 0,
+      "removed": 0
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: profile / draft\""
+  },
+  {
+    "check": "e2e",
+    "id": "20 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “Margaret's profile is live”",
+      "[min-960x640] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “Margaret's profile is live”",
+      "[desktop-1440x900] de screen 9 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[min-960x640] de screen 9 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[desktop-1440x900] fi screen 9 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          367,
+          367
+        ],
+        "line": 367,
+        "evidence": [
+          "src/demo/demo.css changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-  color: var(--text-subtle);\n+  color: var(--color-accent);",
+        "remediation": "restore: color: var(--text-subtle);"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"every step passes axe's WCAG 2.1 AA checks\""
+  }
+]

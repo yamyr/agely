@@ -1,0 +1,116 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/demo/demo.css:191: .card rendered by src/demo/live/LiveAgentPanel.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/live/LiveAgentPanel.tsx"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/ProfileScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/ProfileScreen.tsx"
+    ],
+    "pricing": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/PriceScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/PriceScreen.tsx"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/BriefScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/BriefScreen.tsx"
+    ],
+    "expert-matching": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/MatchScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/MatchScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert-after-booking": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/MatchScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/MatchScreen.tsx"
+    ],
+    "proposal--default": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/AcceptScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/AcceptScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/AcceptScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/AcceptScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/AcceptScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/AcceptScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/AcceptScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/AcceptScreen.tsx"
+    ],
+    "accept--pending": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/AcceptScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/AcceptScreen.tsx"
+    ],
+    "session--booked": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/SessionScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/SessionScreen.tsx"
+    ],
+    "session--released": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/SessionScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/SessionScreen.tsx"
+    ],
+    "workflow--proposed": [
+      "src/demo/demo.css:191: .card rendered by src/demo/screens/WorkflowScreen.tsx",
+      "src/demo/demo.css:192: .card rendered by src/demo/screens/WorkflowScreen.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        191,
+        192
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:191: .card is used by src/demo/live/LiveAgentPanel.tsx, src/demo/screens/AcceptScreen.tsx, src/demo/screens/BriefScreen.tsx, src/demo/screens/MatchScreen.tsx, src/demo/screens/PriceScreen.tsx, src/demo/screens/ProfileScreen.tsx, src/demo/screens/SessionScreen.tsx, src/demo/screens/StartScreen.tsx, src/demo/screens/WorkflowScreen.tsx, src/product/screens/AccountScreen.tsx, src/product/screens/BuyerMatchScreen.tsx, src/product/screens/ExpertInboxScreen.tsx, src/product/screens/HomeScreen.tsx, src/product/screens/SessionScreen.tsx",
+        "src/demo/demo.css:192: .card is used by src/demo/live/LiveAgentPanel.tsx, src/demo/screens/AcceptScreen.tsx, src/demo/screens/BriefScreen.tsx, src/demo/screens/MatchScreen.tsx, src/demo/screens/PriceScreen.tsx, src/demo/screens/ProfileScreen.tsx, src/demo/screens/SessionScreen.tsx, src/demo/screens/StartScreen.tsx, src/demo/screens/WorkflowScreen.tsx, src/product/screens/AccountScreen.tsx, src/product/screens/BuyerMatchScreen.tsx, src/product/screens/ExpertInboxScreen.tsx, src/product/screens/HomeScreen.tsx, src/product/screens/SessionScreen.tsx"
+      ],
+      "states": [
+        "welcome",
+        "profile--draft",
+        "pricing",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "workflow--proposed",
+        "welcome",
+        "profile--draft",
+        "pricing",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "workflow--proposed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": []
+}

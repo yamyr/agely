@@ -1,0 +1,31 @@
+[
+  {
+    "check": "e2e",
+    "id": "2 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] shows an honest no-match when Margaret drops the needed skill: Error: expect(locator).toBeVisible() failed",
+      "[min-960x640] shows an honest no-match when Margaret drops the needed skill: Error: expect(locator).toBeVisible() failed"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/ProfileScreen.tsx",
+        "lines": [
+          27,
+          27
+        ],
+        "line": 27,
+        "evidence": [
+          "src/demo/screens/ProfileScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-      <button type=\"button\" className=\"danger\" onClick={() => dispatch({ type: \"removeCompetency\", id: competency.id })}>{t(\"Remove\")}</button>\n+      <button type=\"button\" className=\"danger\" onClick={() => dispatch({ type: \"editCompetency\", id: competency.id, label })}>{t(\"Remove\")}</button>",
+        "remediation": "restore: <button type=\"button\" className=\"danger\" onClick={() => dispatch({ type: \"removeCompetency\", id: competency.id })}>{t(\"Remove\")}</button>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"shows an honest no-match when Margaret drops the needed skill\""
+  }
+]

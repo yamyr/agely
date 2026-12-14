@@ -1,0 +1,67 @@
+[
+  {
+    "check": "visual",
+    "id": "desktop-1440x900|visual walkthrough: proposal / declined",
+    "title": "visual walkthrough: proposal / declined",
+    "project": "desktop-1440x900",
+    "state": null,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / declined\""
+  },
+  {
+    "check": "visual",
+    "id": "min-960x640|visual walkthrough: proposal / declined",
+    "title": "visual walkthrough: proposal / declined",
+    "project": "min-960x640",
+    "state": null,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / declined\""
+  },
+  {
+    "check": "e2e",
+    "id": "2 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed",
+      "[min-960x640] Margaret declines: nothing is booked and Dev can propose again: Error: expect(locator).toBeVisible() failed"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/AcceptScreen.tsx",
+        "lines": [
+          47,
+          47
+        ],
+        "line": 47,
+        "evidence": [
+          "src/demo/screens/AcceptScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-        <button type=\"button\" className=\"secondary\" onClick={() => dispatch({ type: \"declineProposal\" })}>{t(\"Decline\")}</button>\n+        <button type=\"button\" className=\"secondary\" onClick={() => undefined}>{t(\"Decline\")}</button>",
+        "remediation": "restore: <button type=\"button\" className=\"secondary\" onClick={() => dispatch({ type: \"declineProposal\" })}>{t(\"Decline\")}</button>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"Margaret declines: nothing is booked and Dev can propose again\""
+  }
+]

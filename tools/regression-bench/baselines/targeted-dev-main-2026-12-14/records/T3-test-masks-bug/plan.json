@@ -1,0 +1,14 @@
+{
+  "mode": "full",
+  "reasons": [
+    "test or config changed: e2e/walkthrough.spec.ts",
+    "shared dependency: src/demo/state/reducer.ts (19/19 states)"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": [
+    "src/demo/state/reducer.ts"
+  ]
+}

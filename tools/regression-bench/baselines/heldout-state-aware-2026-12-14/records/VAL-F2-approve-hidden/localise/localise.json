@@ -1,0 +1,69 @@
+[
+  {
+    "check": "visual",
+    "id": "desktop-1440x900|visual walkthrough: workflow / proposed",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "desktop-1440x900",
+    "state": null,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: workflow / proposed\""
+  },
+  {
+    "check": "visual",
+    "id": "min-960x640|visual walkthrough: workflow / proposed",
+    "title": "visual walkthrough: workflow / proposed",
+    "project": "min-960x640",
+    "state": null,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed"
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: workflow / proposed\""
+  },
+  {
+    "check": "e2e",
+    "id": "4 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] a French walkthrough keeps every human decision separate through first earnings: Test timeout of 30000ms exceeded.",
+      "[min-960x640] a French walkthrough keeps every human decision separate through first earnings: Test timeout of 30000ms exceeded.",
+      "[desktop-1440x900] books inside the overlap, releases payment, and grows the engine: Test timeout of 30000ms exceeded.",
+      "[min-960x640] books inside the overlap, releases payment, and grows the engine: Test timeout of 30000ms exceeded."
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/WorkflowScreen.tsx",
+        "lines": [
+          36,
+          36
+        ],
+        "line": 36,
+        "evidence": [
+          "src/demo/screens/WorkflowScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-      {!approved && (\n+      {approved && (",
+        "remediation": "restore: {!approved && ("
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"a French walkthrough keeps every human decision separate through first earnings\""
+  }
+]

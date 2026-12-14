@@ -1,0 +1,16 @@
+diff --git a/src/demo/screens/PriceScreen.tsx b/src/demo/screens/PriceScreen.tsx
+index dbcc6fe..03a28f3 100644
+--- a/src/demo/screens/PriceScreen.tsx
++++ b/src/demo/screens/PriceScreen.tsx
+@@ -59,9 +59,9 @@ export function PriceScreen({ state, dispatch }: ScreenProps) {
+ 
+       <div className="card" style={{ marginTop: "var(--space-4)" }}>
+         <p>{t("Margaret's price:")}{" "}<strong>{t("{0} per 15 minutes", formatRange(state.priceDraft, locale))}</strong>{" "}
+-          <span className={`badge ${state.priceConfirmed ? "badge--done" : "badge--draft"}`}>
++          <div className={`badge ${state.priceConfirmed ? "badge--done" : "badge--draft"}`}>
+             {state.priceConfirmed ? t("Confirmed") : t("Not confirmed yet")}
+-          </span>
++          </div>
+         </p>
+       </div>
+       {!state.priceConfirmed && (

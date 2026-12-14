@@ -1,0 +1,26 @@
+{
+  "mode": "full",
+  "reasons": [
+    "shared dependency: src/demo/demo.css (30/19 states)"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": [
+    "src/demo/live/LiveAgentPanel.tsx",
+    "src/demo/screens/AcceptScreen.tsx",
+    "src/demo/screens/BriefScreen.tsx",
+    "src/demo/screens/MatchScreen.tsx",
+    "src/demo/screens/PriceScreen.tsx",
+    "src/demo/screens/ProfileScreen.tsx",
+    "src/demo/screens/SessionScreen.tsx",
+    "src/demo/screens/StartScreen.tsx",
+    "src/demo/screens/WorkflowScreen.tsx",
+    "src/product/screens/AccountScreen.tsx",
+    "src/product/screens/BuyerMatchScreen.tsx",
+    "src/product/screens/ExpertInboxScreen.tsx",
+    "src/product/screens/HomeScreen.tsx",
+    "src/product/screens/SessionScreen.tsx"
+  ]
+}

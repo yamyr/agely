@@ -1,0 +1,80 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "interview--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "profile--draft": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "pricing": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "brief-chat--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ],
+    "debrief--completed": [
+      "src/demo/demo.css:262: .turn__speaker rendered by src/demo/chrome/Conversation.tsx"
+    ]
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/demo.css",
+      "lines": [
+        262
+      ],
+      "rule": "css",
+      "reasons": [
+        "src/demo/demo.css:262: .turn__speaker is used by src/demo/chrome/Conversation.tsx, src/product/screens/shared.tsx"
+      ],
+      "states": [
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "debrief--completed"
+      ]
+    }
+  ],
+  "unitTests": [],
+  "gate": [],
+  "suspects": [
+    {
+      "state": "interview--completed",
+      "candidates": [
+        "src/demo/demo.css:262"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "profile--draft",
+      "candidates": [
+        "src/demo/demo.css:262"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "pricing",
+      "candidates": [
+        "src/demo/demo.css:262"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "brief-chat--completed",
+      "candidates": [
+        "src/demo/demo.css:262"
+      ],
+      "status": "suspected"
+    },
+    {
+      "state": "debrief--completed",
+      "candidates": [
+        "src/demo/demo.css:262"
+      ],
+      "status": "suspected"
+    }
+  ]
+}

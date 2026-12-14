@@ -1,0 +1,13 @@
+diff --git a/e2e/walkthrough.spec.ts b/e2e/walkthrough.spec.ts
+index e6182da..934241c 100644
+--- a/e2e/walkthrough.spec.ts
++++ b/e2e/walkthrough.spec.ts
+@@ -184,7 +184,7 @@ test.describe("US3 — book, pay, debrief, engine", () => {
+ 
+     await expect(page.getByRole("button", { name: "Send proposal to Margaret" })).toBeVisible();
+     await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+-    await expect(page.getByRole("alert")).toContainText("$75 is outside the range you and Margaret share ($80–$90)");
++    await expect(page.getByRole("alert")).toBeVisible();
+     await page.getByLabel(/Price per 15 minutes/).fill("80");
+     await page.getByRole("button", { name: "Send proposal to Margaret" }).press("Enter");
+     await next(page);

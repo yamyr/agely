@@ -1,0 +1,33 @@
+[
+  {
+    "check": "e2e",
+    "id": "4 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] every control is reachable by keyboard with a visible focus ring: Error: no focus ring on ““That sounds right.””",
+      "[min-960x640] every control is reachable by keyboard with a visible focus ring: Error: no focus ring on ““That sounds right.””",
+      "[desktop-1440x900] every product page is honest about its stand-ins and meets the Older Adults First rules: Error: no focus ring on “I'm about to sign with a contract manufa” (buyer-brief-new)",
+      "[min-960x640] every product page is honest about its stand-ins and meets the Older Adults First rules: Error: no focus ring on “I'm about to sign with a contract manufa” (buyer-brief-new)"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/demo.css",
+        "lines": [
+          300,
+          303
+        ],
+        "line": 300,
+        "evidence": [
+          "src/demo/demo.css changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "+.replies button:focus-visible {\n+  outline: none;\n+}\n+",
+        "remediation": "remove the added lines 300–303"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"every control is reachable by keyboard with a visible focus ring\""
+  }
+]

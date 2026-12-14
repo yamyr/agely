@@ -1,0 +1,13 @@
+{
+  "mode": "full",
+  "reasons": [
+    "shared dependency: src/demo/domain/price.ts (19/19 states)"
+  ],
+  "states": null,
+  "stateTitles": null,
+  "unitFiles": null,
+  "e2e": null,
+  "touched": [
+    "src/demo/domain/price.ts"
+  ]
+}

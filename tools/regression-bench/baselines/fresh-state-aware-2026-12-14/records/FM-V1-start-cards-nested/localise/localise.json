@@ -1,0 +1,222 @@
+[
+  {
+    "check": "visual",
+    "id": "walkthrough/start/default@desktop-1440x900",
+    "title": "visual walkthrough: welcome",
+    "project": "desktop-1440x900",
+    "state": {
+      "app": "walkthrough",
+      "screen": "start",
+      "state": "default",
+      "scenario": "open the app",
+      "viewport": "desktop-1440x900",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "welcome.png",
+      "components": [
+        "src/demo/screens/StartScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "First screen; agent status and story introduction.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div",
+        "text": "",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 1476
+        },
+        "note": "moved; layout shift starts here",
+        "boxBefore": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 1296
+        }
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/StartScreen.tsx",
+        "lines": [
+          16,
+          16
+        ],
+        "line": 16,
+        "evidence": [
+          "src/demo/screens/StartScreen.tsx renders walkthrough/start/default@desktop-1440x900 and changed"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-      <div className=\"cards\">\n+      <div className=\"card\">",
+        "remediation": "restore: <div className=\"cards\">"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 272,
+          "y": 480,
+          "w": 896,
+          "h": 400
+        },
+        {
+          "x": 744,
+          "y": 624,
+          "w": 88,
+          "h": 24
+        },
+        {
+          "x": 48,
+          "y": 872,
+          "w": 1160,
+          "h": 424
+        }
+      ],
+      "size": {
+        "expected": [
+          1440,
+          1296
+        ],
+        "actual": [
+          1440,
+          1476
+        ]
+      },
+      "firstRow": 480
+    },
+    "otherChanges": {
+      "moved": 15,
+      "added": 9,
+      "removed": 9
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: welcome\""
+  },
+  {
+    "check": "visual",
+    "id": "walkthrough/start/default@min-960x640",
+    "title": "visual walkthrough: welcome",
+    "project": "min-960x640",
+    "state": {
+      "app": "walkthrough",
+      "screen": "start",
+      "state": "default",
+      "scenario": "open the app",
+      "viewport": "min-960x640",
+      "locale": "en-US",
+      "renderer": {
+        "browser": "chromium 159.0.8154.6",
+        "platform": "darwin",
+        "arch": "arm64",
+        "os": "24.6.0"
+      },
+      "commit": "b9f06f649e2560ed7e0a464b2372508964a751f4+dirty",
+      "snapshot": "welcome.png",
+      "components": [
+        "src/demo/screens/StartScreen.tsx",
+        "src/demo/chrome/DemoChrome.tsx",
+        "src/demo/chrome/PersonaBanner.tsx"
+      ],
+      "why": "First screen; agent status and story introduction.",
+      "alerts": [],
+      "diagnostics": []
+    },
+    "errors": [
+      "Error: expect(page).toHaveScreenshot(expected) failed"
+    ],
+    "elements": [
+      {
+        "key": "body>div",
+        "text": "",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 960,
+          "h": 1473
+        },
+        "note": "moved; layout shift starts here",
+        "boxBefore": {
+          "x": 0,
+          "y": 0,
+          "w": 960,
+          "h": 1293
+        }
+      }
+    ],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/StartScreen.tsx",
+        "lines": [
+          16,
+          16
+        ],
+        "line": 16,
+        "evidence": [
+          "src/demo/screens/StartScreen.tsx renders walkthrough/start/default@min-960x640 and changed"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-      <div className=\"cards\">\n+      <div className=\"card\">",
+        "remediation": "restore: <div className=\"cards\">"
+      }
+    ],
+    "pixels": {
+      "boxes": [
+        {
+          "x": 16,
+          "y": 472,
+          "w": 928,
+          "h": 824
+        },
+        {
+          "x": 504,
+          "y": 648,
+          "w": 88,
+          "h": 24
+        }
+      ],
+      "size": {
+        "expected": [
+          960,
+          1293
+        ],
+        "actual": [
+          960,
+          1473
+        ]
+      },
+      "firstRow": 472
+    },
+    "otherChanges": {
+      "moved": 15,
+      "added": 9,
+      "removed": 9
+    },
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: welcome\""
+  }
+]

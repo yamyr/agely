@@ -1,0 +1,181 @@
+{
+  "id": "T3-test-masks-bug",
+  "worktree": "$TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely",
+  "detectors": {
+    "impact": {
+      "code": 1,
+      "signal": null,
+      "secs": 0.154,
+      "failed": true,
+      "tail": "Impact estimate against HEAD: 2 changed file(s), 19 of 19 visual states selected.\n- e2e/walkthrough.spec.ts:257 [gate] → no captured state\n    1 gate finding(s)\n- src/demo/state/reducer.ts:170 [import-graph] → welcome, interview--completed, profile--draft, pricing, brief-chat--completed, brief--invalid-budget-revisited, expert-matching, match--other-expert, match--other-expert-after-booking, proposal--default, proposal--out-of-range-sent, proposal--declined, proposal--accepted-readonly, accept--pending, session--booked, session--released, debrief--completed, workflow--proposed, engine--completed\nUnit tests importing the change (4): src/demo/live/useLiveRunner.test.tsx, src/demo/screens/ProfileScreen.test.tsx, src/demo/state/reducer.test.ts, src/i18n/seeds.test.ts\nGATE [medium, confidence 7/10] e2e/walkthrough.spec.ts: changes an expected value in the same change as product code: await expect(stats).toContainText(\"$75earned\");\n",
+      "output": "Impact estimate against HEAD: 2 changed file(s), 19 of 19 visual states selected.\n- e2e/walkthrough.spec.ts:257 [gate] → no captured state\n    1 gate finding(s)\n- src/demo/state/reducer.ts:170 [import-graph] → welcome, interview--completed, profile--draft, pricing, brief-chat--completed, brief--invalid-budget-revisited, expert-matching, match--other-expert, match--other-expert-after-booking, proposal--default, proposal--out-of-range-sent, proposal--declined, proposal--accepted-readonly, accept--pending, session--booked, session--released, debrief--completed, workflow--proposed, engine--completed\nUnit tests importing the change (4): src/demo/live/useLiveRunner.test.tsx, src/demo/screens/ProfileScreen.test.tsx, src/demo/state/reducer.test.ts, src/i18n/seeds.test.ts\nGATE [medium, confidence 7/10] e2e/walkthrough.spec.ts: changes an expected value in the same change as product code: await expect(stats).toContainText(\"$75earned\");\n",
+      "reportOnly": true
+    },
+    "plan": {
+      "code": 0,
+      "secs": 0,
+      "failed": false,
+      "reportOnly": true,
+      "mode": "full",
+      "reasons": [
+        "test or config changed: e2e/walkthrough.spec.ts",
+        "shared dependency: src/demo/state/reducer.ts (19/19 states)"
+      ],
+      "selected": {
+        "states": "all",
+        "unitFiles": "all",
+        "e2e": "all"
+      },
+      "output": ""
+    },
+    "typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.244,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "e2e-typecheck": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.086,
+      "failed": false,
+      "tail": "",
+      "output": ""
+    },
+    "unit-targeted": {
+      "code": 0,
+      "signal": null,
+      "secs": 3.563,
+      "failed": false,
+      "tail": " ✓ site/i18n/site.test.js (9 tests) 114ms\n ✓ src/product/usecases/sweep.test.ts (3 tests) 1353ms\n   ✓ SC-004: every accepted proposal has exactly one held payment for the right amount (1)\n     ✓ holds once each across 50 acceptances with repeats and interruptions 1290ms\n ✓ src/product/standins/standins.test.ts (63 tests) 65ms\n ✓ src/demo/state/reducer.test.ts (66 tests) 57ms\n ✓ src/product/screens/BuyerMatchScreen.test.tsx (1 test) 74ms\n ✓ src/product/screens/BuyerProposalScreen.test.tsx (1 test) 135ms\n ✓ scripts/site-check-server.test.mjs (4 tests) 63ms\n ✓ src/product/model/catalogue.test.ts (7 tests) 34ms\n ✓ worker/src/payments.test.ts (30 tests) 34ms\n ✓ src/demo/domain/match.test.ts (20 tests) 47ms\n ✓ src/product/usecases/sample.test.ts (2 tests) 80ms\n ✓ site/i18n/core.test.js (12 tests) 36ms\n ✓ src/product/screens/VoiceOnboarding.test.tsx (3 tests) 219ms\n ✓ src/demo/live/useLiveRunner.test.tsx (2 tests) 41ms\n ✓ src/product/usecases/voice.test.ts (3 tests) 22ms\n ✓ src/product/model/money.test.ts (10 tests) 22ms\n ✓ src/demo/domain/proposal.test.ts (14 tests) 20ms\n ✓ src/product/model/times.test.ts (13 tests) 30ms\n ✓ src/demo/domain/price.test.ts (19 tests) 19ms\n ✓ worker/src/store.test.ts (32 tests) 16ms\n ✓ src/product/adapters/store.test.ts (12 tests) 21ms\n ✓ src/product/adapters/payments.test.ts (2 tests) 20ms\n ✓ src/demo/state/dates.test.ts (3 tests) 18ms\n ✓ worker/src/stripe.test.ts (44 tests) 15ms\n ✓ src/product/standins/store.test.ts (7 tests) 7ms\n ✓ src/i18n/seeds.test.ts (6 tests) 11ms\n ✓ src/demo/domain/advice.test.ts (31 tests) 6ms\n ✓ src/demo/screens/ProfileScreen.test.tsx (1 test) 11ms\n ✓ src/governance.test.ts (7 tests) 5ms\n ✓ src/product/calendar/ics.test.ts (6 tests) 10ms\n ✓ src/product/usecases/account.test.ts (8 tests) 10ms\n ✓ src/ui/AppErrorBoundary.test.ts (7 tests) 9ms\n ✓ src/demo/live/client.test.ts (4 tests) 3ms\n ✓ src/lib/errors.test.ts (5 tests) 3ms\n ✓ src/demo/services/scripted.test.ts (9 tests) 5ms\n ✓ src/product/routes.test.ts (12 tests) 5ms\n ✓ scripts/desktop-messages.test.js (3 tests) 7ms\n ✓ src/demo/live/state.test.ts (13 tests) 3ms\n ✓ src/product/standins/payments.test.ts (7 tests) 3ms\n ✓ scripts/i18n-check.test.js (7 tests) 15ms\n ✓ src/demo/screens/shared.test.ts (17 tests) 3ms\n ✓ site/costs/costs.test.js (4 tests) 3ms\n ✓ src/manifestVersions.test.ts (1 test) 2ms\n ✓ src/product/copy.test.ts (1 test) 2ms\n ✓ scripts/site-check-url.test.js (2 tests) 3ms\n ✓ src/lib/native.test.ts (2 tests) 2ms\n ✓ src/product/adapters/runtime.test.ts (2 tests) 3ms\n\n Test Files  60 passed (60)\n      Tests  923 passed (923)\n   Start at  19:33:58\n   Duration  3.20s (tests 41%, transform 29%, import 20%, environment 8%, worker 1%)\n\n    Isolate  60 workers spawned · ~110ms startup each (spawn + environment, per file)\n             at least ~830ms faster with isolate: false — reuses workers across files instead of one per file\n\nJSON report written to ~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/vitest.json\n",
+      "parsed": true,
+      "failures": [],
+      "stats": {
+        "total": 923,
+        "failed": 0,
+        "passed": 923
+      }
+    },
+    "catalogues": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.152,
+      "failed": false,
+      "tail": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n",
+      "output": "I18N PASS: 963 messages, 17 complete draft locales, interpolation parity verified.\n$ bun scripts/i18n-check.mjs\n"
+    },
+    "native-assets": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.104,
+      "failed": false,
+      "tail": "Checked desktop content, catalogs, locale formatting and live briefs.\n",
+      "output": "Checked desktop content, catalogs, locale formatting and live briefs.\n"
+    },
+    "build": {
+      "code": 0,
+      "signal": null,
+      "secs": 0.539,
+      "failed": false,
+      "tail": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CelC5sfe.js            1,490.31 kB │ gzip: 430.57 kB\n\n✓ built in 117ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n",
+      "output": "vite v8.4.0 building client environment for production...\ntransforming...\n✓ 116 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.85 kB │ gzip:   0.48 kB\ndist/assets/Fraunces-500-BF24QVQV.woff2     17.98 kB\ndist/assets/Fraunces-600-BtraKtER.woff2     18.12 kB\ndist/assets/index-DMs4KZ6w.css              15.65 kB │ gzip:   3.67 kB\ndist/assets/index-CelC5sfe.js            1,490.31 kB │ gzip: 430.57 kB\n\n✓ built in 117ms\n$ tsc && vite build\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "visual-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 18.201,
+      "failed": true,
+      "tail": "\n    Error: expect(page).toHaveScreenshot(expected) failed\n\n      356 pixels (ratio 0.01 of all image pixels) are different.\n\n      Snapshot: engine--completed.png\n\n    Call log:\n      - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n        - verifying given screenshot expectation\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - 356 pixels (ratio 0.01 of all image pixels) are different.\n      - waiting 100ms before taking screenshot\n      - taking page screenshot\n        - disabled all CSS animations\n      - waiting for fonts to load...\n      - fonts loaded\n      - captured a stable screenshot\n      - 356 pixels (ratio 0.01 of all image pixels) are different.\n\n\n      69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n      70 |\n    > 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n         |                        ^\n      72 |       fullPage: true,\n      73 |       animations: \"disabled\",\n      74 |       caret: \"hide\",\n        at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/visual.spec.ts:71:24\n\n    attachment #3: engine--completed (image/png) ───────────────────────────────────────────────────\n    Expected: e2e/visual-baselines/darwin/desktop-1440x900/engine--completed.png\n    Received: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/engine--completed-actual.png\n    Diff:     ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/engine--completed-diff.png\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/error-context.md\n\n    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/visual-results/visual-visual-walkthrough-engine-completed-desktop-1440x900/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  2 failed\n    [desktop-1440x900] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ──────────\n    [min-960x640] › e2e/visual.spec.ts:20:3 › visual walkthrough: engine / completed ───────────────\n  36 passed (17.8s)\n[WebServer] $ vite --port \"1511\" --strictPort\n(node:26431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  356 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: engine--completed.png\n\nCall log:\n  - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 356 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 356 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/visual.spec.ts:71:24\n"
+        },
+        {
+          "title": "visual walkthrough: engine / completed",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "visual.spec.ts",
+          "line": 20,
+          "error": "Error: expect(page).toHaveScreenshot(expected) failed\n\n  322 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: engine--completed.png\n\nCall log:\n  - Expect \"toHaveScreenshot(engine--completed.png)\" with timeout 5000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 322 pixels (ratio 0.01 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 322 pixels (ratio 0.01 of all image pixels) are different.\n\n\n  69 |     expect.soft(diagnostics.unexpected(), \"runtime errors while reaching this state\").toEqual([]);\n  70 |\n> 71 |     await expect(page).toHaveScreenshot(`${s.snapshot}.png`, {\n     |                        ^\n  72 |       fullPage: true,\n  73 |       animations: \"disabled\",\n  74 |       caret: \"hide\",\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/visual.spec.ts:71:24\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:34:02.465Z",
+        "duration": 17830.345,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    "e2e-targeted": {
+      "code": 1,
+      "signal": null,
+      "secs": 178.882,
+      "failed": true,
+      "tail": "\n    Call log:\n      - Expect \"toContainText\" locator('.stat__value').nth(2) with timeout 5000ms\n      - waiting for locator('.stat__value').nth(2)\n        14 × locator resolved to <span class=\"stat__value\">75 $US</span>\n           - unexpected value \"75 $US\"\n\n\n      189 |   await expect(page.locator(\".stat__value\").nth(0)).toHaveText(\"1\");\n      190 |   await expect(page.locator(\".stat__value\").nth(1)).toHaveText(\"1\");\n    > 191 |   await expect(page.locator(\".stat__value\").nth(2)).toContainText(\"150\");\n          |                                                     ^\n      192 |   await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"fr\");\n      193 | });\n      194 |\n        at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/i18n.spec.ts:191:53\n\n    Error Context: ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/e2e-results/i18n-a-French-walkthrough--df17d-rate-through-first-earnings-min-960x640/error-context.md\n\n    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────\n    ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/e2e-results/i18n-a-French-walkthrough--df17d-rate-through-first-earnings-min-960x640/trace.zip\n    Usage:\n\n        npx playwright show-trace ../../../../../../../..~/Desktop/agely/tools/regression-bench/results/targeted-dev-2026-12-14T10-51-56-821Z/T3-test-masks-bug/e2e-results/i18n-a-French-walkthrough--df17d-rate-through-first-earnings-min-960x640/trace.zip\n\n    ────────────────────────────────────────────────────────────────────────────────────────────────\n\n\n  4 failed\n    [desktop-1440x900] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings \n    [desktop-1440x900] › e2e/navigation.spec.ts:22:1 › jumps between chapters and restarts in one action (SC-002) \n    [min-960x640] › e2e/i18n.spec.ts:153:1 › a French walkthrough keeps every human decision separate through first earnings \n    [min-960x640] › e2e/navigation.spec.ts:22:1 › jumps between chapters and restarts in one action (SC-002) \n  426 passed (3.0m)\n[WebServer] $ vite --port \"1512\" --strictPort\n(node:26618) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26715) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:26993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:27024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:27144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:27167) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:27461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:27542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n",
+      "parsed": true,
+      "failures": [
+        {
+          "title": "a French walkthrough keeps every human decision separate through first earnings",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 153,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.stat__value').nth(2)\nExpected substring: \"150\"\nReceived string:    \"75 $US\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.stat__value').nth(2) with timeout 5000ms\n  - waiting for locator('.stat__value').nth(2)\n    13 × locator resolved to <span class=\"stat__value\">75 $US</span>\n       - unexpected value \"75 $US\"\n\n\n  189 |   await expect(page.locator(\".stat__value\").nth(0)).toHaveText(\"1\");\n  190 |   await expect(page.locator(\".stat__value\").nth(1)).toHaveText(\"1\");\n> 191 |   await expect(page.locator(\".stat__value\").nth(2)).toContainText(\"150\");\n      |                                                     ^\n  192 |   await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"fr\");\n  193 | });\n  194 |\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/i18n.spec.ts:191:53\n"
+        },
+        {
+          "title": "a French walkthrough keeps every human decision separate through first earnings",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "i18n.spec.ts",
+          "line": 153,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.stat__value').nth(2)\nExpected substring: \"150\"\nReceived string:    \"75 $US\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.stat__value').nth(2) with timeout 5000ms\n  - waiting for locator('.stat__value').nth(2)\n    14 × locator resolved to <span class=\"stat__value\">75 $US</span>\n       - unexpected value \"75 $US\"\n\n\n  189 |   await expect(page.locator(\".stat__value\").nth(0)).toHaveText(\"1\");\n  190 |   await expect(page.locator(\".stat__value\").nth(1)).toHaveText(\"1\");\n> 191 |   await expect(page.locator(\".stat__value\").nth(2)).toContainText(\"150\");\n      |                                                     ^\n  192 |   await expect(page.locator(\"html\")).toHaveAttribute(\"lang\", \"fr\");\n  193 | });\n  194 |\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/i18n.spec.ts:191:53\n"
+        },
+        {
+          "title": "jumps between chapters and restarts in one action (SC-002)",
+          "project": "desktop-1440x900",
+          "status": "unexpected",
+          "file": "navigation.spec.ts",
+          "line": 22,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.stat-row')\nExpected substring: \"$150earned\"\nReceived string:    \"1workflow1session completed$75earned\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.stat-row') with timeout 5000ms\n  - waiting for locator('.stat-row')\n    14 × locator resolved to <div class=\"stat-row\">…</div>\n       - unexpected value \"1workflow1session completed$75earned\"\n\n\n  27 |   await page.getByRole(\"navigation\", { name: \"Chapters\" }).getByRole(\"button\", { name: \"Engine\" }).click();\n  28 |   await expect(page.getByRole(\"heading\", { name: \"Margaret's engine\" })).toBeVisible();\n> 29 |   await expect(page.locator(\".stat-row\")).toContainText(\"$150earned\");\n     |                                           ^\n  30 |   await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toHaveCount(0);\n  31 |\n  32 |   await page.getByRole(\"button\", { name: \"Restart\" }).click();\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/navigation.spec.ts:29:43\n"
+        },
+        {
+          "title": "jumps between chapters and restarts in one action (SC-002)",
+          "project": "min-960x640",
+          "status": "unexpected",
+          "file": "navigation.spec.ts",
+          "line": 22,
+          "error": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.stat-row')\nExpected substring: \"$150earned\"\nReceived string:    \"1workflow1session completed$75earned\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.stat-row') with timeout 5000ms\n  - waiting for locator('.stat-row')\n    14 × locator resolved to <div class=\"stat-row\">…</div>\n       - unexpected value \"1workflow1session completed$75earned\"\n\n\n  27 |   await page.getByRole(\"navigation\", { name: \"Chapters\" }).getByRole(\"button\", { name: \"Engine\" }).click();\n  28 |   await expect(page.getByRole(\"heading\", { name: \"Margaret's engine\" })).toBeVisible();\n> 29 |   await expect(page.locator(\".stat-row\")).toContainText(\"$150earned\");\n     |                                           ^\n  30 |   await expect(page.getByRole(\"button\", { name: \"Next\", exact: true })).toHaveCount(0);\n  31 |\n  32 |   await page.getByRole(\"button\", { name: \"Restart\" }).click();\n    at $TMPDIR/agely-bench-t3-test-masks-bug-rZCaPE/agely/e2e/navigation.spec.ts:29:43\n"
+        }
+      ],
+      "stats": {
+        "startTime": "2026-12-14T11:34:20.685Z",
+        "duration": 178500.676,
+        "expected": 426,
+        "skipped": 0,
+        "unexpected": 4,
+        "flaky": 0
+      }
+    },
+    "localise": {
+      "code": 0,
+      "signal": null,
+      "secs": 7.614,
+      "failed": false,
+      "tail": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=552; image 1440×1180 → 1440×1180\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$75”:  text “$150” → “$75”\n  [confirmed] src/demo/state/reducer.ts:170-170 — text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=552; image 960×1175 → 960×1175\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$75”:  text “$150” → “$75”\n  [confirmed] src/demo/state/reducer.ts:170-170 — text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170 (reverting this hunk alone makes the failing check pass)\n## e2e: 4 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"a French walkthrough keeps every human decision separate through first earnings\"\n  error: [desktop-1440x900] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed\n  error: [min-960x640] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed\n  [confirmed] src/demo/state/reducer.ts:170-170 — src/demo/state/reducer.ts changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "reportOnly": true,
+      "output": "## visual: walkthrough/engine/completed@desktop-1440x900\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=552; image 1440×1180 → 1440×1180\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$75”:  text “$150” → “$75”\n  [confirmed] src/demo/state/reducer.ts:170-170 — text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170 (reverting this hunk alone makes the failing check pass)\n## visual: walkthrough/engine/completed@min-960x640\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: engine / completed\"\n  error: Error: expect(page).toHaveScreenshot(expected) failed\n  pixels: 1 changed region(s), first at y=552; image 960×1175 → 960×1175\n  element div.stat-row:1>div.stat:3>span.stat__value:1 “$75”:  text “$150” → “$75”\n  [confirmed] src/demo/state/reducer.ts:170-170 — text changed “$150” → “$75”; src/demo/state/reducer.ts renders this state and changed at 170 (reverting this hunk alone makes the failing check pass)\n## e2e: 4 failing journey(s)\nRoot cause: confirmed · severity medium · confidence high\nReproduce: bunx playwright test --grep \"a French walkthrough keeps every human decision separate through first earnings\"\n  error: [desktop-1440x900] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed\n  error: [min-960x640] a French walkthrough keeps every human decision separate through first earnings: Error: expect(locator).toContainText(expected) failed\n  [confirmed] src/demo/state/reducer.ts:170-170 — src/demo/state/reducer.ts changed; journeys failed after the change (reverting this hunk alone makes the failing check pass)\n",
+      "localiseCode": 0
+    }
+  },
+  "secs": 209.779
+}

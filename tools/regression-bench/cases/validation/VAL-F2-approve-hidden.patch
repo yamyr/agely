@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/WorkflowScreen.tsx b/src/demo/screens/WorkflowScreen.tsx
+index 291ae04..3ec813e 100644
+--- a/src/demo/screens/WorkflowScreen.tsx
++++ b/src/demo/screens/WorkflowScreen.tsx
+@@ -33,7 +33,7 @@ export function WorkflowScreen({ state, dispatch }: ScreenProps) {
+         <Section title={t("Checks she runs")} items={workflow.checks} />
+         <Section title={t("Mistakes she watches for")} items={workflow.watchOuts} />
+       </div>
+-      {!approved && (
++      {approved && (
+         <div className="actions">
+           <button type="button" className="primary" onClick={() => dispatch({ type: "approveWorkflow" })}>{t("Approve for my engine")}</button>
+         </div>

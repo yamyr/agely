@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/ProfileScreen.tsx b/src/demo/screens/ProfileScreen.tsx
+index e38c7ac..9e53b55 100644
+--- a/src/demo/screens/ProfileScreen.tsx
++++ b/src/demo/screens/ProfileScreen.tsx
+@@ -24,7 +24,7 @@ function TypedEdit({ competency, dispatch }: { readonly competency: Competency }
+         <input id={inputId} type="text" value={label} onChange={(e) => setLabel(e.target.value)} />
+       </div>
+       <button type="button" className="secondary" onClick={() => dispatch({ type: "editCompetency", id: competency.id, label })}>{t("Save name")}</button>
+-      <button type="button" className="danger" onClick={() => dispatch({ type: "removeCompetency", id: competency.id })}>{t("Remove")}</button>
++      <button type="button" className="danger" onClick={() => dispatch({ type: "editCompetency", id: competency.id, label })}>{t("Remove")}</button>
+     </div>
+   );
+ }

@@ -1,0 +1,13 @@
+diff --git a/src/demo/domain/price.test.ts b/src/demo/domain/price.test.ts
+index cfa43d5..20e494c 100644
+--- a/src/demo/domain/price.test.ts
++++ b/src/demo/domain/price.test.ts
+@@ -58,7 +58,7 @@ describe("overlap", () => {
+     expect(overlap(valid, invalid)).toBeNull();
+   });
+ 
+-  it("treats touching ranges as overlapping at one price", () => {
++  it.only("treats touching ranges as overlapping at one price", () => {
+     expect(overlap({ min: 50, max: 60 }, { min: 60, max: 70 })).toEqual({ min: 60, max: 60 });
+   });
+ });

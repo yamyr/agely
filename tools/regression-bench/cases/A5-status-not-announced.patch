@@ -1,0 +1,13 @@
+diff --git a/src/demo/screens/SessionScreen.tsx b/src/demo/screens/SessionScreen.tsx
+index b59ebbd..d2a10be 100644
+--- a/src/demo/screens/SessionScreen.tsx
++++ b/src/demo/screens/SessionScreen.tsx
+@@ -41,7 +41,7 @@ export function SessionScreen({ state, dispatch }: ScreenProps) {
+ 
+       <div className="card" style={{ marginTop: "var(--space-4)" }}>
+         <p className="muted">{t("Payment (demo — no money moves)")}</p>
+-        <p role="status">
++        <p>
+           <strong>{held ? t("Released to Margaret") : t("Payment held until the session takes place")}</strong>
+         </p>
+       </div>

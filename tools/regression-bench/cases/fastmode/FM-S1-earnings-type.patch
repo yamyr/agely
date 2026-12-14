@@ -1,0 +1,13 @@
+diff --git a/src/product/screens/ExpertEarningsScreen.tsx b/src/product/screens/ExpertEarningsScreen.tsx
+index f04a097..7fbc6c5 100644
+--- a/src/product/screens/ExpertEarningsScreen.tsx
++++ b/src/product/screens/ExpertEarningsScreen.tsx
+@@ -23,7 +23,7 @@ export function ExpertEarningsScreen({ ctx }: ScreenProps) {
+         <p className="lead">{t("Nothing has been released to you yet.")}</p>
+       ) : (
+         <>
+-          <p className="big-price">{t("You are owed {0}.", formatCents(earnings.owedCents, locale))}</p>
++          <p className="big-price">{t("You are owed {0}.", formatCents(String(earnings.owedCents), locale))}</p>
+           <div className="table-scroll" tabIndex={0} role="region" aria-label={t("Sessions you have been paid for")}>
+             <table className="earnings">
+               <thead>

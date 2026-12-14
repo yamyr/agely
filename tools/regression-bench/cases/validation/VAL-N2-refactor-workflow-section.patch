@@ -1,0 +1,19 @@
+diff --git a/src/demo/screens/WorkflowScreen.tsx b/src/demo/screens/WorkflowScreen.tsx
+index 291ae04..940ede5 100644
+--- a/src/demo/screens/WorkflowScreen.tsx
++++ b/src/demo/screens/WorkflowScreen.tsx
+@@ -1,12 +1,12 @@
+ import { useI18n } from "../../i18n";
+ import { type ScreenProps, ScriptedDraftNote } from "./shared";
+ 
+-function Section({ title, items }: { readonly title: string; readonly items: readonly string[] }) {
++function Section({ title, items: entries }: { readonly title: string; readonly items: readonly string[] }) {
+   return (
+     <>
+       <h3>{title}</h3>
+       <ul className="plain-list">
+-        {items.map((item) => (
++        {entries.map((item) => (
+           <li key={item}>{item}</li>
+         ))}
+       </ul>

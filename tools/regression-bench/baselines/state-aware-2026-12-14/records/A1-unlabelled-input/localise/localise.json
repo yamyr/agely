@@ -1,0 +1,72 @@
+[
+  {
+    "check": "visual",
+    "id": "desktop-1440x900|visual walkthrough: proposal / out-of-range-after-send",
+    "title": "visual walkthrough: proposal / out-of-range-after-send",
+    "project": "desktop-1440x900",
+    "state": null,
+    "errors": [
+      "Test timeout of 30000ms exceeded.",
+      "Error: locator.fill: Test timeout of 30000ms exceeded."
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project desktop-1440x900 --grep \"visual walkthrough: proposal / out-of-range-after-send\""
+  },
+  {
+    "check": "visual",
+    "id": "min-960x640|visual walkthrough: proposal / out-of-range-after-send",
+    "title": "visual walkthrough: proposal / out-of-range-after-send",
+    "project": "min-960x640",
+    "state": null,
+    "errors": [
+      "Test timeout of 30000ms exceeded.",
+      "Error: locator.fill: Test timeout of 30000ms exceeded."
+    ],
+    "elements": [],
+    "requirements": [],
+    "runtime": [],
+    "suspects": [],
+    "rootCause": "unknown",
+    "severity": "low",
+    "confidence": "none",
+    "reproduce": "bunx playwright test --config playwright.visual.config.ts --project min-960x640 --grep \"visual walkthrough: proposal / out-of-range-after-send\""
+  },
+  {
+    "check": "e2e",
+    "id": "22 failing journey(s)",
+    "errors": [
+      "[desktop-1440x900] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “Dev proposes a session to Margaret”",
+      "[min-960x640] every step passes axe's WCAG 2.1 AA checks: Error: accessibility violations on “Dev proposes a session to Margaret”",
+      "[desktop-1440x900] de screen 6 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[min-960x640] de screen 6 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality",
+      "[desktop-1440x900] fi screen 6 keeps accessible names, readable text and fits the window: Error: expect(received).toEqual(expected) // deep equality"
+    ],
+    "suspects": [
+      {
+        "classification": "confirmed",
+        "file": "src/demo/screens/ProposalScreen.tsx",
+        "lines": [
+          60,
+          60
+        ],
+        "line": 60,
+        "evidence": [
+          "src/demo/screens/ProposalScreen.tsx changed; journeys failed after the change"
+        ],
+        "experiment": "reverting this hunk alone makes the failing check pass",
+        "change": "-          <label htmlFor=\"proposal-price\">{t(\"Price per 15 minutes ($), between {0}\", formatRange(match.overlap, locale))}</label>\n+          <label>{t(\"Price per 15 minutes ($), between {0}\", formatRange(match.overlap, locale))}</label>",
+        "remediation": "restore: <label htmlFor=\"proposal-price\">{t(\"Price per 15 minutes ($), between {0}\", formatRange(match.overlap, locale))}</label>"
+      }
+    ],
+    "rootCause": "confirmed",
+    "severity": "medium",
+    "confidence": "high",
+    "reproduce": "bunx playwright test --grep \"every step passes axe's WCAG 2.1 AA checks\""
+  }
+]

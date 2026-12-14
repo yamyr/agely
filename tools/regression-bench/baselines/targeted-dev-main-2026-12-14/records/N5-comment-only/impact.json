@@ -1,0 +1,124 @@
+{
+  "base": "HEAD",
+  "states": 19,
+  "selected": {
+    "welcome": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/chrome/DemoChrome.tsx"
+    ],
+    "interview--completed": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/InterviewScreen.tsx"
+    ],
+    "profile--draft": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/ProfileScreen.tsx"
+    ],
+    "pricing": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/PriceScreen.tsx"
+    ],
+    "brief-chat--completed": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/InterviewScreen.tsx"
+    ],
+    "brief--invalid-budget-revisited": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/BriefScreen.tsx"
+    ],
+    "expert-matching": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/MatchScreen.tsx"
+    ],
+    "match--other-expert-after-booking": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/MatchScreen.tsx"
+    ],
+    "proposal--default": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--out-of-range-sent": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--declined": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "proposal--accepted-readonly": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/ProposalScreen.tsx"
+    ],
+    "accept--pending": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/AcceptScreen.tsx"
+    ],
+    "session--booked": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/chrome/DemoChrome.tsx"
+    ],
+    "session--released": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/state/reducer.ts"
+    ],
+    "debrief--completed": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/InterviewScreen.tsx"
+    ],
+    "workflow--proposed": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/WorkflowScreen.tsx"
+    ],
+    "engine--completed": [
+      "src/demo/state/reducer.ts is in the import closure of src/demo/screens/EngineScreen.tsx"
+    ]
+  },
+  "titles": {
+    "welcome": "visual walkthrough: welcome",
+    "interview--completed": "visual walkthrough: interview / completed",
+    "profile--draft": "visual walkthrough: profile / draft",
+    "pricing": "visual walkthrough: pricing",
+    "brief-chat--completed": "visual walkthrough: briefChat / completed",
+    "brief--invalid-budget-revisited": "visual walkthrough: brief / invalid-budget-revisited",
+    "expert-matching": "visual walkthrough: expert-matching",
+    "match--other-expert": "visual walkthrough: match / other-expert",
+    "match--other-expert-after-booking": "visual walkthrough: match / other-expert-after-booking",
+    "proposal--default": "visual walkthrough: proposal / default",
+    "proposal--out-of-range-sent": "visual walkthrough: proposal / out-of-range-after-send",
+    "proposal--declined": "visual walkthrough: proposal / declined",
+    "proposal--accepted-readonly": "visual walkthrough: proposal / accepted-readonly",
+    "accept--pending": "visual walkthrough: accept / pending",
+    "session--booked": "visual walkthrough: session / booked-payment-held",
+    "session--released": "visual walkthrough: session / held-payment-released",
+    "debrief--completed": "visual walkthrough: debrief / completed",
+    "workflow--proposed": "visual walkthrough: workflow / proposed",
+    "engine--completed": "visual walkthrough: engine / completed"
+  },
+  "uncertain": false,
+  "files": [
+    {
+      "file": "src/demo/state/reducer.ts",
+      "lines": [
+        165
+      ],
+      "rule": "import-graph",
+      "reasons": [],
+      "states": [
+        "welcome",
+        "interview--completed",
+        "profile--draft",
+        "pricing",
+        "brief-chat--completed",
+        "brief--invalid-budget-revisited",
+        "expert-matching",
+        "match--other-expert",
+        "match--other-expert-after-booking",
+        "proposal--default",
+        "proposal--out-of-range-sent",
+        "proposal--declined",
+        "proposal--accepted-readonly",
+        "accept--pending",
+        "session--booked",
+        "session--released",
+        "debrief--completed",
+        "workflow--proposed",
+        "engine--completed"
+      ]
+    }
+  ],
+  "unitTests": [
+    "src/demo/live/useLiveRunner.test.tsx",
+    "src/demo/screens/ProfileScreen.test.tsx",
+    "src/demo/state/reducer.test.ts",
+    "src/i18n/seeds.test.ts"
+  ],
+  "gate": [],
+  "suspects": []
+}
