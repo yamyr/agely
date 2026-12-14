@@ -1,4 +1,6 @@
 [
+  "The Mac app loads translations as needed and handles text editing more reliably.",
+  "If a booking reply is lost, Agely checks for a saved session before asking you to try again.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.",
   "Objective matching and buyer choice among up to three shortlisted experts in the marketplace prototype.",
   "Demo, marketplace, and desktop downloads are easier to find.",

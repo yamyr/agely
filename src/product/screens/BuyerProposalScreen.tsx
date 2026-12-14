@@ -1,9 +1,9 @@
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { formatUsd } from "../../demo/domain/money";
-import { formatRange, overlap, validateRange } from "../../demo/domain/price";
+import { formatRange, overlap } from "../../demo/domain/price";
 import { useI18n } from "../../i18n";
-import { parseDollars } from "../../i18n/digits";
-import { formatCents, sessionTotalCents } from "../model/money";
+import { readDollarInput } from "../../i18n/digits";
+import { formatCents, trySessionTotalCents } from "../model/money";
 import { formatWhen, lengthText, localMinuteToInstant, suggestedTimes } from "../model/times";
 import type { Brief } from "../model/types";
 import { href } from "../routes";
@@ -29,8 +29,8 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
   const [pending, setPending] = useState(false);
   const [withdrawFailed, setWithdrawFailed] = useState(false);
   const [error, setError] = useState<
-    | { readonly code: "price-outside-range" | "invalid-price"; readonly price: number }
-    | { readonly code: Exclude<SendError, "price-outside-range"> | "missing-time" | "skipped-time" | "send-failed" }
+    | { readonly code: "price-outside-range"; readonly price: number }
+    | { readonly code: Exclude<SendError, "price-outside-range"> | "invalid-price" | "amount-too-large" | "missing-time" | "skipped-time" | "send-failed" }
     | null
   >(null);
   const times = useMemo(() => suggestedTimes(ctx.now()), [ctx]);
@@ -109,7 +109,7 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
   const expertName = last !== null && (last.proposal.state === "waiting" || last.proposal.state === "accepted")
     ? (last.expertName ?? chosen.expert.name)
     : chosen.expert.name;
-  const price = parseDollars(priceText);
+  const { amount: price, tooLarge } = readDollarInput(priceText);
   // The range in force now: the expert's own range may be wider than the budget.
   const shared = (chosen.expert.priceRange !== null ? overlap(chosen.expert.priceRange, brief.budget) : null) ?? chosen.overlap;
 
@@ -117,13 +117,17 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     return (
       <div>
         <h2 ref={heading} tabIndex={-1}>{t("Waiting for {0} to answer", expertName)}</h2>
-        <p className="lead">
-          {t("You proposed {0} at {1} per 15 minutes, {2} in total, on {3}.",
-            lengthText(last.proposal.units, locale),
-            formatUsd(last.proposal.pricePerUnit, locale),
-            formatCents(last.totalCents, locale),
-            formatWhen(last.proposal.startsAt, locale))}
-        </p>
+        {last.totalCents === null || last.startMs === null ? (
+          <p className="notice notice--error" role="alert">{t("This proposal could not be accepted.")}</p>
+        ) : (
+          <p className="lead">
+            {t("You proposed {0} at {1} per 15 minutes, {2} in total, on {3}.",
+              lengthText(last.proposal.units, locale),
+              formatUsd(last.proposal.pricePerUnit, locale),
+              formatCents(last.totalCents, locale),
+              formatWhen(last.startMs, locale))}
+          </p>
+        )}
         <p className="notice notice--info">{t("Nothing is booked or charged until {0} accepts. They will see your proposal the next time they open Agely; nothing is sent to them.", expertName)}</p>
         {withdrawFailed && <p className="notice notice--error" role="alert">{t("Your proposal could not be withdrawn. Please try again.")}</p>}
         <div className="actions">
@@ -149,10 +153,13 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
     );
   }
 
+  const totalCents = trySessionTotalCents(units, price);
+  const priceError = error?.code === "invalid-price" || error?.code === "amount-too-large" || error?.code === "price-outside-range";
+
   async function onSend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || brief === null) return;
-    if (!validateRange({ min: price, max: price }).ok) return setError({ code: "invalid-price", price });
+    if (totalCents === null) return setError({ code: tooLarge || price > 0 ? "amount-too-large" : "invalid-price" });
     if (timeChoice === null) return setError({ code: "missing-time" });
     const startsAt = timeChoice.kind === "custom" ? localMinuteToInstant(timeChoice.value) : timeChoice.value;
     if (startsAt === null) return setError({ code: "skipped-time" });
@@ -183,10 +190,8 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
 
   function sendErrorMessage(failure: NonNullable<typeof error>): string {
     switch (failure.code) {
-      case "invalid-price": {
-        const check = validateRange({ min: failure.price, max: failure.price }, locale);
-        return check.ok ? "" : check.message;
-      }
+      case "invalid-price": return t("Please enter a whole-dollar price of at least $1.");
+      case "amount-too-large": return t("That amount is too large. Enter a smaller amount.");
       case "price-outside-range":
         return t("{0} is outside the range you and {1} share ({2}). Choose a price in that range.", formatUsd(failure.price, locale), expertName, formatRange(shared, locale));
       case "missing-time": return t("Choose when you'd like to meet.");
@@ -201,7 +206,6 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
 
   const declined = last?.proposal.state === "declined";
   const gone = last?.proposal.state === "unavailable";
-  const validTotal = Number.isInteger(price) && price >= 1;
 
   return (
     <form onSubmit={(e) => void onSend(e)}>
@@ -226,7 +230,10 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
       <div className="field-row">
         <div className="field">
           <label htmlFor="proposal-units">{t("Session length")}</label>
-          <select id="proposal-units" value={units} onChange={(e) => setUnits(Number(e.target.value))}>
+          <select id="proposal-units" value={units} onChange={(e) => {
+            setUnits(Number(e.target.value));
+            if (priceError) setError(null);
+          }}>
             {LENGTHS.map((n) => (
               <option key={n} value={n}>
                 {lengthText(n, locale)}
@@ -236,12 +243,24 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
         </div>
         <div className="field">
           <label htmlFor="proposal-price">{t("Price per 15 minutes")}</label>
-          <input id="proposal-price" type="text" inputMode="numeric" value={priceText} onChange={(e) => setPriceText(e.target.value)} required />
+          <input
+            id="proposal-price"
+            type="text"
+            inputMode="numeric"
+            value={priceText}
+            aria-invalid={priceError || undefined}
+            aria-describedby={priceError ? "proposal-error" : undefined}
+            onChange={(e) => {
+              setPriceText(e.target.value);
+              if (priceError) setError(null);
+            }}
+            required
+          />
         </div>
       </div>
-      {validTotal && (
+      {totalCents !== null && (
         <p className="lead">
-          {t("{0} at {1} per 15 minutes comes to {2}.", lengthText(units, locale), formatUsd(price, locale), formatCents(sessionTotalCents(units, price), locale))}
+          {t("{0} at {1} per 15 minutes comes to {2}.", lengthText(units, locale), formatUsd(price, locale), formatCents(totalCents, locale))}
         </p>
       )}
       <fieldset className="choices">
@@ -277,7 +296,7 @@ export function BuyerProposalScreen({ ctx, account, refresh }: ScreenProps) {
       <p className="notice notice--info">{t("Nothing is booked or charged until {0} accepts.", expertName)}</p>
       <StandIn ctx={ctx} service="payments" />
       {error !== null && (
-        <p className="notice notice--error" role="alert">
+        <p id="proposal-error" className="notice notice--error" role="alert">
           {sendErrorMessage(error)}
         </p>
       )}

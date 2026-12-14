@@ -120,9 +120,10 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
       units: Number(data.get("units")),
       budget: { min: parseDollars(String(data.get("min") ?? "")), max: parseDollars(String(data.get("max") ?? "")) },
     };
-    const changed = edit.problem.trim() !== brief.problem || edit.units !== brief.units || edit.budget.min !== brief.budget.min || edit.budget.max !== brief.budget.max;
+    if (!validateRange(edit.budget).ok) return setError({ kind: "range", range: edit.budget });
+    const changed = edit.problem.trim() !== brief.problem || edit.units !== brief.units
+      || edit.budget.min !== brief.budget?.min || edit.budget.max !== brief.budget?.max;
     if (changed || brief.state === "draft") {
-      if (!validateRange(edit.budget).ok) return setError({ kind: "range", range: edit.budget });
       const updated = await updateBrief(ctx, brief.id, edit);
       if (!updated.ok) return setError({ kind: updated.error === "invalid-brief" ? "invalid-brief" : "save" });
       setBrief(updated.value);
@@ -135,7 +136,8 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
     go("buyer-match");
   }
 
-  const confirmed = brief.state === "confirmed";
+  const savedBudget = validateRange(brief.budget, locale);
+  const confirmed = brief.state === "confirmed" && savedBudget.ok;
   const skill = skillByTag(brief.skillTag);
 
   function reviewErrorMessage(failure: ReviewError): string {
@@ -151,6 +153,7 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
     }
   }
 
+  const message = error !== null ? reviewErrorMessage(error) : savedBudget.ok ? null : savedBudget.message;
   return (
     <form onSubmit={(e) => void onConfirm(e)}>
       <h2 ref={reviewHeading} tabIndex={-1}>{t("Your brief")}</h2>
@@ -176,17 +179,17 @@ export function BuyerBriefScreen({ ctx, route, go }: ScreenProps) {
         </div>
         <div className="field">
           <label htmlFor="brief-min">{t("Lowest budget per 15 minutes")}</label>
-          <input id="brief-min" name="min" type="text" inputMode="numeric" defaultValue={brief.budget.min} required />
+          <input id="brief-min" name="min" type="text" inputMode="numeric" defaultValue={brief.budget?.min ?? ""} required />
         </div>
         <div className="field">
           <label htmlFor="brief-max">{t("Highest budget per 15 minutes")}</label>
-          <input id="brief-max" name="max" type="text" inputMode="numeric" defaultValue={brief.budget.max} required />
+          <input id="brief-max" name="max" type="text" inputMode="numeric" defaultValue={brief.budget?.max ?? ""} required />
         </div>
       </div>
       <p className="notice notice--info">{t("Agely doesn't give legal, medical or financial advice. A brief that asks for it can't be sent.")}</p>
-      {error !== null && (
+      {message !== null && (
         <p className="notice notice--error" role="alert">
-          {reviewErrorMessage(error)}
+          {message}
         </p>
       )}
       <div className="actions">

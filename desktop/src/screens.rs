@@ -7,9 +7,10 @@ use gpui::{AnyElement, Context, SharedString};
 use crate::agent::{Speaker as AgentSpeaker, StatusState};
 use crate::app::{Agely, UiAction};
 use crate::i18n::parse_dollars;
+use crate::live::Phase;
 use crate::model::{
-    Action, CompetencySource, MatchResult, NotMatchedReason, Proposal, SessionStatus, Speaker,
-    WorkflowStatus, validate_proposal,
+    Action, CompetencySource, Expert, MatchResult, NotMatchedReason, Notice, OTHER_EXPERT_NOTICE,
+    Proposal, SessionStatus, Speaker, WorkflowStatus, validate_proposal,
 };
 use crate::widgets::{card, column, copy, heading, muted, notice, row};
 
@@ -32,13 +33,14 @@ impl Agely {
                 }
                 MatchResult::None { .. } => self.t("No match yet"),
             },
-            7 => self.t(
-                if matches!(self.state.current_match(), MatchResult::Match { .. }) {
-                    "Dev proposes a session to Margaret"
-                } else {
-                    "Nobody to propose to yet"
-                },
-            ),
+            7 if self.state.session.is_some() => self.t("Dev proposes a session to Margaret"),
+            7 => self.t(match self.state.current_match() {
+                MatchResult::None { .. } => "Nobody to propose to yet",
+                MatchResult::Match { expert, .. } if !self.state.is_story_expert(&expert) => {
+                    OTHER_EXPERT_NOTICE
+                }
+                MatchResult::Match { .. } => "Dev proposes a session to Margaret",
+            }),
             8 => self.t("Dev would like a session with Margaret"),
             9 => self.t(if self.state.session.is_some() {
                 "Session confirmed"
@@ -60,8 +62,8 @@ impl Agely {
             4 => self.conversation(1, cx),
             5 => self.brief(cx),
             6 => self.match_screen(),
-            7 => self.proposal(cx),
-            8 => self.accept(cx),
+            7 if self.state.session.is_none() => self.proposal(cx),
+            7 | 8 => self.received_proposal(cx),
             9 => self.session(cx),
             10 => self.conversation(2, cx),
             11 => self.workflow(cx),
@@ -287,18 +289,13 @@ impl Agely {
         agent_name: String,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let conversation = self.live[index].clone();
-        let person = if index == 1 { "Dev" } else { "Margaret" };
-        let pending = conversation.pending.is_some();
-        let can_reply = !pending
-            && !conversation.ended
-            && conversation.error.is_none()
-            && !conversation.lines.is_empty();
+        let conversation = &self.live[index];
+        let person = Self::live_person(index);
         let mut children = vec![muted(
             "live-conversation-label",
             self.t("Live agent (Codex)"),
         )];
-        for (position, turn) in conversation.lines.iter().enumerate() {
+        for (position, turn) in conversation.lines().iter().enumerate() {
             let speaker = if turn.speaker == AgentSpeaker::Agent {
                 agent_name.clone()
             } else {
@@ -312,11 +309,8 @@ impl Agely {
                 ],
             ));
         }
-        if conversation.lines.is_empty()
-            && !pending
-            && conversation.error.is_none()
-            && !conversation.ended
-        {
+        let can_finish = conversation.can_finish();
+        if matches!(conversation.phase(), Phase::Start) {
             children.push(self.button(
                 "start-live-conversation",
                 self.t("Start the conversation"),
@@ -326,26 +320,28 @@ impl Agely {
                 cx,
             ));
         }
-        if pending {
+        if matches!(conversation.phase(), Phase::Pending(_)) {
             children.push(notice(
                 "live-thinking",
                 self.t("The agent is thinking…"),
                 false,
             ));
         }
-        if let Some(error) = &conversation.error {
+        if let Phase::Failed(error) = conversation.phase() {
             children.push(notice(
                 "live-error",
                 self.t("The agent could not reply. Try again, or use the scripted conversation."),
                 true,
             ));
             children.push(copy("live-error-detail", error.clone()));
+        }
+        if matches!(conversation.phase(), Phase::Failed(_) | Phase::Interrupted) {
             children.push(row(vec![
                 self.button(
                     "retry-live-conversation",
                     self.t("Try again"),
                     UiAction::StartLive(index),
-                    !conversation.ended,
+                    true,
                     false,
                     cx,
                 ),
@@ -359,14 +355,14 @@ impl Agely {
                 ),
             ]));
         }
-        if can_reply {
-            if !conversation.options.is_empty() {
+        let finished = matches!(conversation.phase(), Phase::Finished);
+        if let Phase::Reply(options) = conversation.phase() {
+            if !options.is_empty() {
                 children.push(copy(
                     "reply-options-label",
                     self.message("{0} can say", &[person.into()]),
                 ));
-                let options = conversation
-                    .options
+                let options = options
                     .iter()
                     .enumerate()
                     .map(|(position, option)| {
@@ -402,7 +398,7 @@ impl Agely {
                 cx,
             ));
         }
-        if conversation.can_finish() {
+        if can_finish {
             children.push(self.button(
                 "finish-live-conversation",
                 self.t("Finish conversation"),
@@ -412,7 +408,7 @@ impl Agely {
                 cx,
             ));
         }
-        if conversation.ended {
+        if finished {
             children.push(notice(
                 "live-conversation-finished",
                 self.t("Conversation finished."),
@@ -423,7 +419,7 @@ impl Agely {
     }
 
     fn scripted_draft(&self, index: usize) -> Option<AnyElement> {
-        (!self.live[index].scripted && !self.live[index].lines.is_empty()).then(|| {
+        (!matches!(self.live[index].phase(), Phase::Scripted) && !self.live[index].lines().is_empty()).then(|| {
             notice("scripted-draft-disclosure", self.t("This is the scripted draft. Drafting it from the live conversation comes later."), false)
         })
     }
@@ -756,6 +752,20 @@ impl Agely {
         column(children)
     }
 
+    pub(crate) fn match_booking_guidance(&self, expert: &Expert) -> Option<String> {
+        if self.state.is_story_expert(expert) {
+            return None;
+        }
+        Some(if self.state.session.is_some() {
+            self.t("Your booking with Margaret is unchanged.")
+        } else {
+            self.message(
+                "Go back to edit the brief, or choose “{0}” to restart with the sample data.",
+                &[self.t("Book & pay")],
+            )
+        })
+    }
+
     fn match_screen(&self) -> AnyElement {
         let mut children = Vec::new();
         let others = match self.state.current_match() {
@@ -766,6 +776,9 @@ impl Agely {
                 others,
                 ..
             } => {
+                if let Some(guidance) = self.match_booking_guidance(&expert) {
+                    children.push(notice("match-booking-guidance", guidance, false));
+                }
                 let mut details = vec![
                     heading("matched-expert-name", expert.name, 3),
                     copy("matched-expert-headline", expert.headline),
@@ -833,12 +846,18 @@ impl Agely {
     }
 
     fn proposal(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let MatchResult::Match { overlap, .. } = self.state.current_match() else {
+        let MatchResult::Match {
+            expert, overlap, ..
+        } = self.state.current_match()
+        else {
             return copy(
                 "proposal-needs-match",
                 self.t("Go back to the match step to see why."),
             );
         };
+        if let Some(guidance) = self.match_booking_guidance(&expert) {
+            return notice("proposal-needs-story-match", guidance, false);
+        }
         let current_price = self
             .fields
             .get("proposal-price")
@@ -933,56 +952,79 @@ impl Agely {
         column(children)
     }
 
-    fn accept(&self, cx: &Context<Self>) -> AnyElement {
-        let proposal = &self.state.proposal;
-        let total = proposal
-            .units
-            .checked_mul(proposal.price_per_unit)
-            .map(|amount| self.i18n.money(amount))
-            .unwrap_or_else(|| self.t("—"));
-        let mut children = vec![card(
-            "received-proposal",
-            vec![
-                copy(
-                    "received-proposal-amounts",
-                    self.message(
-                        "Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.",
-                        &[
-                            self.i18n.number(proposal.units * 15),
-                            self.i18n.money(proposal.price_per_unit),
-                            total,
-                        ],
-                    ),
-                ),
-                muted(
-                    "received-proposal-problem",
-                    self.message("“{0}”", from_ref(&self.state.brief.problem)),
-                ),
-            ],
-        )];
-        if self.state.session.is_none() {
-            children.push(notice(
-                "acceptance-disclosure",
-                self.t("Nothing is booked or charged until Margaret accepts."),
-                false,
-            ));
-            children.push(row(vec![
-                self.decision("accept-proposal", "Accept", Action::AcceptProposal, cx),
-                self.button(
-                    "decline-proposal",
-                    self.t("Decline"),
-                    UiAction::Domain(Action::DeclineProposal),
-                    true,
-                    false,
-                    cx,
-                ),
-            ]));
+    pub(crate) fn received_proposal_text(&self) -> Result<(String, String), Notice> {
+        let (units, price, total, problem) = if let Some(session) = &self.state.session {
+            (
+                session.units,
+                session.price_per_unit,
+                session.total,
+                &session.problem,
+            )
         } else {
+            let proposal = &self.state.proposal;
+            (
+                proposal.units,
+                proposal.price_per_unit,
+                self.state.checked_proposal_total()?,
+                &self.state.brief.problem,
+            )
+        };
+        Ok((
+            self.message(
+                "Dev Patel asks for {0} minutes at {1} per 15 minutes: {2} in total.",
+                &[
+                    self.i18n.number(units * 15),
+                    self.i18n.money(price),
+                    self.i18n.money(total),
+                ],
+            ),
+            self.message("“{0}”", from_ref(problem)),
+        ))
+    }
+
+    fn received_proposal(&self, cx: &Context<Self>) -> AnyElement {
+        let terms = self.received_proposal_text();
+        let valid = terms.is_ok();
+        let mut children = vec![match terms {
+            Ok((amounts, problem)) => card(
+                "received-proposal",
+                vec![
+                    copy("received-proposal-amounts", amounts),
+                    muted("received-proposal-problem", problem),
+                ],
+            ),
+            Err(error) => notice("received-proposal-error", self.notice_text(&error), true),
+        }];
+        if self.state.session.is_some() {
             children.push(notice(
                 "proposal-accepted",
                 self.t("Margaret accepted."),
                 false,
             ));
+        } else if self.state.proposal.sent {
+            children.push(notice(
+                "acceptance-disclosure",
+                self.t("Nothing is booked or charged until Margaret accepts."),
+                false,
+            ));
+            let mut decisions = Vec::new();
+            if valid {
+                decisions.push(self.decision(
+                    "accept-proposal",
+                    "Accept",
+                    Action::AcceptProposal,
+                    cx,
+                ));
+            }
+            decisions.push(self.button(
+                "decline-proposal",
+                self.t("Decline"),
+                UiAction::Domain(Action::DeclineProposal),
+                true,
+                false,
+                cx,
+            ));
+            children.push(row(decisions));
         }
         column(children)
     }

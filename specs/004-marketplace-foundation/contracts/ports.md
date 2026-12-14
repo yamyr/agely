@@ -41,8 +41,12 @@ interface StorePort {
   put<K extends Kind>(kind: K, entity: Entity<K>): Promise<void>;
   remove(kind: Kind, id: string): Promise<void>;
   /** Run several reads and writes so that either all of the writes happen or none do. */
-  transaction<T>(work: (tx: StorePort) => Promise<T>): Promise<T>;
+  transaction<T>(work: (tx: StoreTransaction) => Promise<T>): Promise<T>;
   readonly status: ServiceStatus;
+}
+
+interface StoreTransaction extends StorePort {
+  decideProposal(offer: Proposal, state: Exclude<Proposal["state"], "waiting">): Promise<void>;
 }
 ```
 
@@ -50,12 +54,25 @@ interface StorePort {
 
 Behaviour:
 
-- `put` then `get` returns an equal value; `put` with an existing id replaces it.
+- `put` then `get` returns an equal value. An existing id normally replaces the previous
+  value. Once a proposal has a decision, an ordinary `put` or `remove` fails the entire
+  batch with `not-waiting`. This also applies when an older client repeats the same
+  decision with a new session. Waiting proposals can still be removed during account deletion.
 - `list` with `where` returns only entities whose listed fields are equal.
 - Returned values are copies: changing one does not change what is stored.
-- A `transaction` whose work rejects leaves the store as it was.
+- A transaction reads its own changes. Other readers see only committed data.
+- Each successful nested transaction contributes its changes to its parent. If it fails,
+  the parent can catch the error and continue without the failed changes.
+- Only the outer transaction commits. It applies all changes in order. Read-only and
+  rejected callbacks write nothing, so they cannot undo an independent save.
+- `decideProposal` changes only the state of the exact offer the person answered. If the
+  stored proposal is missing, has changed terms or is no longer waiting at commit, the
+  whole batch fails with `not-waiting`. Nested work keeps this condition until commit.
+- The browser stand-in checks the current clock and calendar before saving an acceptance.
+  It applies a successful batch to the latest stored document in one
+  write. Separate tabs can still race if they write the same document at the same instant.
 - Data written through one adapter instance is read by a new instance over the same storage.
-- The store does not check permissions. That is the use cases' job (see `use-cases.md`).
+- The use cases check permissions. The connected Worker also enforces participant roles.
 
 ## AgentPort
 
@@ -88,6 +105,7 @@ Behaviour:
 ```ts
 interface PaymentsPort {
   hold(key: string, amountCents: number): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "declined" | "unavailable" | "amount-mismatch" | "invalid-amount" }>;
+  readReceipt(key: string): Promise<PaymentRecord | null>;
   release(key: string): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "not-held" }>;
   lift(key: string): Promise<{ ok: true; payment: PaymentRecord } | { ok: false; error: "not-held" }>;
   readonly status: ServiceStatus;
@@ -104,6 +122,8 @@ Behaviour:
 - A `PaymentRecord` is `{ key, amountCents, state, standIn }`. The fee and the amount owed are
   not the provider's business; they are computed in `src/product/model/money.ts` and stored on
   the `Payment` entity.
+- `readReceipt` returns a copy of the existing ledger record. Missing, invalid or inaccessible
+  receipts return `null`. A lookup never creates a hold or asks a provider to settle one.
 - `release` and `lift` succeed only from `held`, and each is safe to repeat.
 - A released payment cannot be lifted, and the reverse.
 - Amounts must be positive integers.
@@ -113,14 +133,16 @@ Behaviour:
 
 ```ts
 interface MeetingsPort {
-  createLink(sessionId: string, startsAt: string, endsAt: string): Promise<MeetingLink>;
+  createLink(roomKey: string, startsAt: string, endsAt: string): Promise<MeetingLink>;
   readonly status: ServiceStatus;
 }
 ```
 
 Behaviour:
 
-- The same session id always returns the same link.
+- Preparing a room again with the same key returns the same link. The key is stable across
+  retries of one proposal. Each attempt to save a new session gets an independent storage ID.
+- Links require HTTPS, a named provider and a stand-in flag that matches the active service.
 - A stand-in link has `standIn: true` and a URL under a reserved example domain.
 
 ## ServiceStatus

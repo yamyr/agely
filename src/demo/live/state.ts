@@ -31,10 +31,19 @@ export function failTurn(c: LiveConversation, requestId: number, message: string
   return { ...c, pending: null, error: message };
 }
 
-/** FR-010: null when the reply can't be sent (empty, waiting, or already ended). */
+/** A canceled reply stays in the transcript until the presenter retries or finishes. */
+export function isInterrupted(c: LiveConversation): boolean {
+  return c.mode === "live" && !c.ended && c.pending === null && c.error === null && c.lines.at(-1)?.speaker === "person";
+}
+
+export function canReply(c: LiveConversation): boolean {
+  return c.mode === "live" && !c.ended && c.pending === null && c.error === null && c.lines.at(-1)?.speaker === "agent";
+}
+
+/** FR-010: only accept a non-empty reply to an available agent turn. */
 export function reply(c: LiveConversation, text: string, requestId: number): LiveConversation | null {
   const trimmed = text.trim();
-  if (trimmed === "" || c.pending !== null || c.ended) return null;
+  if (trimmed === "" || !canReply(c)) return null;
   return {
     ...c,
     lines: [...c.lines, { speaker: "person", text: trimmed }],
@@ -46,11 +55,11 @@ export function reply(c: LiveConversation, text: string, requestId: number): Liv
 
 /** FR-012: the presenter may finish after at least one reply, when nothing is pending. */
 export function canFinish(c: LiveConversation): boolean {
-  return !c.ended && c.pending === null && c.lines.some((l) => l.speaker === "person");
+  return c.mode === "live" && !c.ended && c.pending === null && c.lines.some((l) => l.speaker === "person");
 }
 
 export function finish(c: LiveConversation): LiveConversation {
-  return canFinish(c) ? { ...c, ended: true, options: [] } : c;
+  return canFinish(c) ? { ...c, ended: true, options: [], error: null } : c;
 }
 
 export function useScripted(c: LiveConversation): LiveConversation {

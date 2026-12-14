@@ -3,7 +3,7 @@ import type { DemoServices, MeetingService, PaymentHold, PaymentService } from "
 /** Offline, deterministic, always labelled as a demo. Moves no money. */
 export const scriptedPayments: PaymentService = {
   hold(amount: number): PaymentHold {
-    if (!Number.isInteger(amount) || amount < 1) {
+    if (!Number.isSafeInteger(amount) || amount < 1) {
       throw new Error(`cannot hold ${amount}: amount must be a whole number of dollars ≥ 1`);
     }
     return { status: "held", amount, demo: true };

@@ -4,7 +4,7 @@ import { Transcript } from "../chrome/Conversation";
 import type { ConversationId, ConversationTurn } from "../domain/types";
 import type { DemoAction } from "../state/reducer";
 import { BRIEFS } from "./briefs";
-import { canFinish } from "./state";
+import { canFinish, canReply, isInterrupted } from "./state";
 import type { LiveConversation as LiveConversationState } from "./types";
 
 interface Props {
@@ -26,7 +26,7 @@ export function LiveConversation({ id, conversation, agentName, dispatch }: Prop
     text: l.text,
   }));
   const thinking = conversation.pending !== null;
-  const canReply = !thinking && !conversation.ended && conversation.error === null && conversation.lines.length > 0;
+  const replyAllowed = canReply(conversation);
 
   const send = (text: string) => {
     if (text.trim() === "") return;
@@ -49,10 +49,12 @@ export function LiveConversation({ id, conversation, agentName, dispatch }: Prop
         <p className="thinking" role="status">{t("The agent is thinking…")}</p>
       )}
 
-      {conversation.error !== null && (
-        <div className="notice notice--error" role="alert">
-          <p style={{ margin: 0 }}>{t("The agent could not reply. Try again, or use the scripted conversation.")}</p>
-          <p>{conversation.error}</p>
+      {(conversation.error !== null || isInterrupted(conversation)) && (
+        <div className={conversation.error !== null ? "notice notice--error" : undefined} role={conversation.error !== null ? "alert" : undefined}>
+          {conversation.error !== null && <>
+            <p style={{ margin: 0 }}>{t("The agent could not reply. Try again, or use the scripted conversation.")}</p>
+            <p>{conversation.error}</p>
+          </>}
           <div className="actions" style={{ marginTop: "var(--space-3)" }}>
             <button type="button" className="secondary" onClick={() => dispatch({ type: "liveRequest", conversation: id })}>{t("Try again")}</button>
             <button type="button" className="quiet" onClick={() => dispatch({ type: "liveUseScripted", conversation: id })}>{t("Use the scripted conversation")}</button>
@@ -60,7 +62,7 @@ export function LiveConversation({ id, conversation, agentName, dispatch }: Prop
         </div>
       )}
 
-      {canReply && conversation.options.length > 0 && (
+      {replyAllowed && conversation.options.length > 0 && (
         <div className="replies" role="group" aria-label={t("{0} can say", person)}>
           {conversation.options.map((option) => (
             <button key={option} type="button" onClick={() => send(option)}>{t("“{0}”", option)}</button>
@@ -76,11 +78,11 @@ export function LiveConversation({ id, conversation, agentName, dispatch }: Prop
               id={`live-reply-${id}`}
               type="text"
               value={draft}
-              disabled={!canReply}
+              disabled={!replyAllowed}
               onChange={(e) => setDraft(e.target.value)}
             />
           </div>
-          <button type="submit" className="secondary" disabled={!canReply || draft.trim() === ""}>{t("Send")}</button>
+          <button type="submit" className="secondary" disabled={!replyAllowed || draft.trim() === ""}>{t("Send")}</button>
         </form>
       )}
 

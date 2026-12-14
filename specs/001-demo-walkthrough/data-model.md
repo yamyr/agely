@@ -75,9 +75,9 @@ effect is identical to the typed alternative (contract invariant 9).
 
 ## Proposal
 
-`{ units: number; pricePerUnit: number; total: number }`, with `total = units × pricePerUnit`.
-A price outside the match overlap is flagged before sending (FR-019); it is sendable only within
-the overlap.
+The draft stores `units`, `pricePerUnit` and `sent`. The total is the price per unit times
+one to four 15-minute units. Sending and accepting both check that the current match allows
+the price (FR-019). A change to an input clears the pending send until Dev sends again.
 
 ## Session
 
@@ -85,11 +85,12 @@ the overlap.
 |-------|------|-------|
 | id | string | |
 | startsAt | Date | today + 2 days, 10:00 local |
+| problem | string | Dev’s confirmed problem at acceptance, preserved on later edits |
 | units | number | from the proposal |
 | pricePerUnit | number | |
 | total | number | |
 | call | `{ url: string; provider: "Google Meet"; isDemo: true }` | |
-| status | `"proposed" → "accepted" \| "declined"`; `"accepted" → "held"` | |
+| status | `"accepted"` → `"held"` | Declining creates no session. |
 | payment | PaymentHold | |
 
 `PaymentHold`: `{ status: "none" | "held" | "released"; amount: number; demo: true }`.

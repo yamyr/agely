@@ -3,7 +3,7 @@ import { seedExpert, seedBrief, seedWorkflow, seedTurns, seedReply } from "../..
 import { detectRestrictedAdvice, restrictedAdviceMessage } from "../domain/advice";
 import { matchBrief } from "../domain/match";
 import { validateRange } from "../domain/price";
-import { proposalTotal, validateProposal } from "../domain/proposal";
+import { type ProposalCheck, SESSION_UNITS, validateProposal } from "../domain/proposal";
 import type {
   Brief,
   Conversation,
@@ -11,7 +11,6 @@ import type {
   ConversationTurn,
   Engine,
   Expert,
-  MatchResult,
   Notice,
   PriceRange,
   ProposalDraft,
@@ -22,7 +21,8 @@ import { DEBRIEF_TURNS, PROPOSED_WORKFLOW } from "../script/debrief";
 import { BRIEF_TURNS, DEV_BRIEF } from "../script/dev";
 import { OTHER_EXPERTS } from "../script/experts";
 import { INTERVIEW_TURNS, MARGARET_DRAFT, PRICE_REPLIES, PRICE_SUGGESTION, PROFILE_REPLIES } from "../script/margaret";
-import { emptyLive, failTurn, finish, receiveTurn, reply, requestTurn, useScripted } from "../live/state";
+import { BRIEFS } from "../live/briefs";
+import { canFinish, emptyLive, failTurn, finish, isInterrupted, receiveTurn, reply, requestTurn, useScripted } from "../live/state";
 import type { AgentTurn, LiveConversation } from "../live/types";
 import type { DemoServices, MeetingLink, PaymentHold } from "../services/types";
 import { sessionStart } from "./dates";
@@ -32,6 +32,7 @@ import { type Chapter, type StepId, STEPS, firstStepOf, stepIndexOf } from "./st
 export interface Session {
   readonly id: string;
   readonly startsAt: Date;
+  readonly problem: string;
   readonly units: number;
   readonly pricePerUnit: number;
   readonly total: number;
@@ -102,7 +103,6 @@ export type DemoAction =
   | { readonly type: "liveUseScripted"; readonly conversation: ConversationId };
 
 const MIN_PUBLISHED_SKILLS = 3;
-const MAX_UNITS = 4;
 
 function conversation(id: ConversationId, turns: readonly ConversationTurn[]): Conversation {
   return { id, turns, shown: 0 };
@@ -153,9 +153,13 @@ export function wasLive(state: DemoState, id: ConversationId): boolean {
 
 // ── Derived values ──────────────────────────────────────────────────────────
 
-export function currentMatch(state: DemoState): MatchResult {
+export const OTHER_EXPERT_NOTICE = "Only Margaret takes bookings in this demo.";
+
+/** Keep the actual ranking. Only Margaret has a scripted booking and earnings path. */
+export function currentMatch(state: DemoState) {
   const t = createTranslator(state.locale);
-  return matchBrief(state.brief, [state.margaret, ...OTHER_EXPERTS.map((expert) => seedExpert(expert, t))], state.locale);
+  const result = matchBrief(state.brief, [state.margaret, ...OTHER_EXPERTS.map((expert) => seedExpert(expert, t))], state.locale);
+  return result.kind === "match" ? { ...result, isStoryExpert: result.expert.id === state.margaret.id } : result;
 }
 
 export function deriveEngine(state: DemoState): Engine {
@@ -190,9 +194,8 @@ export function canAdvance(state: DemoState): boolean {
     case "brief":
       return state.brief.confirmed;
     case "match":
-      return currentMatch(state).kind === "match";
     case "proposal":
-      return state.proposal.sent;
+      return bookingBlock(state, id) === null;
     case "accept":
       return state.session !== null;
     case "session":
@@ -222,10 +225,34 @@ const BLOCKED_REASONS: Readonly<Record<StepId, string>> = {
   engine: "This is the end of the walkthrough.",
 };
 
+function bookingBlock(state: DemoState, step: "match" | "proposal"): string | null {
+  if (step === "proposal" && state.proposal.sent) {
+    if (state.session !== null) return null;
+    const check = checkCurrentProposal(state);
+    return check.ok ? null : check.message;
+  }
+  const t = createTranslator(state.locale);
+  const match = currentMatch(state);
+  if (match.kind !== "match") return t(BLOCKED_REASONS.match);
+  if (!match.isStoryExpert && state.session === null) return t(OTHER_EXPERT_NOTICE);
+  return step === "proposal" ? t(BLOCKED_REASONS.proposal) : null;
+}
+
 export function blockedReason(state: DemoState): string | null {
-  if (canAdvance(state)) return null;
   const step = STEPS[state.step];
-  return step === undefined ? null : createTranslator(state.locale)(BLOCKED_REASONS[step.id]);
+  if (step === undefined) return null;
+  if (step.id === "match" || step.id === "proposal") return bookingBlock(state, step.id);
+  if (canAdvance(state)) return null;
+  const t = createTranslator(state.locale);
+  const id = step.conversation;
+  if (id !== undefined && isLiveActive(state, id)) {
+    const conversation = state.live.conversations[id];
+    if (conversation.error !== null || isInterrupted(conversation)) return t("Try again");
+    if (conversation.pending !== null || conversation.lines.length === 0) return t("The agent is thinking…");
+    if (canFinish(conversation)) return t("Finish conversation");
+    return t("Waiting for {0} to answer", BRIEFS[id].replyAs);
+  }
+  return t(BLOCKED_REASONS[step.id]);
 }
 
 export function stepInfo(state: DemoState) {
@@ -267,6 +294,16 @@ function withLive(state: DemoState, id: ConversationId, c: LiveConversation, nex
   return { ...state, live: { ...state.live, nextRequestId, conversations: { ...state.live.conversations, [id]: c } } };
 }
 
+/** FR-016: navigation discards work, while keeping completed turns available on return. */
+function discardPending(state: DemoState): DemoState {
+  let next = state;
+  for (const id of ["interview", "brief", "debrief"] as const) {
+    const c = next.live.conversations[id];
+    if (c.pending !== null) next = withLive(next, id, { ...c, pending: null });
+  }
+  return next;
+}
+
 function error(state: DemoState, text: string): DemoState {
   return { ...state, notice: { kind: "error", text } };
 }
@@ -277,11 +314,28 @@ function profileDraftMessage(locale: Locale): string {
   return t("Your profile is back to draft. Publish it again when you're happy with it.");
 }
 
+/** Reopening an earlier decision invalidates a pending send. Booked terms stay fixed. */
+function pendingDraft(state: DemoState): ProposalDraft {
+  return state.session === null ? { ...state.proposal, sent: false } : state.proposal;
+}
+
+export function checkCurrentProposal(state: DemoState): ProposalCheck {
+  const t = createTranslator(state.locale);
+  if (!state.margaret.published) return { ok: false, message: t(BLOCKED_REASONS.profile) };
+  if (!state.priceConfirmed) return { ok: false, message: t(BLOCKED_REASONS.price) };
+  if (!state.brief.confirmed) return { ok: false, message: t(BLOCKED_REASONS.brief) };
+  const match = currentMatch(state);
+  if (match.kind !== "match") return { ok: false, message: t("There is no match to send a proposal to.") };
+  if (!match.isStoryExpert) return { ok: false, message: t(OTHER_EXPERT_NOTICE) };
+  return validateProposal(state.proposal, match.overlap, state.locale);
+}
+
 function withCompetencies(state: DemoState, competencies: Expert["competencies"]): DemoState {
   const wasPublished = state.margaret.published;
   return {
     ...state,
     margaret: { ...state.margaret, competencies, published: false },
+    proposal: pendingDraft(state),
     notice: wasPublished
       ? { kind: "info", text: profileDraftMessage(state.locale) }
       : null,
@@ -298,7 +352,7 @@ export function createReducer(services: DemoServices) {
 
       case "back":
         if (state.step === 0) return state;
-        return { ...state, step: state.step - 1, notice: null };
+        return { ...discardPending(state), step: state.step - 1, notice: null };
 
       case "restart":
         return { ...initialState(state.now, state.locale), live: freshLive(state.live.enabled, state.live.nextRequestId) };
@@ -375,10 +429,12 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           step: stepIndexOf("interview"),
+          live: { ...state.live, conversations: { ...state.live.conversations, interview: emptyLive("live") } },
           conversations: { ...state.conversations, interview: fresh.conversations.interview },
           margaret: fresh.margaret,
           exchanges: fresh.exchanges,
           priceDraft: fresh.priceDraft,
+          proposal: pendingDraft(state),
           priceConfirmed: false,
           notice: null,
         };
@@ -396,6 +452,7 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           priceDraft: check.range,
+          proposal: pendingDraft(state),
           priceConfirmed: false,
           margaret: { ...state.margaret, priceRange: null },
           notice: null,
@@ -411,12 +468,17 @@ export function createReducer(services: DemoServices) {
         };
 
       case "editBrief":
-        return { ...state, brief: { ...state.brief, ...action.patch, confirmed: false }, notice: null };
+        return {
+          ...state,
+          brief: { ...state.brief, ...action.patch, confirmed: false },
+          proposal: pendingDraft(state),
+          notice: null,
+        };
 
       case "confirmBrief": {
         const { brief } = state;
         if (brief.problem.trim() === "") return error(state, t("Describe the problem in a sentence first."));
-        if (!Number.isInteger(brief.units) || brief.units < 1 || brief.units > MAX_UNITS) {
+        if (!SESSION_UNITS.includes(brief.units)) {
           return error(state, t("Choose a length between 15 and 60 minutes."));
         }
         const budget = validateRange(brief.budget, state.locale);
@@ -426,36 +488,36 @@ export function createReducer(services: DemoServices) {
         return {
           ...state,
           brief: { ...brief, confirmed: true },
-          proposal: { ...state.proposal, units: brief.units, sent: false },
+          proposal: state.session === null ? { ...state.proposal, units: brief.units, sent: false } : state.proposal,
           notice: null,
         };
       }
 
       case "setProposalUnits":
-        if (!Number.isInteger(action.units) || action.units < 1 || action.units > MAX_UNITS) return state;
+        if (state.session !== null || !SESSION_UNITS.includes(action.units)) return state;
         return { ...state, proposal: { ...state.proposal, units: action.units, sent: false }, notice: null };
 
       case "setProposalPrice":
+        if (state.session !== null) return state;
         return { ...state, proposal: { ...state.proposal, pricePerUnit: action.pricePerUnit, sent: false }, notice: null };
 
-      case "sendProposal": {
-        const match = currentMatch(state);
-        if (match.kind !== "match") return error(state, t("There is no match to send a proposal to."));
-        const check = validateProposal(state.proposal.pricePerUnit, match.overlap, state.locale);
-        if (!check.ok) return error(state, check.message);
-        return { ...state, proposal: { ...state.proposal, sent: true }, notice: null };
-      }
-
+      case "sendProposal":
       case "acceptProposal": {
-        if (!state.proposal.sent || state.session !== null) return state;
+        if (state.session !== null || (action.type === "acceptProposal" && !state.proposal.sent)) return state;
+        const check = checkCurrentProposal(state);
+        if (!check.ok) return error({ ...state, proposal: pendingDraft(state) }, check.message);
+        if (action.type === "sendProposal") {
+          return { ...state, proposal: { ...state.proposal, sent: true }, notice: null };
+        }
         const { units, pricePerUnit } = state.proposal;
-        const total = proposalTotal(units, pricePerUnit);
+        const { total } = check;
         const id = "s1";
         return {
           ...state,
           session: {
             id,
             startsAt: sessionStart(state.now),
+            problem: state.brief.problem,
             units,
             pricePerUnit,
             total,
@@ -490,6 +552,7 @@ export function createReducer(services: DemoServices) {
       case "setLiveEnabled": {
         if (state.live.enabled === action.enabled) return state;
         let next: DemoState = { ...state, live: { ...state.live, enabled: action.enabled } };
+        if (!action.enabled) next = discardPending(next);
         if (action.enabled) {
           // A conversation the presenter already started from the script stays scripted.
           for (const id of ["interview", "brief", "debrief"] as const) {
@@ -501,8 +564,10 @@ export function createReducer(services: DemoServices) {
       }
 
       case "liveRequest": {
+        if (!isLiveActive(state, action.conversation)) return state;
         const c = state.live.conversations[action.conversation];
-        if (c.pending !== null || c.ended || c.mode !== "live") return state;
+        if (c.pending !== null || c.ended) return state;
+        if (c.lines.length > 0 && c.error === null && !isInterrupted(c)) return state;
         const id = state.live.nextRequestId;
         return withLive(state, action.conversation, requestTurn(c, id), id + 1);
       }
@@ -520,6 +585,7 @@ export function createReducer(services: DemoServices) {
       }
 
       case "liveReply": {
+        if (!isLiveActive(state, action.conversation)) return state;
         const id = state.live.nextRequestId;
         const next = reply(state.live.conversations[action.conversation], action.text, id);
         return next === null ? state : withLive(state, action.conversation, next, id + 1);

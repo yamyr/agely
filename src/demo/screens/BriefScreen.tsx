@@ -1,4 +1,4 @@
-import { parseDollars } from "../../i18n/digits";
+import { dollarInputValue, parseDollars } from "../../i18n/digits";
 import { useI18n } from "../../i18n";
 import { useState } from "react";
 import { formatRange } from "../domain/price";
@@ -10,8 +10,8 @@ export function BriefScreen({ state, dispatch }: ScreenProps) {
   const { t, locale } = useI18n();
 
   const { brief } = state;
-  const [min, setMin] = useState(String(brief.budget.min));
-  const [max, setMax] = useState(String(brief.budget.max));
+  const [min, setMin] = useState(dollarInputValue(brief.budget.min));
+  const [max, setMax] = useState(dollarInputValue(brief.budget.max));
 
   const setBudget = (nextMin: string, nextMax: string) => {
     setMin(nextMin);

@@ -157,13 +157,18 @@ export function HomeScreen({ ctx, account, refresh }: ScreenProps) {
         <>
           <h3>{t("Your sessions")}</h3>
           <ul className="plain-list">
-            {sessions.map((view) => (
-              <li key={view.session.id}>
-                <a href={href("session", { id: view.session.id })}>
-                  {t("Session with {0} on {1}", (view.session.buyerId === account.id ? view.expertName : view.buyerName) ?? t("Deleted account"), formatWhen(view.session.startsAt, locale))}
-                </a>
-              </li>
-            ))}
+            {sessions.map(({ session, interval, expertName, buyerName }) => {
+              const other = (session.buyerId === account.id ? expertName : buyerName) ?? t("Deleted account");
+              return (
+                <li key={session.id}>
+                  <a href={href("session", { id: session.id })}>
+                    {interval === null
+                      ? <>{t("With {0}", other)} · {t("Session time unavailable")}</>
+                      : t("Session with {0} on {1}", other, formatWhen(interval.startMs, locale))}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </>
       )}

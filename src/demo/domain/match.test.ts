@@ -2,14 +2,60 @@ import { describe, expect, it } from "vitest";
 import { DEV_BRIEF } from "../script/dev";
 import { OTHER_EXPERTS } from "../script/experts";
 import { MARGARET_DRAFT } from "../script/margaret";
-import { matchBrief } from "./match";
+import { matchBrief, priceFitScore } from "./match";
+import { overlap } from "./price";
+import priceCases from "./price-fit.cases.json";
 import type { Brief, Expert } from "./types";
 
 const margaret: Expert = { ...MARGARET_DRAFT, published: true, priceRange: { min: 60, max: 90 } };
 const brief: Brief = { ...DEV_BRIEF, confirmed: true };
 const byName = (name: string) => (entry: { expert: Expert }) => entry.expert.name.startsWith(name);
 
+describe("priceFitScore", () => {
+  it.each(priceCases)("scores $expert against $budget as $score", ({ expert, budget, score }) => {
+    const shared = overlap(expert, budget);
+    if (!shared) throw new Error("expected overlapping prices");
+    expect(priceFitScore(expert, budget, shared)).toBe(score);
+  });
+
+  it("rejects a corrupted large interval before converting to integer arithmetic", () => {
+    const expert = { min: 1.5, max: Number.MAX_SAFE_INTEGER };
+    expect(priceFitScore(expert, brief.budget, brief.budget)).toBe(0);
+  });
+});
+
 describe("matchBrief", () => {
+  it("resolves the same half-point tie as the Mac walkthrough", () => {
+    const revised = { ...brief, problem: "Contract manufacturing", budget: { min: 95, max: 150 } };
+    const priced = { ...margaret, priceRange: { min: 74, max: 144 } };
+    for (const experts of [[priced, ...OTHER_EXPERTS], [...OTHER_EXPERTS, priced]]) {
+      const result = matchBrief(revised, experts);
+      expect(result).toMatchObject({
+        kind: "match",
+        expert: { id: "lin" },
+        candidates: [
+          { expert: { id: "lin" }, score: { total: 90760, priceFit: 736 } },
+          { expert: { id: "margaret" }, score: { total: 90760, priceFit: 736 } },
+        ],
+      });
+    }
+  });
+
+  it("excludes a restored range with an invalid endpoint even if the overlap looks valid", () => {
+    const invalid = { ...margaret, priceRange: { min: 0, max: 90 } };
+    expect(matchBrief(brief, [invalid])).toMatchObject({ kind: "none", reason: "price" });
+    const corruptedBudget = { ...brief, budget: { min: 50, max: Number.MAX_SAFE_INTEGER + 1 } };
+    expect(matchBrief(corruptedBudget, [margaret])).toMatchObject({ kind: "none", reason: "price" });
+  });
+
+  it("explains an invalid stored budget without formatting it as money", () => {
+    const budget = { min: 50, max: Number.NaN };
+    const result = matchBrief({ ...brief, budget }, [margaret]);
+    expect(result).toMatchObject({
+      kind: "none", reason: "price", explanation: "Please use whole dollar amounts, like 60 or 90.",
+    });
+  });
+
   it("matches Margaret on competency and price overlap, and explains why", () => {
     const result = matchBrief(brief, [margaret, ...OTHER_EXPERTS]);
     expect(result.kind).toBe("match");

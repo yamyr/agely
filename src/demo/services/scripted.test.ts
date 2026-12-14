@@ -6,7 +6,7 @@ describe("scripted payments", () => {
     expect(scriptedPayments.hold(150)).toEqual({ status: "held", amount: 150, demo: true });
   });
 
-  it.each([0, -1, 1.5, Number.NaN])("refuses to hold %s", (amount) => {
+  it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])("refuses to hold %s", (amount) => {
     expect(() => scriptedPayments.hold(amount)).toThrow();
   });
 

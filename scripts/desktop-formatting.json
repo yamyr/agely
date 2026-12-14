@@ -114,6 +114,28 @@
     "hour_two_digits": false,
     "day_periods": [
       "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
       "PM"
     ],
     "list_pair": "{0} and {1}",
@@ -224,10 +246,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} et {1}",
     "list_three": "{0}, {1} et {2}"
   },
@@ -336,10 +355,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} y {1}",
     "list_three": "{0}, {1} y {2}"
   },
@@ -448,10 +464,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} und {1}",
     "list_three": "{0}, {1} und {2}"
   },
@@ -560,10 +573,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} e {1}",
     "list_three": "{0}, {1} e {2}"
   },
@@ -672,10 +682,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0}和{1}",
     "list_three": "{0}、{1}和{2}"
   },
@@ -794,6 +801,28 @@
     "hour_two_digits": false,
     "day_periods": [
       "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오전",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
+      "오후",
       "오후"
     ],
     "list_pair": "{0} 및 {1}",
@@ -904,10 +933,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0}、{1}",
     "list_three": "{0}、{1}、{2}"
   },
@@ -1016,10 +1042,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} og {1}",
     "list_three": "{0}, {1} og {2}"
   },
@@ -1128,10 +1151,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} і {1}",
     "list_three": "{0}, {1} і {2}"
   },
@@ -1240,10 +1260,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} i {1}",
     "list_three": "{0}, {1} i {2}"
   },
@@ -1352,10 +1369,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} și {1}",
     "list_three": "{0}, {1} și {2}"
   },
@@ -1464,10 +1478,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} og {1}",
     "list_three": "{0}, {1} og {2}"
   },
@@ -1576,10 +1587,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} ja {1}",
     "list_three": "{0}, {1} ja {2}"
   },
@@ -1688,10 +1696,7 @@
     ],
     "hour_cycle": "h23",
     "hour_two_digits": false,
-    "day_periods": [
-      "",
-      ""
-    ],
+    "day_periods": [],
     "list_pair": "{0} dan {1}",
     "list_three": "{0}, {1}, dan {2}"
   },
@@ -1810,6 +1815,28 @@
     "hour_two_digits": false,
     "day_periods": [
       "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
       "PM"
     ],
     "list_pair": "{0} at {1}",
@@ -1930,6 +1957,28 @@
     "hour_two_digits": false,
     "day_periods": [
       "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "AM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
+      "PM",
       "PM"
     ],
     "list_pair": "{0} மற்றும் {1}",
@@ -2050,7 +2099,29 @@
     "hour_two_digits": false,
     "day_periods": [
       "रात",
-      "दोप॰"
+      "रात",
+      "रात",
+      "रात",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "सुबह",
+      "दोप॰",
+      "दोप॰",
+      "दोप॰",
+      "दोप॰",
+      "शाम",
+      "शाम",
+      "शाम",
+      "शाम",
+      "रात",
+      "रात",
+      "रात",
+      "रात"
     ],
     "list_pair": "{0} और {1}",
     "list_three": "{0}, {1} और {2}"

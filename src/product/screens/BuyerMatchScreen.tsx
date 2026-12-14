@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { formatNumber, type Locale, type Translator } from "../../../site/i18n/core.js";
-import { formatRange } from "../../demo/domain/price";
+import { formatRange, priceRangeIssue } from "../../demo/domain/price";
 import type { MatchedCandidate, NotMatched } from "../../demo/domain/types";
 import { useI18n } from "../../i18n";
 import type { Brief } from "../model/types";
@@ -52,7 +52,7 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
       if (!ctx.ports.store.status.connected) {
         setMatchableCount(await countMatchableExperts(ctx));
       }
-      if (found === null || found.state !== "confirmed") return;
+      if (found === null || found.state !== "confirmed" || priceRangeIssue(found.budget) !== null) return;
       const [stored, proposals] = await Promise.all([myMatch(ctx, found.id), myProposals(ctx)]);
       if (proposals.ok) {
         const active = proposals.value.find((p) => p.proposal.briefId === found.id && (p.proposal.state === "waiting" || p.proposal.state === "accepted"));
@@ -102,9 +102,23 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
       </div>
     );
   }
+  if (priceRangeIssue(brief.budget) !== null) {
+    return (
+      <div>
+        <h2 tabIndex={-1}>{t("Your match")}</h2>
+        <p className="notice notice--error" role="alert">
+          {t("Enter two whole US dollar amounts for your budget, such as 50 to 100.")}
+        </p>
+        <div className="actions">
+          <a className="button-link" href={href("buyer-brief")}>
+            {t("Change my brief")}
+          </a>
+        </div>
+      </div>
+    );
+  }
   if (view === null) return <p className="lead">{t("Looking for a match…")}</p>;
 
-  const result = localizeStoredMatch(view.match.result, brief, locale);
   const selected = selectedCandidate(view.match);
   const links = (
     <div className="actions">
@@ -134,6 +148,7 @@ export function BuyerMatchScreen({ ctx, go }: ScreenProps) {
     );
   }
 
+  const result = localizeStoredMatch(view.match.result, brief, locale);
   const others = result.others.length > 0 && (
     <>
       <h3>{t("Why not the others")}</h3>

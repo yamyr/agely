@@ -5,7 +5,7 @@
  */
 import type { Locale } from "../../../site/i18n/core.js";
 import type { PriceRange } from "../../demo/domain/types";
-import type { EntityMap, Instant, Kind, MeetingLink } from "../model/types";
+import type { EntityMap, Instant, Kind, MeetingLink, Proposal } from "../model/types";
 
 export type ServiceName = "sign-in" | "storage" | "agent" | "payments" | "meetings" | "voice";
 
@@ -35,14 +35,24 @@ export interface AuthPort {
 
 // ---- Storage ----
 
+export type StoreOp =
+  | { readonly op: "put"; readonly kind: Kind; readonly entity: EntityMap[Kind]; readonly ifWaiting?: never }
+  | { readonly op: "put"; readonly kind: "proposal"; readonly entity: Proposal; readonly ifWaiting: true }
+  | { readonly op: "remove"; readonly kind: Kind; readonly id: string };
+
 export interface StorePort {
   get<K extends Kind>(kind: K, id: string): Promise<EntityMap[K] | null>;
   list<K extends Kind>(kind: K, where?: Partial<EntityMap[K]>): Promise<EntityMap[K][]>;
   put<K extends Kind>(kind: K, entity: EntityMap[K]): Promise<void>;
   remove(kind: Kind, id: string): Promise<void>;
-  /** Either every write made by `work` happens, or none does. */
-  transaction<T>(work: (tx: StorePort) => Promise<T>): Promise<T>;
+  /** Only completed work is committed. Nested work stays private until the outer callback succeeds. */
+  transaction<T>(work: (tx: StoreTransaction) => Promise<T>): Promise<T>;
   readonly status: ServiceStatus;
+}
+
+export interface StoreTransaction extends StorePort {
+  /** Commit only if this exact proposal is still waiting. A conflict aborts the whole batch. */
+  decideProposal(offer: Proposal, state: Exclude<Proposal["state"], "waiting">): Promise<void>;
 }
 
 // ---- Drafting agent ----
@@ -123,6 +133,8 @@ export type SettleResult = { readonly ok: true; readonly payment: PaymentRecord 
 export interface PaymentsPort {
   /** Idempotent by key: the same key and amount returns the existing hold (FR-016). */
   hold(key: string, amountCents: number): Promise<HoldResult>;
+  /** Read an existing payment record without changing its settlement state. */
+  readReceipt(key: string): Promise<PaymentRecord | null>;
   release(key: string): Promise<SettleResult>;
   lift(key: string): Promise<SettleResult>;
   readonly status: ServiceStatus;
@@ -131,7 +143,8 @@ export interface PaymentsPort {
 // ---- Meetings ----
 
 export interface MeetingsPort {
-  createLink(sessionId: string, startsAt: Instant, endsAt: Instant): Promise<MeetingLink>;
+  /** Repeated preparation for one booking must return the same room, even before the session is saved. */
+  createLink(roomKey: string, startsAt: Instant, endsAt: Instant): Promise<MeetingLink>;
   readonly status: ServiceStatus;
 }
 

@@ -73,6 +73,10 @@ bun run check:i18n
 ```
 
 Normal exports use reviewed locale formats, independent of the host's Intl or ICU version.
+For 12-hour clocks the Mac app looks up the label for each hour of the day. Check the
+10 AM walkthrough time as well as midnight and noon when reviewing these labels.
+Hindi, for example, distinguishes morning, afternoon, evening and night.
+
 To propose new format definitions, run `bun scripts/generate-desktop-formatting.ts` to inspect
 the candidate on stdout. Add `--write` only when you intend to replace the canonical input,
 then review its differences and regenerate the native assets.
@@ -90,8 +94,16 @@ respect the 16px text minimum, 56px primary controls and visible keyboard focus.
 - Changing language asks before restarting the story. Cancelling keeps the current edits.
 
 Story edits remain in memory. Only the chosen language persists, in
-`~/Library/Application Support/com.agely.app/locale.json`. `AGELY_LOCALE=ja bun run desktop`
-overrides the startup language for testing. Remove the override to use the saved preference.
+`~/Library/Application Support/com.agely.app/locale.json`. To try Japanese without changing
+that file, run `AGELY_LOCALE=ja bun run desktop`. A blank or unsupported override leaves
+the saved choice in effect.
+
+Without a supported choice, Agely uses the first nonempty setting among `LC_ALL`,
+`LC_MESSAGES` and `LANG`. If that setting is unsupported or all three are empty,
+Agely starts in English. An explicit script takes priority over the region. For example,
+`zh_Hans_TW.UTF-8` selects Simplified Chinese. The app has no Traditional Chinese
+catalog, so it leaves `zh-TW`, `zh-HK`, `zh-MO` and `zh-Hant` unsupported.
+
 The native app does not import the former WebKit language storage, so people upgrading from
 Tauri may need to choose their language once.
 

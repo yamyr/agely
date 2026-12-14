@@ -244,6 +244,42 @@ describe("matching a brief against stored experts", () => {
     expect(await myMatch(world.ctx, id)).toEqual(result);
   });
 
+  it("omits confirmed experts with missing or fractional prices from both the shortlist and rejected experts", async () => {
+    const world = testWorld();
+    await threeExperts(world);
+    await seedExpert(world, "missing", "Missing", { tags: ["contract-manufacturing"], priceRange: undefined });
+    await seedExpert(world, "fractional", "Fractional", { tags: ["contract-manufacturing"], priceRange: { min: 60.5, max: 90 } });
+    await buyer(world);
+    const found = await runMatch(world.ctx, await confirmedBrief(world));
+    if (!found.ok || found.value.match.result.kind !== "match") throw new Error("expected a match");
+    const result = found.value.match.result;
+    expect(result.candidates?.map((c) => c.expert.id)).toEqual(["ruth"]);
+    expect(result.others.map((o) => o.expert.id).sort()).toEqual(["harold", "lin"]);
+  });
+
+  it.each(["match", "none"])("omits damaged price explanations from a stored %s without changing the snapshot", async (kind) => {
+    const world = testWorld();
+    if (kind === "match") await threeExperts(world);
+    else await seedExpert(world, "lin", "Lin Zhao", { tags: ["contract-manufacturing"], priceRange: { min: 120, max: 160 } });
+    await buyer(world);
+    const id = await confirmedBrief(world);
+    const found = await runMatch(world.ctx, id);
+    const brief = await myBrief(world.ctx, id);
+    if (!found.ok || !brief.ok) throw new Error("expected a stored match");
+    const result = found.value.match.result;
+    expect(result.kind).toBe(kind);
+    const rejected = result.others.find((o) => o.reason === "price");
+    if (!rejected) throw new Error("expected a price rejection");
+    const others = [
+      ...result.others,
+      { ...rejected, expert: { ...rejected.expert, id: "missing", priceRange: undefined } },
+      { ...rejected, expert: { ...rejected.expert, id: "fractional", priceRange: { min: 120.5, max: 160 } } },
+    ];
+    const snapshot: typeof result = JSON.parse(JSON.stringify({ ...result, others }));
+    expect(localizeStoredMatch(snapshot, brief.value, "fr").others).toEqual(result.others);
+    expect(snapshot.others).toHaveLength(others.length);
+  });
+
   it("renders old stored match explanations in the current language without rewriting the stored result", async () => {
     const world = testWorld();
     await threeExperts(world);

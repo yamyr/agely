@@ -6,7 +6,8 @@ import { draftBriefLive, draftProfileLive, suggestPriceLive } from "./agent";
 import type { WorkerEnv } from "./env";
 import { createMeetingRoom } from "./meetings";
 import { applyStoreOps, getEntity, isKind, listEntities, type StoreOp } from "./store";
-import { createSetupIntent, handleStripeWebhook, holdPayment, settlePayment } from "./stripe";
+import { holdForProposal, receiptForProposal, settleForProposal } from "./payments";
+import { createSetupIntent, handleStripeWebhook } from "./stripe";
 
 export interface WorkerHandlerOptions {
   /** Defaults to true in production; test harnesses for generic StorePort contract tests may disable. */
@@ -169,17 +170,20 @@ export function createWorkerHandler(env: WorkerEnv, options: WorkerHandlerOption
         }
       }
 
+      if (request.method === "POST" && path === "/api/payments/receipt") {
+        const body = await request.json().catch(() => null) as { key?: unknown } | null;
+        const payment = await receiptForProposal(env, session.accountId, body?.key);
+        return jsonResponse(request, env, { payment });
+      }
       if (request.method === "POST" && path === "/api/payments/hold") {
-        const { key, amountCents } = (await request.json()) as { key: string; amountCents: number };
-        return jsonResponse(request, env, await holdPayment(env, String(key), Number(amountCents), session.accountId));
+        const body = await request.json() as { key?: unknown; amountCents?: unknown } | null;
+        const result = await holdForProposal(env, session.accountId, body?.key, body?.amountCents);
+        return jsonResponse(request, env, result);
       }
-      if (request.method === "POST" && path === "/api/payments/release") {
-        const { key } = (await request.json()) as { key: string };
-        return jsonResponse(request, env, await settlePayment(env, String(key), "released"));
-      }
-      if (request.method === "POST" && path === "/api/payments/lift") {
-        const { key } = (await request.json()) as { key: string };
-        return jsonResponse(request, env, await settlePayment(env, String(key), "lifted"));
+      if (request.method === "POST" && (path === "/api/payments/release" || path === "/api/payments/lift")) {
+        const body = await request.json() as { key?: unknown } | null;
+        const target = path === "/api/payments/release" ? "released" : "lifted";
+        return jsonResponse(request, env, await settleForProposal(env, session.accountId, body?.key, target));
       }
       if (request.method === "POST" && path === "/api/payments/setup") {
         const { email } = (await request.json()) as { email?: string };

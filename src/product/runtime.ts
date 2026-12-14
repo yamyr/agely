@@ -61,7 +61,7 @@ export function browserContext(): Context | null {
 
   const ports: Ports = {
     auth: makeStandInAuth({ kv, now, newCode: randomCode, newId }),
-    store: makeStandInStore(kv),
+    store: makeStandInStore(kv, now),
     agent: makeStandInAgent(),
     payments: makeStandInPayments(kv),
     meetings: makeStandInMeetings(),

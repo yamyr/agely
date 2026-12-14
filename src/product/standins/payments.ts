@@ -1,6 +1,7 @@
 import { STAND_IN_LABELS } from "../copy";
+import { paymentReceipt } from "../ports/paymentReceipt";
 import type { PaymentRecord, PaymentsPort, SettleResult } from "../ports";
-import { type KeyValue, readJson, writeJson } from "./kv";
+import { type KeyValue, writeJson } from "./kv";
 
 export const PAYMENTS_KEY = "agely.product.payments.v1";
 
@@ -14,13 +15,25 @@ export interface StandInPayments extends PaymentsPort {
  * provider's idempotency key works, so the real adapter maps onto it (research R8).
  */
 export function makeStandInPayments(kv: KeyValue): StandInPayments {
-  const read = (): Record<string, PaymentRecord> => readJson(kv, PAYMENTS_KEY, {});
+  // An absent ledger is new. A damaged one must survive for recovery.
+  const read = (): Record<string, unknown> | null => {
+    const raw = kv.getItem(PAYMENTS_KEY);
+    if (raw === null) return {};
+    try {
+      const value: unknown = JSON.parse(raw);
+      return value !== null && typeof value === "object" && !Array.isArray(value)
+        ? value as Record<string, unknown>
+        : null;
+    } catch {
+      return null;
+    }
+  };
   let decline = false;
 
   const settle = (key: string, to: "released" | "lifted"): SettleResult => {
     const all = read();
-    const found = all[key];
-    if (found === undefined) return { ok: false, error: "not-held" };
+    const found = paymentReceipt(all?.[key], key, true);
+    if (found === null) return { ok: false, error: "not-held" };
     if (found.state === to) return { ok: true, payment: found };
     if (found.state !== "held") return { ok: false, error: "not-held" };
     const payment: PaymentRecord = { ...found, state: to };
@@ -36,10 +49,12 @@ export function makeStandInPayments(kv: KeyValue): StandInPayments {
     },
 
     async hold(key, amountCents) {
-      if (!Number.isInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
+      if (!Number.isSafeInteger(amountCents) || amountCents < 1) return { ok: false, error: "invalid-amount" };
       const all = read();
-      const existing = all[key];
-      if (existing !== undefined) {
+      if (all === null) return { ok: false, error: "unavailable" };
+      if (Object.hasOwn(all, key)) {
+        const existing = paymentReceipt(all[key], key, true);
+        if (!existing) return { ok: false, error: "unavailable" };
         return existing.amountCents === amountCents ? { ok: true, payment: existing } : { ok: false, error: "amount-mismatch" };
       }
       if (decline) {
@@ -49,6 +64,10 @@ export function makeStandInPayments(kv: KeyValue): StandInPayments {
       const payment: PaymentRecord = { key, amountCents, state: "held", standIn: true };
       writeJson(kv, PAYMENTS_KEY, { ...all, [key]: payment });
       return { ok: true, payment };
+    },
+
+    async readReceipt(key) {
+      return paymentReceipt(read()?.[key], key, true);
     },
 
     async release(key) {

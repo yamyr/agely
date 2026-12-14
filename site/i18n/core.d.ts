@@ -9,7 +9,8 @@ export function interpolate(message: string, values: readonly (string | number)[
 export function messageSlots(message: string): string[];
 export function createTranslator(locale: Locale): Translator;
 export function formatNumber(value: number, locale: Locale, options?: Intl.NumberFormatOptions): string;
-export function formatMoney(value: number, locale: Locale, digits?: number): string;
+/** A decimal string preserves exact cents that would be lost in a floating-point conversion. */
+export function formatMoney(value: number | string, locale: Locale, digits?: number): string;
 export function formatDate(value: Date, locale: Locale, options?: Intl.DateTimeFormatOptions): string;
 export function formatList(values: readonly string[], locale: Locale): string;
 export function pluralCategory(count: number, locale: Locale): Intl.LDMLPluralRule;

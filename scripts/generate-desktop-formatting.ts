@@ -36,6 +36,7 @@ const formatting = LOCALES.map(({ id, label, intl }) => {
   let minimumDigits = 1;
   while (minimumDigits < 8 && !number.formatToParts(10 ** (minimumDigits - 1)).some(({ type }) => type === "group")) minimumDigits += 1;
   const dates = new Intl.DateTimeFormat(intl, { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const { hourCycle = "h23", hour } = dates.resolvedOptions();
   const datePattern = dates.formatToParts(sample).map(({ type, value }) => ({ kind: type, value }));
   const monthName = (month: number) => dates.formatToParts(new Date(Date.UTC(2024, month, 21))).find(({ type }) => type === "month")?.value ?? "";
   const weekdayName = (day: number) => dates.formatToParts(new Date(Date.UTC(2024, 10, 17 + day))).find(({ type }) => type === "weekday")?.value ?? "";
@@ -47,7 +48,9 @@ const formatting = LOCALES.map(({ id, label, intl }) => {
     grouping: { separator: grouped.find(({ type }) => type === "group")?.value ?? "", primary: groups.at(-1) ?? 3, secondary: groups.at(-2) ?? 3, minimum_digits: minimumDigits },
     number: numberPattern(intl, false), money: numberPattern(intl, true),
     date_pattern: datePattern, months: Array.from({ length: 12 }, (_, month) => monthName(month)), weekdays: Array.from({ length: 7 }, (_, day) => weekdayName(day)),
-    hour_cycle: dates.resolvedOptions().hourCycle ?? "h23", hour_two_digits: dates.resolvedOptions().hour === "2-digit", day_periods: [dayPeriod(1), dayPeriod(13)],
+    hour_cycle: hourCycle, hour_two_digits: hour === "2-digit",
+    // A locale may distinguish morning, afternoon, evening and night within a 12-hour clock.
+    day_periods: hourCycle === "h11" || hourCycle === "h12" ? Array.from({ length: 24 }, (_, h) => dayPeriod(h)) : [],
     list_pair: lists.format(["{0}", "{1}"]), list_three: lists.format(["{0}", "{1}", "{2}"]),
   };
 });

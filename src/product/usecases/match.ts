@@ -1,6 +1,6 @@
 import { createTranslator, type Locale } from "../../../site/i18n/core.js";
 import { explainMatch, explainNoMatch, matchBrief } from "../../demo/domain/match";
-import { overlap } from "../../demo/domain/price";
+import { overlap, priceRangeIssue } from "../../demo/domain/price";
 import type { Competency, Expert, ExpertMatchSignals, MatchResult, MatchedCandidate, Brief as RuleBrief } from "../../demo/domain/types";
 import { displaySkillLabel, skillByTag } from "../model/catalogue";
 import type { Account, Brief, ExpertProfile, Proposal, Session, StoredMatch } from "../model/types";
@@ -15,7 +15,8 @@ export interface MatchView {
 }
 
 /** FR-009: published, with a price the expert confirmed. */
-export const isMatchable = (profile: ExpertProfile): boolean => profile.state === "published" && profile.priceConfirmed && profile.priceRange !== null;
+export const isMatchable = (profile: ExpertProfile): boolean =>
+  profile.state === "published" && profile.priceConfirmed && profile.priceRange !== null && priceRangeIssue(profile.priceRange) === null;
 
 /**
  * A stored profile in the shape the walkthrough's matching rule takes. Only public fields cross
@@ -101,7 +102,9 @@ export function selectedCandidate(match: StoredMatch): MatchedCandidate | null {
 /** Render the snapshot in the current language without repeating the match or changing storage. */
 export function localizeStoredMatch(result: MatchResult, brief: Brief, locale: Locale): MatchResult {
   const ruleBrief = toRuleBrief(brief, locale);
-  if (result.kind === "none") return { ...result, explanation: explainNoMatch(ruleBrief, result.reason, locale) };
+  // Older snapshots could include rejected experts with no usable price to display.
+  const others = result.others.filter(({ expert, reason }) => reason !== "price" || (expert.priceRange !== null && priceRangeIssue(expert.priceRange) === null));
+  if (result.kind === "none") return { ...result, others, explanation: explainNoMatch(ruleBrief, result.reason, locale) };
 
   const primaryCompetencies = localizeCompetencies(result.matchedCompetencies, locale);
   const primaryScore = result.candidates?.[0]?.score;
@@ -118,6 +121,7 @@ export function localizeStoredMatch(result: MatchResult, brief: Brief, locale: L
 
   return {
     ...result,
+    others,
     explanation: primaryExplanation,
     ...(candidates === undefined ? {} : { candidates }),
   };
