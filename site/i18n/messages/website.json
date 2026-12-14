@@ -1,4 +1,5 @@
 [
+  "This maintenance release updates the Mac app’s rules for moving the cursor through text.",
   "The Mac app loads translations as needed and handles text editing more reliably.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.",

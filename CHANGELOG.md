@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2 — 2026-12-14
+
+### Mac walkthrough
+
+- Text fields now use Unicode 18 rules to decide where the cursor stops when
+  you move through text or delete a character. This updates
+  `unicode-segmentation` from 1.13.3 to 1.14.0.
+- The Apple silicon installer remains an ad hoc signed developer preview
+  without Apple notarization.
+
+### Website and tests
+
+- Updated the website build tools to Vite 8.4.1 and the React plugin 6.3.1.
+  Browser tests now use Playwright 1.65.2. The marketplace try-out is unchanged.
+
 ## 0.2.1 — 2026-12-13
 
 ### Mac walkthrough

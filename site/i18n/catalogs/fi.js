@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "Puhesyöttö ei ole käytettävissä tässä selaimessa. Valitse vastaus tai kirjoita alle.",
   "What work or expertise would you like buyers to match you on?": "Minkä työn tai osaamisen perusteella haluat ostajien löytävän sinut?",
   "Which area or skill do you need help with?": "Missä asiassa tai taidossa tarvitset apua?",
+  "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "Tämä ylläpitopäivitys muuttaa sääntöjä, joiden mukaan kohdistin liikkuu tekstissä Mac-sovelluksessa.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac-sovellus lataa käännökset tarvittaessa, ja tekstin muokkaus toimii aiempaa luotettavammin.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Jos varauksen vastaus katoaa, Agely tarkistaa, onko tapaaminen tallennettu, ennen kuin se pyytää sinua yrittämään uudelleen.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Rustilla ja GPUI:lla tehty natiivi Apple Silicon -työpöytäsovellus, jossa kielivalinta tallentuu ja paikalliset Codex-keskustelut ovat valinnaisia.",

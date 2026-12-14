@@ -14,7 +14,7 @@ This hackathon prototype follows Margaret, a retired procurement director, and D
 | [Market simulator](https://agely.dev/simulator/) | A fictional market with adjustable assumptions. |
 | [Published Mac downloads](https://agely.dev/releases/) | Release history and Apple silicon installers. |
 
-[Download Agely 0.2.1 for Apple silicon Macs](https://github.com/yamyr/agely/releases/tag/v0.2.1).
+[Download Agely 0.2.2 for Apple silicon Macs](https://github.com/yamyr/agely/releases/tag/v0.2.2).
 The native Rust/GPUI walkthrough works offline and can use your local Codex installation.
 The installer has an ad hoc signature and no Apple notarization.
 See the [desktop guide](docs/desktop.md) for setup and the [changelog](CHANGELOG.md) for release history.
