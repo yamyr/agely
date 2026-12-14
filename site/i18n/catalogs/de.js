@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "Die Spracheingabe ist in diesem Browser nicht verfügbar. Wählen Sie eine Antwort oder tippen Sie unten.",
   "What work or expertise would you like buyers to match you on?": "Zu welcher Tätigkeit oder Fachkenntnis möchten Sie von Käufern gefunden werden?",
   "Which area or skill do you need help with?": "Bei welchem Bereich oder welcher Fähigkeit brauchen Sie Unterstützung?",
+  "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "Dieses Wartungsupdate ändert die Regeln dafür, wie sich die Schreibmarke in der Mac-App durch den Text bewegt.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Die Mac-App lädt Übersetzungen bei Bedarf. Die Textbearbeitung funktioniert jetzt zuverlässiger.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Geht die Antwort auf eine Buchung verloren, prüft Agely, ob der Termin gespeichert wurde, bevor Sie zu einem neuen Versuch aufgefordert werden.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Native Desktop-App für Apple Silicon auf Basis von Rust und GPUI, mit gespeicherter Sprachauswahl und optionalen lokalen Codex-Gesprächen.",

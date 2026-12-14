@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "이 브라우저에서는 음성 입력을 사용할 수 없습니다. 답변을 선택하거나 아래에 입력하세요.",
   "What work or expertise would you like buyers to match you on?": "구매자와 어떤 업무나 전문 분야로 연결되길 원하시나요?",
   "Which area or skill do you need help with?": "어떤 분야나 기술에 도움이 필요하신가요?",
+  "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "이번 유지 관리 업데이트에서는 Mac 앱에서 텍스트 안의 커서가 이동하는 규칙을 변경했습니다.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac 앱은 필요할 때 번역을 불러오며, 텍스트 편집도 더 안정적으로 작동합니다.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "예약 응답이 도착하지 않으면 Agely는 다시 시도해 달라고 요청하기 전에 세션이 저장되었는지 확인합니다.",
   "Native Apple silicon desktop app built with Rust and GPUI, with saved language selection and optional local Codex conversations.": "Rust와 GPUI로 제작한 Apple Silicon 네이티브 데스크톱 앱으로, 언어 설정 저장과 선택적 로컬 Codex 대화를 지원합니다.",
