@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "当前浏览器不支持语音输入。请选择回复或在下方输入。",
   "What work or expertise would you like buyers to match you on?": "您希望买家根据哪项工作或专长与您匹配？",
   "Which area or skill do you need help with?": "您需要哪方面的领域或技能帮助？",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "新增的截图测试可帮助开发人员发现浏览器版演示中的变化。Mac 版应用的使用方式与之前相同。",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "本次维护更新调整了 Mac 版应用中光标在文本内移动的规则。",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac 版应用按需加载翻译，文字编辑也更加稳定。",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "如果没有收到预约回复，Agely 会先检查会话是否已保存，再提示您重试。",

@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "இந்த உலாவியில் குரல் உள்ளீடு இல்லை. பதிலைத் தேர்ந்தெடுக்கவும் அல்லது கீழே தட்டச்சு செய்யவும்.",
   "What work or expertise would you like buyers to match you on?": "எந்த வேலை அல்லது நிபுணத்துவத்தில் வாங்குபவர்களுடன் பொருந்த விரும்புகிறீர்கள்?",
   "Which area or skill do you need help with?": "எந்தப் பகுதி அல்லது திறனில் உங்களுக்கு உதவி தேவை?",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "திரைப் படங்களைப் பயன்படுத்தும் புதிய சோதனைகள், உலாவியில் உள்ள படிப்படியான விளக்கத்தில் ஏற்படும் மாற்றங்களைக் கண்டறிய மென்பொருள் உருவாக்குநர்களுக்கு உதவுகின்றன. Mac செயலி முன்பைப் போலவே இயங்குகிறது.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "இந்தப் பராமரிப்புப் புதுப்பிப்பில், Mac செயலியில் உரைக்குள் இடஞ்சுட்டியை நகர்த்துவதற்கான விதிகள் மாற்றப்பட்டுள்ளன.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac செயலி தேவைப்படும்போது மொழிபெயர்ப்புகளை ஏற்றுகிறது. இப்போது உரையை இன்னும் நம்பகமாகத் திருத்தலாம்.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "முன்பதிவுக்கான பதில் கிடைக்காவிட்டால், மீண்டும் முயலுமாறு உங்களிடம் கேட்பதற்கு முன் அமர்வு சேமிக்கப்பட்டுள்ளதா என Agely சரிபார்க்கும்.",

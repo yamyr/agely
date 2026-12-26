@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.3 — 2026-12-26
+
+### Browser testing
+
+- [Jiayi’s contribution](https://github.com/yamyr/agely/pull/62) adds opt-in
+  screenshot comparisons for 19 walkthrough states at two window sizes.
+  Reports include element positions, styles and browser errors to help
+  developers trace a change.
+- The [regression benchmark](tools/regression-bench/README.md) measures which
+  defects the checks catch. An experimental fast mode selects tests based on
+  the files that changed. The full CI checks remain in place.
+- The 38 screenshot references still await human review. See the
+  [visual testing guide](docs/tooling/visual-regression.md) for setup and limits.
+
+### Mac walkthrough
+
+- The walkthrough works as it did in 0.2.2. The Apple silicon installer
+  remains a developer preview signed ad hoc without Apple notarization.
+
 ## 0.2.2 — 2026-12-14
 
 ### Mac walkthrough

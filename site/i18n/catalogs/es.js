@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "La entrada de voz no está disponible en este navegador. Elige una respuesta o escribe abajo.",
   "What work or expertise would you like buyers to match you on?": "¿En qué trabajo o especialidad te gustaría que te encuentren los compradores?",
   "Which area or skill do you need help with?": "¿Con qué área o habilidad necesitas ayuda?",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "Las nuevas pruebas con capturas de pantalla ayudan a los desarrolladores a detectar cambios en el recorrido en el navegador. La app para Mac funciona como antes.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "Esta actualización de mantenimiento cambia las reglas que sigue la app para Mac al mover el cursor por el texto.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "La app para Mac carga las traducciones cuando se necesitan y la edición de texto es más fiable.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Si se pierde la respuesta a una reserva, Agely comprueba si la sesión se guardó antes de pedirte que lo intentes de nuevo.",

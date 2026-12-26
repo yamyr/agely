@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "Stemmeinput er ikke tilgjengelig i denne nettleseren. Velg et svar eller skriv nedenfor.",
   "What work or expertise would you like buyers to match you on?": "Hvilket arbeid eller hvilken kompetanse vil du matches med kjøpere på?",
   "Which area or skill do you need help with?": "Hvilket område eller hvilken ferdighet trenger du hjelp med?",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "Nye tester med skjermbilder hjelper utviklerne med å oppdage endringer i gjennomgangen i nettleseren. Mac-appen fungerer som før.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "Denne vedlikeholdsoppdateringen endrer reglene for hvordan markøren beveger seg i teksten i Mac-appen.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac-appen laster inn oversettelser ved behov, og tekstredigering fungerer nå mer stabilt.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Hvis svaret på en bestilling går tapt, sjekker Agely om økten er lagret før du blir bedt om å prøve igjen.",

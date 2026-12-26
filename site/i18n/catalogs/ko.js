@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "이 브라우저에서는 음성 입력을 사용할 수 없습니다. 답변을 선택하거나 아래에 입력하세요.",
   "What work or expertise would you like buyers to match you on?": "구매자와 어떤 업무나 전문 분야로 연결되길 원하시나요?",
   "Which area or skill do you need help with?": "어떤 분야나 기술에 도움이 필요하신가요?",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "새로운 스크린샷 테스트로 개발자가 브라우저에서 안내 화면의 변화를 더 쉽게 확인할 수 있습니다. Mac 앱은 이전과 동일하게 작동합니다.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "이번 유지 관리 업데이트에서는 Mac 앱에서 텍스트 안의 커서가 이동하는 규칙을 변경했습니다.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Mac 앱은 필요할 때 번역을 불러오며, 텍스트 편집도 더 안정적으로 작동합니다.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "예약 응답이 도착하지 않으면 Agely는 다시 시도해 달라고 요청하기 전에 세션이 저장되었는지 확인합니다.",
