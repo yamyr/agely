@@ -1,6 +1,6 @@
 [package]
 name = "agely"
-version = "0.2.2"
+version = "0.2.3"
 description = "Agely desktop walkthrough"
 authors = ["Volodymyr IER", "Agely core contributors"]
 edition = "2024"

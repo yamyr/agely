@@ -30,6 +30,7 @@ export default {
   "Voice input is unavailable in this browser. Pick a reply or type below.": "Hindi available ang voice input sa browser na ito. Pumili ng sagot o mag-type sa ibaba.",
   "What work or expertise would you like buyers to match you on?": "Sa anong trabaho o kasanayan mo gustong maitugma sa mga mamimili?",
   "Which area or skill do you need help with?": "Sa anong larangan o kasanayan ka nangangailangan ng tulong?",
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.": "Sa mga bagong pagsubok gamit ang mga screenshot, mas madaling makita ng mga developer ang mga pagbabago sa demo sa browser. Gaya ng dati ang takbo ng Mac app.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.": "Sa update na ito para sa pagpapanatili ng Mac app, binago ang mga patakaran sa paggalaw ng cursor sa teksto.",
   "The Mac app loads translations as needed and handles text editing more reliably.": "Naglo-load ang Mac app ng mga salin kapag kailangan. Mas maaasahan na rin ang pag-edit ng teksto.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.": "Kung mawala ang tugon sa pagpapareserba, titingnan muna ng Agely kung na-save ang sesyon bago ka hilingang subukang muli.",

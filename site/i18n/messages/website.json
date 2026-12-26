@@ -1,4 +1,5 @@
 [
+  "New screenshot tests help developers spot changes in the browser walkthrough. The Mac app works as before.",
   "This maintenance release updates the Mac app’s rules for moving the cursor through text.",
   "The Mac app loads translations as needed and handles text editing more reliably.",
   "If a booking reply is lost, Agely checks for a saved session before asking you to try again.",
